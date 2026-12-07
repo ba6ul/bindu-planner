@@ -61,7 +61,7 @@ function smoothPath(points) {
 export function mountDashboard() {
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = 'assets/dashboard.css?v=issue19-1';
+  stylesheet.href = 'assets/dashboard.css?v=motion-1';
   document.head.append(stylesheet);
   const nav = document.querySelector('.os-nav nav');
   const overview = document.createElement('a');
@@ -382,6 +382,10 @@ function animateNumber(id, value) {
   if (!node) return;
   const from = lastScore;
   lastScore = value;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    node.textContent = number(Math.round(value));
+    return;
+  }
   const start = Date.now();
   function frame() {
     const t = Math.min(1, (Date.now() - start) / 700);

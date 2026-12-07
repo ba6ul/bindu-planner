@@ -44,6 +44,7 @@
   --note-green-text: #8adab0;
   --note-purple-text: #c0a8e0;
   --note-orange-text: #e8b88a;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 /* ── DESIGN TOKENS · LIGHT ───────────────────────────────────────────────────── */
@@ -207,7 +208,7 @@ body {
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
-  transition: all 0.15s;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
 .board-tab:hover {
   background: var(--surface-2);
@@ -253,7 +254,7 @@ body {
   color: var(--text-tertiary);
   font-size: 13px;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
 .board-add-tab:hover {
   border-color: var(--accent);
@@ -285,7 +286,7 @@ body {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  transition: all 0.15s;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
   min-height: 60px;
 }
 .add-column-btn:hover {
@@ -442,7 +443,7 @@ body {
   color: var(--text-tertiary);
   font-size: 13px;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: background 0.15s, color 0.15s, border-color 0.15s, transform 160ms var(--ease-out);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -588,7 +589,7 @@ body {
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
+  transition: background 0.15s, border-color 0.15s, transform 160ms var(--ease-out);
   white-space: nowrap;
 }
 .btn-primary:hover {
@@ -604,7 +605,7 @@ body {
   color: var(--text-secondary);
   font-size: 13px;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: color 0.15s, border-color 0.15s, transform 160ms var(--ease-out);
 }
 .btn-ghost:hover {
   border-color: var(--border-strong);
@@ -634,11 +635,17 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.15s;
+  transition: color 0.15s, border-color 0.15s, transform 160ms var(--ease-out);
 }
 .icon-btn:hover {
   border-color: var(--border-strong);
   color: var(--text);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btn-primary:active:not(:disabled),
+  .btn-ghost:active:not(:disabled),
+  .icon-btn:active:not(:disabled),
+  .add-card-btn:active:not(:disabled) { transform: scale(0.97); }
 }
 
 .theme-toggle {
@@ -664,6 +671,13 @@ body {
 .col-modal::backdrop {
   background: rgba(4, 6, 10, 0.7);
   backdrop-filter: blur(4px);
+}
+
+@keyframes dialog-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes dialog-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  .card-modal[open], .board-modal[open], .col-modal[open], .move-card-modal[open] { animation: dialog-in 200ms var(--ease-out); }
+  .card-modal[open]::backdrop, .board-modal[open]::backdrop, .col-modal[open]::backdrop, .move-card-modal[open]::backdrop { animation: dialog-backdrop-in 200ms var(--ease-out); }
 }
 
 .modal-header {
@@ -1090,7 +1104,9 @@ button:focus-visible, summary:focus-visible, .background-choice:has(input:focus-
   border: 2px solid transparent;
   transition: transform 0.15s, border-color 0.15s;
 }
-.color-swatch:hover { transform: scale(1.15); }
+@media (hover: hover) and (pointer: fine) {
+  .color-swatch:hover { transform: scale(1.15); }
+}
 .color-swatch.active {
   border-color: var(--accent);
   transform: scale(1.1);

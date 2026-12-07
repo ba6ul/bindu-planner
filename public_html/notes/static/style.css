@@ -159,7 +159,10 @@ button svg, .search-field svg, .empty-icon svg { width: 16px; height: 16px; flex
 .sticky[data-color="green"] { --paper: var(--paper-green); }
 .sticky[data-color="lavender"] { --paper: var(--paper-lavender); }
 .sticky[data-color="peach"] { --paper: var(--paper-peach); }
-.sticky:not(.editing):not(.dragging):hover { transform: translateY(-2px); box-shadow: 0 1px 1px rgba(0, 0, 0, .08), 0 18px 34px rgba(0, 0, 0, .26), inset 0 0 0 1px rgba(0, 0, 0, .05); }
+.sticky:not(.editing):not(.dragging):hover { box-shadow: 0 1px 1px rgba(0, 0, 0, .08), 0 18px 34px rgba(0, 0, 0, .26), inset 0 0 0 1px rgba(0, 0, 0, .05); }
+@media (hover: hover) and (pointer: fine) {
+  .sticky:not(.editing):not(.dragging):hover { transform: translateY(-2px); }
+}
 .sticky:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .sticky.dragging { cursor: grabbing; transform: scale(1.03) rotate(-.6deg); box-shadow: 0 26px 50px rgba(0, 0, 0, .38); z-index: 50; }
 /* Editing adds a title field and font controls, so give the text room to breathe;
@@ -215,7 +218,9 @@ button svg, .search-field svg, .empty-icon svg { width: 16px; height: 16px; flex
 @media (hover: none) { .sticky-footer { opacity: 1; } }
 .swatch { display: flex; gap: 5px; }
 .swatch button { width: 14px; height: 14px; padding: 0; border: 1px solid rgba(0, 0, 0, .18); border-radius: 50%; transition: transform .12s; }
-.swatch button:hover { transform: scale(1.15); }
+@media (hover: hover) and (pointer: fine) {
+  .swatch button:hover { transform: scale(1.15); }
+}
 .swatch button[data-color="yellow"] { background: var(--paper-yellow); }
 .swatch button[data-color="pink"] { background: var(--paper-pink); }
 .swatch button[data-color="blue"] { background: var(--paper-blue); }
