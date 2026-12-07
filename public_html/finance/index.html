@@ -27,6 +27,7 @@
     </script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/fonts/fonts.css?v=local-1">
     <link href="assets/styles/style.css?v=issue19-1" rel="stylesheet" />
     <link href="assets/styles/obligations.css?v=issue19-1" rel="stylesheet" />
   <script src="/assets/html-escape.js?v=issue19-1"></script>
@@ -38,20 +39,14 @@
     <!-- ═══ HERO HEADER ═══ -->
     <div
       id="pageRoot"
-      style="position: relative; z-index: 2"
-      class="px-6 md:px-10 pt-12 pb-6 max-w-7xl mx-auto"
+     
+      class="px-6 md:px-10 pt-12 pb-6 max-w-7xl mx-auto fin-page-root"
     >
       <div class="flex items-start justify-between mb-3 flex-wrap gap-4">
         <div>
-          <div class="eyebrow mb-3">Personal Ledger</div>
           <h1
-            class="display"
-            style="
-              font-size: clamp(34px, 5vw, 52px);
-              font-weight: 600;
-              line-height: 0.95;
-              color: var(--text);
-            "
+            class="display fin-title"
+           
           >
             EdiFinance
           </h1>
@@ -106,68 +101,62 @@
 
       <!-- ═══ ZONE 1: MACRO METRICS ═══ -->
       <div
-        class="grid gap-px metric-grid mb-10"
-        style="
-          grid-template-columns: repeat(4, 1fr);
-          background: var(--ink-line);
-          border: 1px solid var(--ink-line);
-          border-radius: 6px;
-          overflow: hidden;
-        "
+        class="grid gap-px metric-grid mb-10 fin-metric-grid"
+       
       >
-        <div class="metric-card p-7" style="background: var(--ink-card)">
+        <div class="metric-card p-7 fin-metric-card">
           <div class="stub-label mb-2" data-i18n="mIncomeLabel">01 · Income</div>
           <div
-            class="num metric-num-anim"
+            class="num metric-num-anim fin-metric-value fin-metric-income"
             id="metricIncome"
-            style="font-size: 26px; font-weight: 600; color: #39e6ad"
+           
           >
             0
           </div>
           <div class="metric-rule"></div>
-          <div style="font-size: 11px; color: var(--muted-2)" data-i18n="mIncomeSub">
+          <div class="fin-metric-sub" data-i18n="mIncomeSub">
             <span data-currency-unit>Toman</span> logged this period
           </div>
         </div>
-        <div class="metric-card p-7" style="background: var(--ink-card)">
+        <div class="metric-card p-7 fin-metric-card">
           <div class="stub-label mb-2" data-i18n="mAllocatedLabel">02 · Allocated</div>
           <div
-            class="num metric-num-anim"
+            class="num metric-num-anim fin-metric-value fin-metric-allocated"
             id="metricBudget"
-            style="font-size: 26px; font-weight: 600; color: var(--brass)"
+           
           >
             0
           </div>
           <div class="metric-rule"></div>
-          <div style="font-size: 11px; color: var(--muted-2)" data-i18n="mAllocatedSub">
+          <div class="fin-metric-sub" data-i18n="mAllocatedSub">
             <span data-currency-unit>Toman</span> across all categories
           </div>
         </div>
-        <div class="metric-card p-7" style="background: var(--ink-card)">
+        <div class="metric-card p-7 fin-metric-card">
           <div class="stub-label mb-2" data-i18n="mSpentLabel">03 · Spent</div>
           <div
-            class="num metric-num-anim"
+            class="num metric-num-anim fin-metric-value fin-metric-spent"
             id="metricSpent"
-            style="font-size: 26px; font-weight: 600; color: #ff8060"
+           
           >
             0
           </div>
           <div class="metric-rule"></div>
-          <div style="font-size: 11px; color: var(--muted-2)" data-i18n="mSpentSub">
+          <div class="fin-metric-sub" data-i18n="mSpentSub">
             <span data-currency-unit>Toman</span> actually paid out
           </div>
         </div>
-        <div class="metric-card p-7" style="background: var(--ink-card)">
+        <div class="metric-card p-7 fin-metric-card">
           <div class="stub-label mb-2" data-i18n="mBalanceLabel">04 · Balance</div>
           <div
-            class="num metric-num-anim"
+            class="num metric-num-anim fin-metric-value"
             id="metricBalance"
-            style="font-size: 26px; font-weight: 600"
+           
           >
             0
           </div>
           <div class="metric-rule"></div>
-          <div style="font-size: 11px; color: var(--muted-2)" data-i18n="mBalanceSub">
+          <div class="fin-metric-sub" data-i18n="mBalanceSub">
             <span data-currency-unit>Toman</span> remaining net
           </div>
         </div>
@@ -175,20 +164,20 @@
 
       <!-- ═══ ZONE 2: INPUTS & LEDGER ═══ -->
       <div
-        class="grid gap-6 main-grid mb-10"
-        style="grid-template-columns: 1fr 1fr"
+        class="grid gap-6 main-grid mb-10 fin-grid-even"
+       
       >
         <!-- Income Manager -->
         <div class="ledger-card p-7 reveal">
           <div class="section-label" data-i18n="incomeStreams">Income Streams</div>
           <div
             id="incomeList"
-            class="space-y-2 mb-6 scrollable"
-            style="max-height: 230px"
+            class="space-y-2 mb-6 scrollable fin-scroll-230"
+           
           ></div>
           <button
-            class="btn-primary"
-            style="width: 100%"
+            class="btn-primary fin-full"
+           
             onclick="openAddIncomeModal()"
           >
             ＋ <span data-i18n="addIncomeStream">Add Income Stream</span>
@@ -200,56 +189,39 @@
           <div class="section-label screen-only" data-i18n="logExpenseHeading">Log Expense</div>
           <div class="section-label print-only" data-i18n="expensesHeading">Expenses</div>
           <button
-            class="btn-primary"
-            style="width: 100%; margin-bottom: 24px"
+            class="btn-primary fin-full fin-mb-24"
+           
             onclick="openAddExpenseModal()"
           >
             ＋ <span data-i18n="logExpenseButton">Log Expense</span>
           </button>
 
           <div class="stub-label mb-3" data-i18n="recentEntries">Recent Entries</div>
-          <div class="scrollable" style="max-height: 230px">
-            <table style="width: 100%; border-collapse: collapse" id="txTable">
+          <div class="scrollable fin-scroll-230">
+            <table class="fin-table" id="txTable">
               <thead>
-                <tr
-                  style="
-                    font-size: 10.5px;
-                    color: var(--muted-2);
-                    letter-spacing: 0.06em;
-                    text-transform: uppercase;
-                  "
+                <tr class="fin-th-row"
+                 
                 >
-                  <th
-                    style="
-                      text-align: start;
-                      padding: 0 0 10px;
-                      font-weight: 700;
-                    "
+                  <th class="fin-th fin-th-start"
+                   
                   >
                     <span data-i18n="thCategory">Category</span>
                   </th>
-                  <th
-                    style="
-                      text-align: start;
-                      padding: 0 0 10px;
-                      font-weight: 700;
-                    "
+                  <th class="fin-th fin-th-start"
+                   
                   >
                     <span data-i18n="thDesc">Desc</span>
                   </th>
-                  <th
-                    style="
-                      text-align: end;
-                      padding: 0 0 10px;
-                      font-weight: 700;
-                    "
+                  <th class="fin-th fin-th-end"
+                   
                   >
                     <span data-i18n="thToman" data-currency-unit>Toman</span>
                   </th>
                   <th></th>
                 </tr>
               </thead>
-              <tbody id="txBody" style="font-size: 12px"></tbody>
+              <tbody class="fin-tx-body" id="txBody"></tbody>
             </table>
           </div>
         </div>
@@ -267,21 +239,16 @@
               <span aria-hidden="true">+</span> <span data-i18n="addCategoryShort">Add category</span>
             </button>
           </div>
-          <div
-            style="
-              display: flex;
-              align-items: center;
-              justify-content: space-between;
-              margin-bottom: 16px;
-            "
+          <div class="fin-budget-head"
+           
           >
-            <div class="section-label" style="margin-bottom: 0; flex: 1" data-i18n="budgetTracker">
+            <div class="section-label fin-label-flex" data-i18n="budgetTracker">
               Budget Tracker
             </div>
           </div>
           <button
-            class="btn-ghost mb-5"
-            style="width: 100%"
+            class="btn-ghost mb-5 fin-full"
+           
             onclick="openAddBudgetModal()"
           >
             <span data-i18n="addBudgetCategory">＋ Add Budget Category</span>
@@ -305,34 +272,29 @@
 
       <!-- ═══ ZONE 3: ANALYTICS ═══ -->
       <div
-        class="grid gap-6 chart-grid mb-12 analytics-section"
-        style="grid-template-columns: 1fr 1.4fr"
+        class="grid gap-6 chart-grid mb-12 analytics-section fin-grid-wide"
+       
       >
         <div class="ledger-card p-7 reveal">
           <div class="section-label" data-i18n="incomeBreakdown">Income Breakdown</div>
           <div
-            class="chart-wrap"
-            style="
-              height: 270px;
-              display: flex;
-              align-items: center;
-              justify-content: center;
-            "
+            class="chart-wrap fin-chart-270"
+           
           >
             <canvas id="incomeChart"></canvas>
           </div>
         </div>
         <div class="ledger-card p-7 reveal">
           <div class="section-label" data-i18n="spendingByCategory">Spending by Category</div>
-          <div class="chart-wrap" style="height: 270px">
+          <div class="chart-wrap fin-chart-h270">
             <canvas id="spendChart"></canvas>
           </div>
         </div>
       </div>
 
       <div class="hero-rule mb-6 screen-footer"></div>
-      <div class="screen-footer" style="text-align: center; padding-bottom: 28px">
-        <span class="eyebrow" style="color: var(--muted-2)" data-i18n="footerNote"
+      <div class="screen-footer fin-footer">
+        <span class="eyebrow fin-muted" data-i18n="footerNote"
           >Your ledger is saved in MySQL on this server.</span
         >
       </div>

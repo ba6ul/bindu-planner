@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 :root {
   --bg: #0a0a0b;
@@ -294,7 +293,7 @@ h1 {
   letter-spacing: -0.01em;
 }
 
-.hint { margin-top: 1px; color: var(--text-tertiary); font-size: 11px; }
+.hint { margin-top: 1px; color: var(--text-tertiary); font-size: 12px; }
 
 .progress-wrap { margin-top: 12px; }
 
@@ -334,7 +333,7 @@ h1 {
   align-items: center;
   gap: 4px;
   color: var(--text-tertiary);
-  font-size: 11px;
+  font-size: 12px;
   white-space: nowrap;
 }
 
@@ -422,6 +421,8 @@ h1 {
 
 .input::placeholder { color: var(--text-tertiary); }
 .input:focus { border-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 .icon-input { text-align: center; padding-inline: 6px; }
 
@@ -438,7 +439,7 @@ input[type="color"] { padding: 4px; cursor: pointer; }
   transition: background 120ms ease;
 }
 .primary-btn:hover { background: #4a6cf0; }
-.primary-btn:hover { background: var(--accent-strong); box-shadow: 0 3px 10px rgba(57, 230, 173, .22); }
+.primary-btn:hover { background: var(--accent-strong); box-shadow: 0 1px 3px rgba(0, 0, 0, .22), 0 3px 8px rgba(0, 0, 0, .16); }
 @media (hover: hover) and (pointer: fine) {
   .primary-btn:hover { transform: translateY(-1px); }
 }
@@ -459,7 +460,7 @@ input[type="color"] { padding: 4px; cursor: pointer; }
   align-items: center;
   gap: 7px;
   color: var(--text-tertiary);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -511,7 +512,7 @@ input[type="color"] { padding: 4px; cursor: pointer; }
 .habit-meta {
   margin-top: 1px;
   color: var(--text-tertiary);
-  font-size: 11px;
+  font-size: 12px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -565,7 +566,7 @@ input[type="color"] { padding: 4px; cursor: pointer; }
   display: block;
   margin-top: 1px;
   color: var(--text-tertiary);
-  font-size: 10.5px;
+  font-size: 12px;
 }
 
 .category-actions { display: flex; gap: 4px; }
@@ -574,7 +575,7 @@ input[type="color"] { padding: 4px; cursor: pointer; }
   min-height: 26px;
   padding: 5px 8px;
   border-radius: var(--radius-sm);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 /* ---------- today checklist panel ---------- */
@@ -622,7 +623,7 @@ input[type="color"] { padding: 4px; cursor: pointer; }
 
 .today-item.done .today-name { color: var(--text-secondary); text-decoration: line-through; text-decoration-color: var(--border-strong); }
 
-.today-meta { color: var(--text-tertiary); font-size: 11px; font-family: var(--font-mono); }
+.today-meta { color: var(--text-tertiary); font-size: 12px; font-family: var(--font-mono); }
 
 /* ---------- calendar ---------- */
 
@@ -689,7 +690,7 @@ input[type="color"] { padding: 4px; cursor: pointer; }
   border-radius: 6px;
 }
 
-.day-name { margin-top: 3px; color: var(--text-tertiary); font-size: 9.5px; white-space: nowrap; }
+.day-name { margin-top: 3px; color: var(--text-tertiary); font-size: 12px; white-space: nowrap; }
 
 .today-head { background: var(--accent-soft) !important; }
 .today-head .day-num { background: var(--accent); color: #fff; }
@@ -712,7 +713,7 @@ input[type="color"] { padding: 4px; cursor: pointer; }
   font-size: 12.5px;
 }
 
-.table-label-text small { display: block; color: var(--text-tertiary); margin-top: 1px; font-size: 10.5px; }
+.table-label-text small { display: block; color: var(--text-tertiary); margin-top: 1px; font-size: 12px; }
 
 .check-cell { width: 40px; height: 40px; padding: 5px; }
 
@@ -761,7 +762,16 @@ input[type="color"] { padding: 4px; cursor: pointer; }
 .theme-icon { font-family: var(--font-mono); font-size: 14px; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  /* Remove movement, keep feedback: transforms and ambient loops stop, while colour, opacity and shadow changes still ease so every state change stays visible. */
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-property: color, background-color, border-color, outline-color, opacity, box-shadow, fill, stroke !important;
+    transition-duration: 120ms !important;
+    transition-delay: 0s !important;
+  }
 }
 
 .toast {
@@ -821,4 +831,15 @@ input[type="color"] { padding: 4px; cursor: pointer; }
   .habit-row-wrap { grid-template-columns: 1fr; }
   .habit-table th:first-child, .habit-table td:first-child { min-width: 190px; max-width: 190px; }
   .floating-add { width: 42px; height: 42px; right: 16px; bottom: 16px; }
+}
+
+/* Touch targets: 44px minimum hit area on touch screens (WCAG 2.5.5); layout on mouse and keyboard is unchanged. */
+@media (pointer: coarse) {
+  .icon-btn,
+  .habit-dot,
+  .habit-actions .habit-edit,
+  .today-check,
+  .check-cell,
+  .check-btn,
+  .floating-add { min-width: 44px; min-height: 44px; }
 }

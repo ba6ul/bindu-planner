@@ -217,7 +217,7 @@ function renderDailyProgress() {
     bars.push(`<div class="week-day ${offset === 0 ? 'is-today' : ''}" title="${key}: ${count}/${eligible.length} completed"><div class="week-bar"><span style="height:${pct}%"></span></div><small>${weekday}</small></div>`);
   }
   $('weekBars').innerHTML = bars.join('');
-  $('weekCompletion').textContent = possible ? `${Math.round(completed / possible * 100)}%` : '—';
+  $('weekCompletion').textContent = possible ? `${Math.round(completed / possible * 100)}%` : '–';
   $('weekCheckins').textContent = completed;
   $('weekActiveDays').textContent = `${activeDays} / 7`;
 }
@@ -580,7 +580,7 @@ function renderStats(days) {
     : 0;
   $("consistencyRate").textContent = eligibleDays.length
     ? `Consistency ${consistency}% · ${activeDays}/${eligibleDays.length} days active`
-    : "Consistency — · Future month";
+    : "Consistency · Future month";
 }
 
 function openEditDialog(id) {
