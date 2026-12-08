@@ -1,7 +1,7 @@
 // Due-date alerts for Kanban cards, finance payments and goal deadlines.
 // In-app: a bell with a badge and grouped list, plus an Overview banner.
 // Browser notifications fire at the due time (and a card's own earlier reminder)
-// while LifeOS is open. Already-shown alerts are remembered per device, so the
+// while Bindu Planner is open. Already-shown alerts are remembered per device, so the
 // shared Kanban document is never written from here.
 
 const tr = (...args) => globalThis.window?.lifeOsI18n?.t(...args) ?? args[0];
@@ -99,7 +99,7 @@ export function classify(items, now = Date.now()) {
 /**
  * Notifications that are due now and not yet shown on this device. Timed items
  * notify within NOTIFY_WINDOW of their time; date-only items any time on their
- * due day, so opening LifeOS in the afternoon still reports today's payment.
+ * due day, so opening Bindu Planner in the afternoon still reports today's payment.
  */
 export function pendingNotifications(items, now, shown) {
   const pending = [];

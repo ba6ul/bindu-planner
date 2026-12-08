@@ -29,7 +29,7 @@ jobs:
           echo "login status: $status"
           [ "$status" = 302 ] || [ "$status" = 303 ]
           curl -fsS -b jar "$base/state.php" | grep -q '"csrf"'
-          curl -fsS -b jar "$base/" | grep -q 'Edi Life OS'
+          curl -fsS -b jar "$base/" | grep -q 'Bindu Planner'
           echo "Signed in and loaded state through Apache + MySQL"
 
       - name: Show logs on failure

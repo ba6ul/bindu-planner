@@ -34,6 +34,8 @@ export const EXTRA_KEYS = [
   'Specific', 'Measurable', 'Achievable', 'Relevant', 'Time-bound',
   // Currency names and the two units with local names.
   'Toman', 'Rial',
+  // Focus tag form errors, returned by assets/focus-tags.js and passed to t() as a variable.
+  'Give the tag a name.', 'Pick a colour.', 'That tag already exists.',
   // Habittify's Jalali months and short weekdays; Notes colors.
   'Farvardin', 'Ordibehesht', 'Khordad', 'Tir', 'Mordad', 'Shahrivar', 'Mehr', 'Aban', 'Azar', 'Dey', 'Bahman', 'Esfand',
   'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December',
