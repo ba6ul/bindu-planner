@@ -8,7 +8,8 @@ Edi Life OS can be driven from the keyboard. Every shortcut below is a default: 
 - **Sequences.** `G` then `F` means press `g`, release it, then press `f` within about a second. A small hint at the bottom of the screen shows the first key while it waits.
 - **Tab shortcuts** only work while that tab is open. The same key can do different things in different tabs, for example `n` is "new" in Todo and "next track" on Focus.
 - **Other keyboard layouts.** Letters are matched by the physical key, so shortcuts still work on a Persian or other non-Latin layout.
-- **Browser keys stay yours.** Shortcuts the browser keeps for itself (`Ctrl+T`, `Ctrl+W`, `Ctrl+L`, …) can't be taken over, which is why navigation uses `G` sequences instead of `Alt+1…9`. Copy, paste, cut, undo and select all are left alone.
+- **Browser keys stay yours.** Shortcuts the browser keeps for itself (`Ctrl+T`, `Ctrl+W`, `Ctrl+L`, `Ctrl+1…9`, copy, paste, undo, …) can't be taken over, so Settings refuses them. This is why navigation uses `G` sequences instead of `Alt+1…9`.
+- **An app's own keys win inside it.** In the Notepad editor, `Ctrl+B`, `Ctrl+I`, `Ctrl+K` (link) and `Ctrl+S` keep their formatting and save meaning. In Notes, while a mind-map node is selected, printable keys start editing that node and `Esc` leaves the map. In both cases the shortcut simply yields; use `Ctrl+K` from anywhere outside the editor.
 - On a Mac, `Ctrl` shortcuts use the Control key. Rebind them to `Meta` (Command) in Settings if you prefer.
 
 ## Anywhere
@@ -20,7 +21,7 @@ These work in every tab.
 | Show keyboard shortcuts | `?` | no |
 | Switch between dark and light | `Shift` `T` | no |
 | Search in the current tab (Todo, Notepad, Calendar) | `Ctrl` `K` | yes |
-| Save now: waits until pending changes reach the server and shows "Saved" | `Ctrl` `S` | yes |
+| Save now: waits until pending changes in every open tab reach the server and shows "Saved", or the error if one failed | `Ctrl` `S` | yes |
 | Submit the form you are typing in | `Ctrl` `Enter` | yes |
 
 Most apps save as you type, so `Ctrl+S` is reassurance rather than a requirement. It also stops the browser's "Save page" dialog from opening.
@@ -45,7 +46,7 @@ Only on the Focus tab.
 | Set the length: type minutes, for example `4` `5` for 45 | digits |
 | Start or pause (also applies typed minutes first) | `Enter` |
 | Start or pause, second key | `Space` |
-| Take a break now: switches to a short break and starts it | `Shift` `Enter` |
+| Take a break now: switches to the short break (from Pomodoro or the long break) and starts it | `Shift` `Enter` |
 | Reset this interval | `R` |
 | Switch to Pomodoro / short break / long break | `P` / `S` / `L` |
 | Play or pause the soundtrack | `M` |
@@ -53,7 +54,7 @@ Only on the Focus tab.
 
 **Typing minutes.** Digits show up on the clock as you type (`45:00`). Press `Enter` to set the length and start straight away, or wait about two seconds and it is set without starting. `Esc` cancels and `Backspace` removes the last digit. The length applies to whichever interval is selected (Pomodoro, short or long break) and is saved like the "Timer settings" form. You can't change the length while the timer is running; pause first. Changing a half-finished interval asks you to confirm, like the buttons do.
 
-`Enter` and `Space` act on the timer even when you have just clicked one of its buttons. On any other focused button or link they behave as normal. The ↺ reset button keeps its own `Enter`, because it asks before resetting.
+After you click one of the timer's buttons with the mouse it is un-focused, so `Enter` and `Space` go straight to the timer. If you reached a button with `Tab`, `Enter` and `Space` press that button as usual, so keyboard-only use of the mode buttons still works. Clicking Start while a typed length is pending applies that length first, exactly like `Enter`.
 
 ## Per-tab shortcuts
 
@@ -84,7 +85,7 @@ In **Settings → Keyboard shortcuts**:
 2. Press the new key. For a sequence, press two keys one after the other. The first key waits about a second in case a second one follows.
 3. `Backspace` turns the shortcut off, `Esc` cancels, and **Reset** puts one default back. **Reset all** restores everything.
 
-A shortcut is refused if it clashes with another one that is active in the same place (a global one clashes with every tab). `Esc` is reserved. Digits are reserved on the Focus tab because they set the timer length. The `Ctrl` shortcuts that work while typing need `Ctrl`, `Alt` or `Meta` and a single key, otherwise they would break typing.
+A shortcut is refused if it clashes with another one that is active in the same place (a global one clashes with every tab), or if it is a key the browser keeps for itself. `Esc` is reserved. If saving fails, the shortcut goes back to what it was, both in Settings and in the app. Digits are reserved on the Focus tab because they set the timer length. The `Ctrl` shortcuts that work while typing need `Ctrl`, `Alt` or `Meta` and a single key, otherwise they would break typing.
 
 ## For developers
 
@@ -93,4 +94,5 @@ A shortcut is refused if it clashes with another one that is active in the same 
 - Actions with a `target` click or focus a control inside a tab's page, picked by CSS selector. Other actions are handled in `public_html/assets/os.js`.
 - Saved changes live under the `edi_shortcuts_v1` key, as `{"version": 1, "bindings": {"timer.toggle": "Space"}}`. Only differences from the defaults are stored, so new shortcuts reach everyone.
 - New labels need a Persian entry in `public_html/assets/i18n/fa.json`, like any other interface text.
-- Tests: `node --test tests/shortcuts.test.mjs`.
+- Tests: `node --test tests/shortcuts.test.mjs`. The runtime takes its `window` and `document` as parameters, so the tests drive it with fakes.
+- Bump the `?v=` cache token on `storage.js` (in every page that loads it) whenever a new storage key is added, or a browser holding the old script will reject saves for it.

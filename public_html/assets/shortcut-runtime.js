@@ -3,40 +3,43 @@
 // The actions and their default keys live in shortcuts.js.
 const SEQUENCE_MS = 1200;
 const TEXT_INPUT = 'textarea, select, input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]):not([type=reset]):not([type=color]):not([type=file])';
-// Controls that Enter or Space would activate natively.
+// Controls that Enter or Space activate natively; the shortcuts leave those keys to them.
 const ACTIVATABLE = 'button, a[href], summary, [role=button], [role=tab], [role=menuitem]';
 
-export function mountShortcuts({ currentTab, frames, frameOf, go, handlers, timer, hint }) {
-  const api = window.lifeOsShortcuts;
+// `win` and `doc` are the shell's window and document (passed in so tests can fake them).
+export function mountShortcuts({ currentTab, frames, frameOf, go, handlers, timer, hint, win = window, doc = document }) {
+  const api = win.lifeOsShortcuts;
   let bindings = api.resolve();
   let pending = '';
   let pendingTimer = 0;
-  addEventListener('app-storage-change', () => { bindings = api.resolve(); });
+  win.addEventListener('app-storage-change', () => { bindings = api.resolve(); });
 
   const clearPending = () => { pending = ''; clearTimeout(pendingTimer); hint(''); };
   const typing = el => !!el && (el.isContentEditable || !!el.closest?.(TEXT_INPUT));
   const visible = el => el.getClientRects().length > 0;
 
   function runTarget(action, tab) {
-    const doc = frameOf(tab)?.contentDocument;
-    if (!doc) return false;
-    const el = [...doc.querySelectorAll(action.target.selector)].find(item => visible(item) && !item.disabled);
+    const page = frameOf(tab)?.contentDocument;
+    if (!page) return false;
+    const el = [...page.querySelectorAll(action.target.selector)].find(item => visible(item) && !item.disabled);
     if (!el) return false;
     if (action.target.mode === 'focus') { el.focus(); el.select?.(); } else el.click();
     return true;
   }
   let savedTimer = 0;
   const flash = text => { hint(text); clearTimeout(savedTimer); savedTimer = setTimeout(() => hint(''), 1500); };
+  // Each page keeps its own queue of pending saves, so wait for every page that is open.
+  const everyStore = () => [win, ...frames.map(id => frameOf(id)).filter(frame => frame?.getAttribute('src')).map(frame => frame.contentWindow)];
   function run(action, tab, event) {
     if (action.id.startsWith('go.')) { go(action.id.slice(3)); return true; }
     if (action.id === 'app.search') {
       const search = bindings.find(item => item.scope === tab && item.id === `${tab}.search`);
       return !!search && runTarget(search, tab);
     }
-    // Pending edits are saved as you type; this just waits for the server to confirm.
+    // Changes save as you type; this waits for the server to confirm every one.
     if (action.id === 'app.save') {
-      Promise.all([window, frameOf(tab)?.contentWindow].map(win => win?.appStorage?.flush?.()))
-        .then(() => flash(window.lifeOsI18n.t('Saved')), error => flash(error.message));
+      Promise.all(everyStore().map(store => store?.appStorage?.flush?.()))
+        .then(() => flash(win.lifeOsI18n.t('Saved')), error => flash(error.message));
       return true;
     }
     if (action.id === 'app.submit') {
@@ -58,7 +61,7 @@ export function mountShortcuts({ currentTab, frames, frameOf, go, handlers, time
     const inScope = item => item.keys && (item.scope === 'global' || item.scope === tab);
     // Typing in a field, or a dialog in front of the page, wins over plain keys. Only
     // Ctrl/Alt/Meta shortcuts marked `typing` (save, search, submit) still run there.
-    if (typing(el) || document.querySelector('dialog[open]') || el?.ownerDocument?.querySelector('dialog[open]')) {
+    if (typing(el) || doc.querySelector('dialog[open]') || el?.ownerDocument?.querySelector('dialog[open]')) {
       clearPending();
       const hit = api.decide('', combo, bindings.filter(item => inScope(item) && item.typing));
       if (hit.type === 'run' && !event.repeat && run(hit.action, tab, event)) event.preventDefault();
@@ -70,9 +73,8 @@ export function mountShortcuts({ currentTab, frames, frameOf, go, handlers, time
       if (/^\d$/.test(combo)) { event.preventDefault(); timer.digit(combo); return; }
       if (timer.hasDigits() && (combo === 'Backspace' || combo === 'Escape')) { event.preventDefault(); timer.undoDigit(combo === 'Escape'); return; }
     }
-    // Enter and Space already press the focused button. The timer's start and mode buttons
-    // are the exception, so Enter starts the timer even right after clicking a mode.
-    if ((event.key === 'Enter' || event.key === ' ') && el?.closest?.(ACTIVATABLE) && (!el.closest('.timer-panel') || el.closest('#reset'))) { clearPending(); return; }
+    // Enter and Space already press a focused button or link; leave them that.
+    if ((event.key === 'Enter' || event.key === ' ') && el?.closest?.(ACTIVATABLE)) { clearPending(); return; }
     if (event.repeat) { if (pending || bindings.some(item => item.keys === combo)) event.preventDefault(); return; }
 
     const result = api.decide(pending, combo, bindings.filter(inScope));
@@ -83,15 +85,11 @@ export function mountShortcuts({ currentTab, frames, frameOf, go, handlers, time
       return;
     }
     clearPending();
-    if (result.type === 'run' && run(result.action, tab, event)) {
-      event.preventDefault();
-      // A focused button would otherwise also click when Space is released.
-      if (combo === 'Space') (el?.ownerDocument || document).addEventListener('keyup', up => up.preventDefault(), { once: true, capture: true });
-    }
+    if (result.type === 'run' && run(result.action, tab, event)) event.preventDefault();
   }
 
-  const attach = doc => { if (doc) doc.addEventListener('keydown', onKey); };
-  attach(document);
+  const attach = page => { if (page) page.addEventListener('keydown', onKey); };
+  attach(doc);
   for (const id of frames) {
     const frame = frameOf(id);
     frame.addEventListener('load', () => { try { attach(frame.contentDocument); } catch { /* A page from another origin cannot be reached. */ } });

@@ -14,6 +14,8 @@ function load(saved = null) {
   vm.runInNewContext(script, context);
   return { api: context.lifeOsShortcuts, storage };
 }
+const RUNTIME_URL = new URL('../public_html/assets/shortcut-runtime.js', import.meta.url);
+const runtime = await import(RUNTIME_URL);
 // Objects built inside the vm have another prototype, so compare through JSON.
 const plain = value => JSON.parse(JSON.stringify(value));
 const { api } = load();
@@ -110,7 +112,7 @@ test('shortcuts that also work while typing need a modifier and one key', () => 
   for (const id of ['app.search', 'app.save', 'app.submit']) assert.equal(find(id).typing, true, id);
   assert.equal(find('app.submit').keys, 'Ctrl+Enter');
   assert.match(api.problem(find('app.save'), 's', all), /Ctrl, Alt or Meta/);
-  assert.match(api.problem(find('app.save'), 'Ctrl+x y', all), /Ctrl, Alt or Meta/);
+  assert.match(api.problem(find('app.save'), 'Ctrl+m n', all), /Ctrl, Alt or Meta/);
   assert.equal(api.problem(find('app.save'), 'Alt+s', all), '');
   // Space is a second way to start and pause on the Focus tab.
   const focus = all.filter(action => action.scope === 'global' || action.scope === 'focus');
@@ -122,4 +124,128 @@ test('keys are shown the way people read them', () => {
   assert.equal(api.displayText('Shift+Enter'), 'Shift+Enter');
   assert.equal(api.displayText('g f'), 'G F');
   assert.equal(JSON.stringify(api.display('Shift+t')), JSON.stringify([['Shift', 'T']]));
+});
+
+test('saved shortcuts are what resolve() uses when nothing is passed in', () => {
+  const { api: saved } = load(JSON.stringify({ version: 1, bindings: { 'timer.toggle': 'v', 'timer.long': '' } }));
+  const find = id => saved.resolve().find(action => action.id === id);
+  assert.equal(find('timer.toggle').keys, 'v');
+  assert.equal(find('timer.long').keys, '');
+  assert.equal(find('timer.reset').keys, 'r');
+});
+
+test('keys the browser keeps for itself are refused', () => {
+  const all = api.resolve({});
+  const find = id => all.find(action => action.id === id);
+  for (const keys of ['Ctrl+w', 'Ctrl+t', 'Ctrl+c', 'Ctrl+1', 'Alt+ArrowLeft', 'F5']) assert.match(api.problem(find('todo.new'), keys, all), /browser keeps/, keys);
+  assert.equal(api.problem(find('todo.new'), 'Ctrl+m', all), '');
+});
+
+// --- The runtime: real key events in, handler calls out ---
+const body = { closest: () => null, ownerDocument: { querySelector: () => null } };
+const field = { isContentEditable: false, closest: selector => (selector === 'form' ? form : selector.includes('textarea') ? {} : null), ownerDocument: body.ownerDocument };
+const form = { requestSubmit() { form.submitted = (form.submitted || 0) + 1; } };
+const button = { closest: selector => (selector.startsWith('button') ? {} : null), ownerDocument: body.ownerDocument };
+
+function mount({ saved = null, tab = 'focus' } = {}) {
+  const { api: shortcuts, storage } = load(saved);
+  const calls = [];
+  const hints = [];
+  let keydown;
+  let storageChanged;
+  const state = { tab };
+  const control = { getClientRects: () => [1], disabled: false, focus() { calls.push(['focus']); }, select() {}, click() { calls.push(['click']); } };
+  const ids = ['timer.toggle', 'timer.toggleAlt', 'timer.break', 'timer.reset', 'timer.focus', 'timer.short', 'timer.long', 'sound.toggle', 'sound.next', 'app.theme', 'app.shortcuts'];
+  runtime.mountShortcuts({
+    currentTab: () => state.tab,
+    frames: [],
+    frameOf: id => (id === state.tab ? { contentDocument: { querySelectorAll: () => [control] } } : null),
+    go: id => calls.push(['go', id]),
+    handlers: Object.fromEntries(ids.map(id => [id, () => calls.push([id])])),
+    timer: { digit: digit => calls.push(['digit', digit]), hasDigits: () => false, undoDigit() {} },
+    hint: text => hints.push(text),
+    win: {
+      lifeOsShortcuts: shortcuts,
+      lifeOsI18n: { t: text => text },
+      appStorage: { flush: async () => { calls.push(['flush']); } },
+      addEventListener: (type, listener) => { if (type === 'app-storage-change') storageChanged = listener; },
+    },
+    doc: { addEventListener: (type, listener) => { if (type === 'keydown') keydown = listener; }, querySelector: () => null },
+  });
+  const press = (key, { target = body, ...modifiers } = {}) => {
+    const event = { key, code: '', repeat: false, isComposing: false, defaultPrevented: false, target, preventDefault() { this.defaultPrevented = true; }, ...modifiers };
+    keydown(event);
+    return event;
+  };
+  return { calls, hints, press, state, storage, changed: () => storageChanged() };
+}
+
+test('on the Focus tab Enter, Shift+Enter and Space reach the timer', () => {
+  const { calls, press } = mount();
+  assert.equal(press('Enter').defaultPrevented, true);
+  press('Enter', { shiftKey: true });
+  press(' ');
+  press('r');
+  press('s');
+  assert.equal(JSON.stringify(calls), JSON.stringify([['timer.toggle'], ['timer.break'], ['timer.toggleAlt'], ['timer.reset'], ['timer.short']]));
+});
+
+test('typed numbers go to the timer', () => {
+  const { calls, press } = mount();
+  press('4');
+  press('5');
+  assert.equal(JSON.stringify(calls), JSON.stringify([['digit', '4'], ['digit', '5']]));
+});
+
+test('g then a letter changes tab and shows the first key meanwhile', () => {
+  const { calls, hints, press } = mount();
+  press('g');
+  assert.equal(hints.at(-1), 'G …');
+  press('t');
+  assert.equal(JSON.stringify(calls), JSON.stringify([['go', 'todo']]));
+});
+
+test('plain keys do nothing while typing in a field', () => {
+  const { calls, press } = mount();
+  for (const key of ['Enter', 'n', 'g', 'r', ' ', '4']) assert.equal(press(key, { target: field }).defaultPrevented, false, key);
+  assert.equal(calls.length, 0);
+});
+
+test('Enter and Space on a focused button are left to the button', () => {
+  const { calls, press } = mount();
+  assert.equal(press('Enter', { target: button }).defaultPrevented, false);
+  assert.equal(press(' ', { target: button }).defaultPrevented, false);
+  assert.equal(calls.length, 0);
+});
+
+test('Ctrl shortcuts still work while typing', async () => {
+  const { calls, hints, press } = mount({ tab: 'todo' });
+  assert.equal(press('Enter', { target: field, ctrlKey: true }).defaultPrevented, true);
+  assert.equal(form.submitted, 1);
+  press('k', { target: field, ctrlKey: true });
+  assert.equal(JSON.stringify(calls), JSON.stringify([['focus']]));
+  press('s', { target: field, ctrlKey: true });
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(calls.at(-1)[0], 'flush');
+  assert.equal(hints.at(-1), 'Saved');
+});
+
+test('tab shortcuts press that tab’s control and only on that tab', () => {
+  const todo = mount({ tab: 'todo' });
+  todo.press('n');
+  assert.equal(JSON.stringify(todo.calls), JSON.stringify([['focus']]));
+  const overview = mount({ tab: 'dashboard' });
+  assert.equal(overview.press('n').defaultPrevented, false);
+  assert.equal(overview.calls.length, 0);
+});
+
+test('saved shortcuts apply, and changes made in Settings apply live', () => {
+  const { calls, press, storage, changed } = mount({ saved: JSON.stringify({ version: 1, bindings: { 'timer.toggle': 'v' } }) });
+  assert.equal(press('Enter').defaultPrevented, false);
+  press('v');
+  assert.equal(JSON.stringify(calls), JSON.stringify([['timer.toggle']]));
+  storage.set('edi_shortcuts_v1', JSON.stringify({ version: 1, bindings: { 'timer.toggle': 'x' } }));
+  changed();
+  press('x');
+  assert.equal(calls.length, 2);
 });

@@ -131,12 +131,21 @@
     return { type: 'none' };
   }
 
+  // Keys the browser handles before any page can see them (tabs, history, copy and paste, …).
+  const BROWSER_KEYS = new Set([
+    'Ctrl+t', 'Ctrl+n', 'Ctrl+w', 'Ctrl+q', 'Ctrl+l', 'Ctrl+r', 'Ctrl+d', 'Ctrl+h', 'Ctrl+j', 'Ctrl+u', 'Ctrl+p', 'Ctrl+o', 'Ctrl+f', 'Ctrl+g',
+    'Ctrl+Shift+t', 'Ctrl+Shift+n', 'Ctrl+Shift+w', 'Ctrl+Shift+r', 'Ctrl+Shift+Delete', 'Ctrl+Tab', 'Ctrl+Shift+Tab', 'Ctrl+PageUp', 'Ctrl+PageDown',
+    'Ctrl+a', 'Ctrl+c', 'Ctrl+v', 'Ctrl+x', 'Ctrl+z', 'Ctrl+y', 'Alt+ArrowLeft', 'Alt+ArrowRight', 'Alt+Home', 'Alt+F4', 'F5', 'F11', 'F12',
+  ]);
+  const isBrowserKey = press => BROWSER_KEYS.has(press) || /^(Ctrl|Alt|Meta)\+\d$/.test(press);
   const overlap = (a, b) => a.scope === b.scope || a.scope === 'global' || b.scope === 'global';
   const isDigit = keys => /^\d( |$)/.test(keys);
   // Why `keys` cannot be used for `action`, or '' if it can. `all` is the resolved list.
   function problem(action, keys, all) {
     if (!keys) return '';
     if (keys.split(' ').some(part => part === 'Escape')) return t('Escape is reserved for closing things.');
+    const taken = keys.split(' ').find(isBrowserKey);
+    if (taken) return t('Your browser keeps {keys} for itself, so a page cannot use it.', { keys: displayText(taken) });
     // These also run while typing, so they need a modifier and cannot be a sequence.
     if (action.typing && (keys.includes(' ') || !/^(Ctrl|Alt|Meta)\+/.test(keys))) return t('This one works while you type, so it needs Ctrl, Alt or Meta and a single key.');
     if ((action.scope === 'focus' || action.scope === 'global') && isDigit(keys)) return t('Digits on the Focus tab set the timer length, so they cannot be shortcuts.');
