@@ -127,7 +127,7 @@ export async function renderReviewImage(review, dimensions, dateLabel) {
   ctx.textAlign = 'center'; ctx.fillText('E', pad + 22, fy + 2); ctx.textAlign = 'left';
   ctx.fillStyle = '#fffaf0';
   ctx.font = `600 26px ${FONT}`;
-  ctx.fillText(t('Made with Edi Life OS'), pad + 64, fy + 1);
+  ctx.fillText(t('Made with Bindu Planner'), pad + 64, fy + 1);
   ctx.textAlign = 'right';
   ctx.fillStyle = '#94a1b5';
   ctx.font = `400 24px ${FONT}`;
@@ -142,7 +142,7 @@ export async function shareReviewImage(review, dimensions, dateLabel) {
   const blob = await renderReviewImage(review, dimensions, dateLabel);
   const file = new File([blob], `life-review-${review.date}.png`, {type: 'image/png'});
   const { t } = window.lifeOsI18n;
-  const text = t('My {cadence} life review, made with Edi Life OS — {url}', { cadence: t(review.cadence), url: `https://${PROJECT_URL}` });
+  const text = t('My {cadence} life review, made with Bindu Planner — {url}', { cadence: t(review.cadence), url: `https://${PROJECT_URL}` });
   if (navigator.canShare?.({files: [file]})) {
     try { await navigator.share({files: [file], title: t('My life review'), text}); return 'shared'; }
     catch (error) { if (error.name === 'AbortError') return 'cancelled'; }

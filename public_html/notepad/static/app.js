@@ -89,7 +89,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('htmlPreview').hidden = !html;
     document.querySelector('.md-toolbar').hidden = html;
     if (html) {
-      // HTML/CSS preview is isolated from LifeOS storage, scripts and forms.
+      // HTML/CSS preview is isolated from Bindu Planner storage, scripts and forms.
       const policy = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src https: data:; font-src data:; form-action 'none'; base-uri 'none'";
       $('htmlPreview').srcdoc = '<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="' + policy + '"></head><body>' + input.value + '</body></html>';
     } else {

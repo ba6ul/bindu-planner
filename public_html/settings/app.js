@@ -233,7 +233,7 @@
     finally { setMailBusy(false); }
   });
   $('mailDisconnect').addEventListener('click', async () => {
-    if (mailBusy || !confirm(t('Disconnect this mailbox? The saved app password, AI key and summaries are deleted from LifeOS.'))) return;
+    if (mailBusy || !confirm(t('Disconnect this mailbox? The saved app password, AI key and summaries are deleted from Bindu Planner.'))) return;
     setMailBusy(true);
     try {
       mailSettings = await mailRequest({action:'disconnect'});
