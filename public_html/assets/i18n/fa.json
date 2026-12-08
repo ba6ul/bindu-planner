@@ -1813,5 +1813,15 @@
   "Submit the form you are typing in": "ثبت فرمی که در حال پر کردن آن هستید",
   "Start or pause (second key)": "شروع یا مکث (کلید دوم)",
   "This one works while you type, so it needs Ctrl, Alt or Meta and a single key.": "این میانبر هنگام تایپ هم کار می‌کند، پس به Ctrl یا Alt یا Meta و یک کلید نیاز دارد.",
-  "Your browser keeps {keys} for itself, so a page cannot use it.": "مرورگر شما {keys} را برای خودش نگه می‌دارد و صفحه نمی‌تواند از آن استفاده کند."
+  "Your browser keeps {keys} for itself, so a page cannot use it.": "مرورگر شما {keys} را برای خودش نگه می‌دارد و صفحه نمی‌تواند از آن استفاده کند.",
+  "What are you focusing on?": "روی چه چیزی تمرکز می‌کنید؟",
+  "Focus tag": "برچسب تمرکز",
+  "Tag name": "نام برچسب",
+  "Tag colour": "رنگ برچسب",
+  "Custom colour": "رنگ دلخواه",
+  "Add a tag": "افزودن برچسب",
+  "Click to select · double-click to edit": "برای انتخاب کلیک کنید · برای ویرایش دوبار کلیک کنید",
+  "Give the tag a name.": "برای برچسب یک نام بنویسید.",
+  "Pick a colour.": "یک رنگ انتخاب کنید.",
+  "That tag already exists.": "این برچسب از قبل وجود دارد."
 }

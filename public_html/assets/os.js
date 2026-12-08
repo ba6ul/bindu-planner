@@ -1,5 +1,6 @@
 import { mountFocusAudio } from './focus-audio.js?v=issue19-1';
 import { remainingSeconds, nextMode } from './timer.mjs';
+import { withDefaults, visibleTags, nextColor, saveTag, removeTag, sessionRecord, PALETTE } from './focus-tags.js?v=focus-tags-1';
 import { mountDashboard, refreshDashboard } from './dashboard.js?v=overview-2';
 import { mountMobileNavigation } from './mobile-nav.js?v=sidebar-1';
 import { mountDueAlerts } from './due-alerts.js?v=shipped-locales-1';
@@ -60,11 +61,11 @@ fetch('/credentials.php',{headers:{Accept:'application/json'},cache:'no-store',r
   $('theme').before(chip);
 }).catch(()=>{});
 let data;try{data=JSON.parse(appStorage.getItem('edi_focus_v1'))}catch{}
-data={history:[],lengths:{focus:25,short:5,long:15},mode:'focus',remaining:1500,deadline:null,round:0,...data};
+data=withDefaults(data);
 let storageFailed=false;
 let focusAudio=null;
 // Adopt focus state saved by another tab or device so the timer and Overview agree.
-addEventListener('app-storage-change',()=>{const raw=appStorage.getItem('edi_focus_v1');if(!raw||raw===JSON.stringify(data))return;let next;try{next=JSON.parse(raw)}catch{return}if(!next||typeof next!=='object')return;data={history:[],lengths:{focus:25,short:5,long:15},mode:'focus',remaining:1500,deadline:null,round:0,...next};for(const mode of ['focus','short','long'])$(mode+'Length').value=data.lengths[mode];focusAudio?.sync(data.soundtrack);render()});
+addEventListener('app-storage-change',()=>{const raw=appStorage.getItem('edi_focus_v1');if(!raw||raw===JSON.stringify(data))return;let next;try{next=JSON.parse(raw)}catch{return}if(!next||typeof next!=='object')return;data=withDefaults(next);for(const mode of ['focus','short','long'])$(mode+'Length').value=data.lengths[mode];focusAudio?.sync(data.soundtrack);renderTags();render()});
 function save(){try{appStorage.setItem('edi_focus_v1',JSON.stringify(data))}catch{if(!storageFailed){storageFailed=true;$('status').textContent=t('Unable to save focus data to the server.')}}}
 const day=(time=Date.now())=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(time));
 function applyTheme(theme){document.documentElement.dataset.theme=theme;try{for(const key of ['edi_os_theme','edifinance_theme','habittify_theme','edi_kanban_theme','edi_goals_theme','edi_notes_theme'])appStorage.setItem(key,theme)}catch{}for(const id of ['growth','finance','habittify','todo','kanban','calendar','goals','notes','notepad','settings']){const doc=$(id).contentDocument;if(doc)doc.documentElement.dataset.theme=theme}const sunIcon=document.querySelector('.sun-icon'),moonIcon=document.querySelector('.moon-icon');if(sunIcon&&moonIcon){sunIcon.style.display=theme==='dark'?'none':'block';moonIcon.style.display=theme==='dark'?'block':'none'}}
@@ -82,8 +83,69 @@ document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(data.deadl
 $('start').onclick=()=>{if(typed&&!applyTyped())return;if(data.deadline){data.remaining=remainingSeconds(data,Date.now());data.deadline=null}else{data.deadline=Date.now()+data.remaining*1000}save();render()};
 $('reset').onclick=()=>{if(confirm(t('Reset this interval?')))setMode(data.mode)};
 // Only Pomodoro intervals count as focus time, logged on the day they ended (even if the tab was closed then).
-function tick(){if(data.deadline&&remainingSeconds(data,Date.now())===0){const finished=data.mode,minutes=data.lengths.focus;if(finished==='focus'){data.round++;data.history.push({day:day(data.deadline),minutes})}const next=nextMode(finished,data.round);setMode(next);$('status').textContent=finished==='focus'?t('Session complete: {minutes} min added to today. Time for a break.', {minutes:window.lifeOsI18n.number(minutes)}):data.history.some(h=>h.day===day())?t('Break complete. Ready for another session?'):t('Break complete. Breaks don’t count as focus time; start a Pomodoro to log minutes.');}render()}
+function tick(){if(data.deadline&&remainingSeconds(data,Date.now())===0){const finished=data.mode,minutes=data.lengths.focus;if(finished==='focus'){data.round++;data.history.push(sessionRecord(data,day(data.deadline)))}const next=nextMode(finished,data.round);setMode(next);$('status').textContent=finished==='focus'?t('Session complete: {minutes} min added to today. Time for a break.', {minutes:window.lifeOsI18n.number(minutes)}):data.history.some(h=>h.day===day())?t('Break complete. Ready for another session?'):t('Break complete. Breaks don’t count as focus time; start a Pomodoro to log minutes.');}render()}
 setInterval(tick,500);document.addEventListener('visibilitychange',tick);tick();
+// ── Focus tags: pick what this session is for. Click a pill to select it (click again to clear),
+// double-click, long-press or press F2 to edit it, and + to add one.
+const esc=value=>lifeOsHtml.escapeHtml(value);
+let tagEditing=null,tagColor=PALETTE[0];
+function renderTags(){
+  $('tags').innerHTML=visibleTags(data).map(tag=>`<button type="button" class="tag-pill" data-tag="${esc(tag.id)}" style="--tag:${esc(tag.color)}" aria-pressed="${tag.id===data.activeTag}" title="${t('Click to select · double-click to edit')}"><i class="tag-dot" aria-hidden="true"></i>${esc(tag.name)}</button>`).join('')+`<button type="button" class="tag-pill tag-add" aria-label="${t('Add a tag')}" title="${t('Add a tag')}">+</button>`;
+}
+// Default swatches are fixed; the custom one is a native colour input. Update state in place so the
+// open system picker is never rebuilt while the user drags inside it.
+function renderTagColors(){
+  $('tagPalette').innerHTML=PALETTE.map(c=>`<button type="button" class="tag-swatch" data-color="${c}" style="--tag:${c}" role="radio" aria-checked="false" aria-label="${c}"></button>`).join('');
+}
+function syncTagColor(){
+  const custom=!PALETTE.includes(tagColor);
+  document.querySelectorAll('#tagPalette .tag-swatch').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.color===tagColor)));
+  const swatch=$('tagCustom').parentElement;swatch.style.setProperty('--tag',tagColor);swatch.toggleAttribute('data-active',custom);
+  $('tagCustom').value=tagColor;
+}
+function openTagForm(id){
+  const tag=id&&data.tags.find(t=>t.id===id&&!t.archived);
+  tagEditing=tag?tag.id:null;
+  tagColor=tag?tag.color:nextColor(data);
+  $('tagName').value=tag?tag.name:'';$('tagName').setCustomValidity('');
+  $('tagSave').textContent=tag?t('Save'):t('Add');$('tagDelete').hidden=!tag;
+  syncTagColor();$('tagForm').hidden=false;$('tagName').focus();$('tagName').select();
+}
+function closeTagForm(){$('tagForm').hidden=true;tagEditing=null}
+let tagLongPress=null,tagSuppressClick=false;
+$('tags').addEventListener('click',e=>{
+  const pill=e.target.closest('.tag-pill');if(!pill)return;
+  if(tagSuppressClick){tagSuppressClick=false;return}
+  if(pill.classList.contains('tag-add'))return $('tagForm').hidden||tagEditing?openTagForm(null):closeTagForm();
+  if(e.detail>1)return; // second click of a double-click: let dblclick open the editor
+  data.activeTag=data.activeTag===pill.dataset.tag?null:pill.dataset.tag;
+  save();renderTags();
+});
+$('tags').addEventListener('dblclick',e=>{const pill=e.target.closest('.tag-pill[data-tag]');if(pill)openTagForm(pill.dataset.tag)});
+$('tags').addEventListener('contextmenu',e=>{const pill=e.target.closest('.tag-pill[data-tag]');if(pill){e.preventDefault();openTagForm(pill.dataset.tag)}});
+$('tags').addEventListener('keydown',e=>{const pill=e.target.closest('.tag-pill[data-tag]');if(pill&&e.key==='F2'){e.preventDefault();openTagForm(pill.dataset.tag)}});
+$('tags').addEventListener('pointerdown',e=>{
+  const pill=e.target.closest('.tag-pill[data-tag]');if(!pill||e.pointerType!=='touch')return;
+  tagLongPress=setTimeout(()=>{tagLongPress=null;tagSuppressClick=true;openTagForm(pill.dataset.tag)},550);
+});
+for(const type of ['pointerup','pointercancel','pointermove','pointerleave'])$('tags').addEventListener(type,()=>{clearTimeout(tagLongPress);tagLongPress=null});
+$('tagPalette').addEventListener('click',e=>{const swatch=e.target.closest('.tag-swatch');if(!swatch)return;tagColor=swatch.dataset.color;syncTagColor();$('tagName').focus()});
+$('tagCustom').addEventListener('input',()=>{tagColor=$('tagCustom').value;syncTagColor()});
+// The popover closes when you click anywhere else, like any other menu.
+document.addEventListener('pointerdown',e=>{if(!$('tagForm').hidden&&!e.target.closest('#tagForm,.tag-add'))closeTagForm()});
+$('tagName').addEventListener('input',()=>$('tagName').setCustomValidity(''));
+$('tagForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const before=data.tags.length,name=$('tagName').value;
+  const error=saveTag(data,{id:tagEditing,name,color:tagColor});
+  if(error){$('tagName').setCustomValidity(t(error));$('tagName').reportValidity();return}
+  if(!tagEditing&&data.tags.length>before)data.activeTag=data.tags[data.tags.length-1].id; // a tag you just made is the one you want
+  save();renderTags();closeTagForm();
+});
+$('tagDelete').onclick=()=>{if(tagEditing){removeTag(data,tagEditing);save();renderTags()}closeTagForm()};
+$('tagCancel').onclick=closeTagForm;
+$('tagForm').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closeTagForm()}});
+renderTagColors();renderTags();
 for(const mode of ['focus','short','long'])$(mode+'Length').value=data.lengths[mode];
 $('saveSettings').onclick=()=>{const next={};for(const mode of ['focus','short','long']){const input=$(mode+'Length');if(!input.reportValidity())return;next[mode]=Number(input.value)}if((data.deadline||data.remaining!==data.lengths[data.mode]*60)&&!confirm(t('Save durations and reset this interval?')))return;data.lengths=next;setMode(data.mode);$('status').textContent=t('Timer settings saved.')};
 focusAudio=mountFocusAudio(data.soundtrack,settings=>{data.soundtrack=settings;save();});
