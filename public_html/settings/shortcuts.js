@@ -8,6 +8,7 @@
   let overrides = {};
   let capture = null;
   let focusAfter = '';
+  let edits = 0;
 
   const say = (text, kind = '') => { $('shortcutsMessage').textContent = text; $('shortcutsMessage').className = `status ${kind}`; };
   const el = (tag, className, text) => { const node = document.createElement(tag); if (className) node.className = className; if (text !== undefined) node.textContent = text; return node; };
@@ -60,10 +61,18 @@
 
   async function persist(next, message) {
     const previous = overrides;
+    const mine = ++edits;
     overrides = next;
     render();
-    try { await api.save(next); say(message, 'success'); }
-    catch (error) { overrides = previous; render(); say(error.message || t('Unable to save the shortcut. Try again.'), 'error'); }
+    try { await api.save(next); if (mine === edits) say(message, 'success'); }
+    catch (error) {
+      // Only undo if nothing newer has been saved since, and put the shared copy back too
+      // so the shell stops using a shortcut the server never stored.
+      if (mine !== edits) return;
+      overrides = previous; render();
+      try { api.save(previous).catch(() => {}); } catch { /* The shared copy is restored on reload. */ }
+      say(error.message || t('Unable to save the shortcut. Try again.'), 'error');
+    }
   }
 
   function startCapture(action) {

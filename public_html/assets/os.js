@@ -3,7 +3,7 @@ import { remainingSeconds, nextMode } from './timer.mjs';
 import { mountDashboard, refreshDashboard } from './dashboard.js?v=overview-2';
 import { mountMobileNavigation } from './mobile-nav.js?v=sidebar-1';
 import { mountDueAlerts } from './due-alerts.js?v=shipped-locales-1';
-import { mountShortcuts } from './shortcut-runtime.js?v=shortcuts-1';
+import { mountShortcuts } from './shortcut-runtime.js?v=shortcuts-2';
 await window.appStorageReady;
 const {t,number,digits}=window.lifeOsI18n;
 mountDashboard();
@@ -79,7 +79,7 @@ let typed='',typedTimer=0;
 function render(){const seconds=remainingSeconds(data,Date.now());const label=typed?typed.padStart(2,'0')+':00':String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');$('clock').textContent=digits(label);$('navTimer').textContent=data.deadline?digits(label):'';$('start').textContent=t(data.deadline?'Pause':data.mode==='focus'?'Start focus':'Start break');$('cycle').textContent=t('Session {current} of {total}',{current:number(data.round%4+1),total:number(4)});document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===data.mode)));const today=data.history.filter(h=>h.day===day());$('completed').textContent=number(today.length);$('minutes').textContent=number(today.reduce((n,h)=>n+h.minutes,0));}
 function setMode(mode){data.mode=mode;data.deadline=null;data.remaining=data.lengths[mode]*60;save();render()}
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(data.deadline||data.remaining!==data.lengths[data.mode]*60){if(!confirm(t('Switch intervals and discard progress on this interval?')))return}setMode(b.dataset.mode)});
-$('start').onclick=()=>{if(data.deadline){data.remaining=remainingSeconds(data,Date.now());data.deadline=null}else{data.deadline=Date.now()+data.remaining*1000}save();render()};
+$('start').onclick=()=>{if(typed&&!applyTyped())return;if(data.deadline){data.remaining=remainingSeconds(data,Date.now());data.deadline=null}else{data.deadline=Date.now()+data.remaining*1000}save();render()};
 $('reset').onclick=()=>{if(confirm(t('Reset this interval?')))setMode(data.mode)};
 // Only Pomodoro intervals count as focus time, logged on the day they ended (even if the tab was closed then).
 function tick(){if(data.deadline&&remainingSeconds(data,Date.now())===0){const finished=data.mode,minutes=data.lengths.focus;if(finished==='focus'){data.round++;data.history.push({day:day(data.deadline),minutes})}const next=nextMode(finished,data.round);setMode(next);$('status').textContent=finished==='focus'?t('Session complete: {minutes} min added to today. Time for a break.', {minutes:window.lifeOsI18n.number(minutes)}):data.history.some(h=>h.day===day())?t('Break complete. Ready for another session?'):t('Break complete. Breaks don’t count as focus time; start a Pomodoro to log minutes.');}render()}
@@ -94,6 +94,7 @@ function clearTyped(message){typed='';clearTimeout(typedTimer);if(message)$('sta
 // Returns false when the length was not applied (so Enter should not start the timer).
 function applyTyped(){
   if(!typed)return true;
+  if(data.deadline){clearTyped();return false}
   const minutes=Number(typed),max=maxMinutes();
   if(minutes<1||minutes>max){clearTyped(t('Choose 1 to {max} minutes.',{max:number(max)}));return false}
   if(inProgress()&&!confirm(t('Set this interval to {minutes} min and discard progress?',{minutes:number(minutes)}))){clearTyped();return false}
@@ -111,12 +112,16 @@ function typeDigit(digit){
   typed=String(Number(typed+digit));showTyped();
 }
 function undoDigit(all){if(all||typed.length<2)clearTyped(t('Timer length unchanged.'));else{typed=typed.slice(0,-1);showTyped()}}
-function toggleTimer(){if(!applyTyped())return;$('start').click()}
+// The Start button applies any typed length first, so a click and Enter behave the same.
+function toggleTimer(){$('start').click()}
 function breakNow(){
   if(!applyTyped())return;
-  if(data.mode==='focus'){if(inProgress()&&!confirm(t('Switch intervals and discard progress on this interval?')))return;setMode('short')}
+  if(data.mode!=='short'){if(inProgress()&&!confirm(t('Switch intervals and discard progress on this interval?')))return;setMode('short')}
   if(!data.deadline)$('start').click();
 }
+// A button left focused by a mouse click would swallow Enter, so Enter could not start the timer.
+// Keyboard activation (detail 0) keeps focus, so Tab then Enter still presses the focused button.
+document.querySelector('.timer-panel').addEventListener('click',event=>{const button=event.target.closest('button');if(button&&event.detail>0)button.blur()});
 function selectMode(mode){if(data.mode===mode)return;clearTyped();document.querySelector('[data-mode="'+mode+'"]').click()}
 // Settings keeps the keyboard shortcut list; open it at that section.
 function openShortcuts(){

@@ -1813,5 +1813,6 @@
   "Save now": "ذخیره همین حالا",
   "Submit the form you are typing in": "ثبت فرمی که در حال پر کردن آن هستید",
   "Start or pause (second key)": "شروع یا مکث (کلید دوم)",
-  "This one works while you type, so it needs Ctrl, Alt or Meta and a single key.": "این میانبر هنگام تایپ هم کار می‌کند، پس به Ctrl یا Alt یا Meta و یک کلید نیاز دارد."
+  "This one works while you type, so it needs Ctrl, Alt or Meta and a single key.": "این میانبر هنگام تایپ هم کار می‌کند، پس به Ctrl یا Alt یا Meta و یک کلید نیاز دارد.",
+  "Your browser keeps {keys} for itself, so a page cannot use it.": "مرورگر شما {keys} را برای خودش نگه می‌دارد و صفحه نمی‌تواند از آن استفاده کند."
 }
