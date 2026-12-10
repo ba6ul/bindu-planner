@@ -1,7 +1,7 @@
 import { mountFocusAudio } from './focus-audio.js?v=issue19-1';
 import { remainingSeconds, nextMode } from './timer.mjs';
 import { withDefaults, visibleTags, nextColor, saveTag, removeTag, sessionRecord, PALETTE } from './focus-tags.js?v=focus-tags-1';
-import { mountDashboard, refreshDashboard } from './dashboard.js?v=overview-2-ui1';
+import { mountDashboard, refreshDashboard } from './dashboard.js?v=overview-2-ui2';
 import { mountMobileNavigation } from './mobile-nav.js?v=sidebar-1';
 import { mountDueAlerts } from './due-alerts.js?v=shipped-locales-1';
 import { mountShortcuts } from './shortcut-runtime.js?v=shortcuts-2';

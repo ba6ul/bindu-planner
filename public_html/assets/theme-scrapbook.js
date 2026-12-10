@@ -5,6 +5,8 @@
 // so nothing new is stored and there is no new backend field.
 
 const esc = globalThis.lifeOsHtml.escapeHtml;
+const t = (key, values) => globalThis.lifeOsI18n ? globalThis.lifeOsI18n.t(key, values) : key.replace(/\{(\w+)\}/g, (_, name) => values?.[name] ?? '');
+const count = value => globalThis.lifeOsI18n ? globalThis.lifeOsI18n.number(value) : String(value);
 const AWAY_DAYS = 3;           // this many quiet days in a row before a return counts as a comeback
 const MAX_CHOICES = 6;
 const DONE = /done|complete|finished|shipped|archive/i;
@@ -27,15 +29,15 @@ export function pickChoices(data) {
   const out = [];
   const cards = (data.cards || []).filter(item => item?.card?.title && !DONE.test(item.column || ''));
   const asCard = item => ({
-    kind: 'work', sec: 'work', label: 'Kanban card', href: '#kanban',
+    kind: 'work', sec: 'work', label: t('Kanban card'), href: '#kanban',
     title: String(item.card.title),
-    meta: [item.column, item.board].filter(Boolean).join(' on ')
+    meta: item.column && item.board ? t('{column} on {board}', { column: item.column, board: item.board }) : (item.column || item.board || '')
   });
   cards.filter(item => DOING.test(item.column || '')).slice(0, 2).forEach(item => out.push(asCard(item)));
 
   const doneToday = new Set(((data.logs || {})[data.today] || []).map(String));
   (data.habits || []).filter(habit => !doneToday.has(String(habit.id))).slice(0, 2).forEach(habit =>
-    out.push({ kind: 'habit', sec: 'habits', label: 'Habit', href: '#habittify', title: `${habit.icon || ''} ${habit.name}`.trim(), meta: 'A small one for today' }));
+    out.push({ kind: 'habit', sec: 'habits', label: t('Habit'), href: '#habittify', title: `${habit.icon || ''} ${habit.name}`.trim(), meta: t('A small one for today') }));
 
   cards.filter(item => !DOING.test(item.column || '')).slice(0, 2).forEach(item => out.push(asCard(item)));
 
@@ -43,7 +45,7 @@ export function pickChoices(data) {
     .filter(entry => entry?.goal?.title)
     .sort((a, b) => (a.goal.deadline || '9999') < (b.goal.deadline || '9999') ? -1 : 1)
     .slice(0, 2)
-    .forEach(({ goal }) => out.push({ kind: 'goal', sec: 'goals', label: 'Goal', href: '#goals', title: String(goal.title), meta: goal.deadline ? `Aiming for ${goal.deadline}` : 'No deadline, no rush' }));
+    .forEach(({ goal }) => out.push({ kind: 'goal', sec: 'goals', label: t('Goal'), href: '#goals', title: String(goal.title), meta: goal.deadline ? t('Aiming for {date}', { date: goal.deadline }) : t('No deadline, no rush') }));
   return out.slice(0, MAX_CHOICES);
 }
 
@@ -83,7 +85,7 @@ function mount() {
   main.prepend(leaves);
   host = document.createElement('section');
   host.className = 'sb-today';
-  host.setAttribute('aria-label', 'Your next thing');
+  host.setAttribute('aria-label', t('Your next thing'));
   main.querySelector('.dash-topbar').after(host);
   host.addEventListener('click', event => {
     if (!event.target.closest('[data-another]')) return;
@@ -102,22 +104,22 @@ function render() {
   if (key !== choiceKey) { choiceKey = key; choice = 0; }
   const current = choices.length ? choices[choice % choices.length] : null;
 
-  const kicker = rhythm.welcomeBack ? 'Just this one thing' : 'Next thing to do';
+  const kicker = rhythm.welcomeBack ? t('Just this one thing') : t('Next thing to do');
   const note = current ? `
     <h2 class="sb-next-title" dir="auto">${esc(current.title)}</h2>
     <p class="sb-next-meta"><span class="sb-type" data-sec="${current.sec}">${esc(current.label)}</span>${current.meta ? `<span dir="auto">${esc(current.meta)}</span>` : ''}</p>
-    <div class="sb-next-actions"><a class="sb-btn" href="${current.href}">Let's go</a>${choices.length > 1 ? '<button type="button" class="sb-link" data-another>Show me another</button>' : ''}</div>`
+    <div class="sb-next-actions"><a class="sb-btn" href="${current.href}">${t("Let's go")}</a>${choices.length > 1 ? `<button type="button" class="sb-link" data-another>${t('Show me another')}</button>` : ''}</div>`
     : `
-    <h2 class="sb-next-title">Nothing waiting. Pick one tiny thing.</h2>
-    <p class="sb-next-meta">Add a card, a habit or a goal, or simply rest.</p>
-    <div class="sb-next-actions"><a class="sb-btn" href="#kanban">Add a card</a></div>`;
+    <h2 class="sb-next-title">${t("Nothing waiting. Pick one tiny thing.")}</h2>
+    <p class="sb-next-meta">${t("Add a card, a habit or a goal, or simply rest.")}</p>
+    <div class="sb-next-actions"><a class="sb-btn" href="#kanban">${t("Add a card")}</a></div>`;
 
   let side = '';
-  if (rhythm.welcomeBack) side += `<div class="sb-welcome sb-sticker">${SPROUT}<div><h3>Welcome back!</h3><p>Good to see you. Let's start with just one thing.</p></div></div>`;
-  else if (rhythm.justCameBack) side += `<div class="sb-welcome sb-sticker">${SPROUT}<div><h3>You came back!</h3><p>That is the hardest part, and it is counted.</p></div></div>`;
-  side += `<div class="sb-comebacks sb-sticker"><span class="sb-ico">${LOOP}</span><div><div class="sb-big" aria-hidden="true">${rhythm.comebacks}</div></div><div><div class="sb-hand">${rhythm.comebacks === 1 ? 'comeback' : 'comebacks'}</div><p>${rhythm.comebacks ? 'Every restart counts.' : 'Your first comeback will show up here.'}</p></div><span class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">${rhythm.comebacks} ${rhythm.comebacks === 1 ? 'comeback' : 'comebacks'}</span></div>`;
+  if (rhythm.welcomeBack) side += `<div class="sb-welcome sb-sticker">${SPROUT}<div><h3>${t('Welcome back!')}</h3><p>${t("Good to see you. Let's start with just one thing.")}</p></div></div>`;
+  else if (rhythm.justCameBack) side += `<div class="sb-welcome sb-sticker">${SPROUT}<div><h3>${t('You came back!')}</h3><p>${t('That is the hardest part, and it is counted.')}</p></div></div>`;
+  side += `<div class="sb-comebacks sb-sticker"><span class="sb-ico">${LOOP}</span><div><div class="sb-big" aria-hidden="true">${count(rhythm.comebacks)}</div></div><div><div class="sb-hand">${t(rhythm.comebacks === 1 ? 'comeback' : 'comebacks')}</div><p>${rhythm.comebacks ? t('Every restart counts.') : t('Your first comeback will show up here.')}</p></div><span class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">${t(rhythm.comebacks === 1 ? '{count} comeback' : '{count} comebacks', { count: count(rhythm.comebacks) })}</span></div>`;
 
-  const html = `<article class="sb-note sb-next${rhythm.welcomeBack ? ' is-gentle' : ''}" aria-live="polite"><i class="sb-tape" aria-hidden="true"></i><span class="sb-hand sb-note-kicker">${kicker}</span>${note}</article><aside class="sb-side" aria-label="Your comebacks">${side}</aside>`;
+  const html = `<article class="sb-note sb-next${rhythm.welcomeBack ? ' is-gentle' : ''}" aria-live="polite"><i class="sb-tape" aria-hidden="true"></i><span class="sb-hand sb-note-kicker">${kicker}</span>${note}</article><aside class="sb-side" aria-label="${t('Your comebacks')}">${side}</aside>`;
   if (html === lastHtml) return;
   lastHtml = html;
   host.innerHTML = html;

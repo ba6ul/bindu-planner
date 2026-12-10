@@ -3,7 +3,7 @@ import './html-escape.js?v=issue19-1';
 import './goal-progress.js?v=goal-measures-2';
 import { refreshWeatherCard } from './weather.js?v=overview-compact-1';
 import { remainingSeconds } from './timer.mjs';
-import { mountGrowthOverview, refreshGrowthOverview } from './growth-overview.js?v=overview-2-ui1';
+import { mountGrowthOverview, refreshGrowthOverview } from './growth-overview.js?v=overview-2-ui2';
 
 const readJson = (key) => {
   try { return JSON.parse(appStorage.getItem(key) || 'null'); } catch { return null; }
@@ -65,7 +65,7 @@ function smoothPath(points) {
 export function mountDashboard() {
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = 'assets/dashboard.css?v=overview-2-ui1';
+  stylesheet.href = 'assets/dashboard.css?v=overview-2-ui2';
   document.head.append(stylesheet);
   // Scrapbook theme layer. Loaded after dashboard.css so it can re-map tokens; delete these lines to revert the look.
   const scrapbook = document.createElement('link');
@@ -75,7 +75,7 @@ export function mountDashboard() {
   scrapbookCore.rel = 'stylesheet';
   scrapbookCore.href = 'assets/scrapbook-core.css?v=sb-5';
   document.head.append(scrapbookCore, scrapbook);
-  import('./theme-scrapbook.js?v=sb-5').catch(() => {});
+  import('./theme-scrapbook.js?v=sb-6').catch(() => {});
   const nav = document.querySelector('.os-nav nav');
   const overview = document.createElement('a');
   overview.href = '#dashboard';
@@ -90,7 +90,7 @@ export function mountDashboard() {
   // so move focus to whichever page is showing instead.
   skip.addEventListener('click', event => {
     event.preventDefault();
-    const page = [...document.querySelectorAll('body > main, body > iframe')].find(element => !element.hidden);
+    const page = [...document.body.children].find(element => element.matches('main, iframe') && !element.hidden);
     if (!page) return;
     const target = page.id === 'dashboard' ? $('dashboard-heading') : page;
     if (!target.hasAttribute('tabindex') && target.tagName !== 'IFRAME') target.tabIndex = -1;

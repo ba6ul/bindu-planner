@@ -4,6 +4,7 @@
 // Only active while the scrapbook theme is on (body.sb-theme); otherwise the normal board is shown.
 // The chosen view is kept in this browser only (localStorage), not in the saved boards.
 (function () {
+  const t = (key, values) => window.lifeOsI18n ? window.lifeOsI18n.t(key, values) : key.replace(/\{(\w+)\}/g, (_, name) => values?.[name] ?? '');
   const VIEW_KEY = 'kanban_view_pref';
   const MAX_LEFT = 3;
   const MAX_TYPES = 3;
@@ -55,24 +56,24 @@
     const items = columns.map((column, index) => {
       const status = index < current ? 'reached' : index === current ? 'current' : 'future';
       const glyph = status === 'reached' ? '✓' : status === 'current' ? '★' : '?';
-      const note = status === 'future' ? 'not reached yet' : status === 'current' ? 'now' : 'done';
+      const note = status === 'future' ? t('not reached yet') : status === 'current' ? t('now') : t('done');
       return `<li class="dex-stage is-${status}" style="--k:${index}"><span class="dex-blob" aria-hidden="true">${glyph}</span><small title="${escapeHtml(column.name)}">${escapeHtml(column.name)}</small><span class="sr-only">${escapeHtml(column.name)}: ${note}</span></li>`;
     });
-    return `<ol class="dex-chain" style="--n:${columns.length}" aria-label="Progress: stage ${current + 1} of ${columns.length}">${items.join('')}</ol>`;
+    return `<ol class="dex-chain" style="--n:${columns.length}" aria-label="${escapeHtml(t('Progress: stage {current} of {total}', { current: current + 1, total: columns.length }))}">${items.join('')}</ol>`;
   }
 
   function whatsLeft(card, finished) {
-    if (finished) return '<h4>What\'s left</h4><p class="dex-note">Nothing. This one is finished.</p>';
+    if (finished) return `<h4>${t("What's left")}</h4><p class="dex-note">${t('Nothing. This one is finished.')}</p>`;
     const open = (card.checklist || []).filter(item => item && !item.done && String(item.text || '').trim());
     if (open.length) {
       const items = open.slice(0, MAX_LEFT).map(item => `<li dir="auto">${escapeHtml(item.text)}</li>`).join('');
-      const more = open.length > MAX_LEFT ? `<p class="dex-more">and ${open.length - MAX_LEFT} more</p>` : '';
-      return `<h4>What's left</h4><ul class="dex-todo">${items}</ul>${more}`;
+      const more = open.length > MAX_LEFT ? `<p class="dex-more">${t('and {count} more', { count: open.length - MAX_LEFT })}</p>` : '';
+      return `<h4>${t("What's left")}</h4><ul class="dex-todo">${items}</ul>${more}`;
     }
     const done = (card.checklist || []).length;
-    if (done) return '<h4>What\'s left</h4><p class="dex-note">Every checklist item is ticked.</p>';
+    if (done) return `<h4>${t("What's left")}</h4><p class="dex-note">${t('Every checklist item is ticked.')}</p>`;
     const text = String(card.description || '').trim();
-    return `<h4>What's left</h4><p class="dex-note" dir="auto">${text ? escapeHtml(text.slice(0, 110)) + (text.length > 110 ? '...' : '') : 'No checklist yet. Add one when you are ready.'}</p>`;
+    return `<h4>${t("What's left")}</h4><p class="dex-note" dir="auto">${text ? escapeHtml(text.slice(0, 110)) + (text.length > 110 ? '...' : '') : t('No checklist yet. Add one when you are ready.')}</p>`;
   }
 
   window.renderCollectorView = function renderCollectorView() {
@@ -87,18 +88,18 @@
       column.cards.forEach(card => {
         number += 1;
         const due = /^\d{4}-\d{2}-\d{2}$/.test(card.dueDate || '') ? card.dueDate : '';
-        const title = String(card.title || '').trim() || 'Untitled';
+        const title = String(card.title || '').trim() || t('Untitled');
         cards.push(`<article class="dex-card" data-column-id="${escapeHtml(column.id)}" data-card-id="${escapeHtml(card.id)}" style="--i:${number}">
           <span class="dex-fix" aria-hidden="true"></span>
-          <header class="dex-head"><span class="dex-no">No. ${String(number).padStart(3, '0')}</span>${due ? `<span class="dex-due" title="Due ${escapeHtml(due)}">◷ ${escapeHtml(formatCardDueDate(due))}</span>` : ''}</header>
-          <h3 class="dex-title"><button type="button" class="dex-name" title="${escapeHtml(title)}" aria-label="Open ${escapeHtml(title)}"><span dir="auto">${escapeHtml(title)}</span></button></h3>
+          <header class="dex-head"><span class="dex-no">${t('No.')} ${String(number).padStart(3, '0')}</span>${due ? `<span class="dex-due" title="${escapeHtml(t('Due {date}', { date: due }))}">◷ ${escapeHtml(formatCardDueDate(due))}</span>` : ''}</header>
+          <h3 class="dex-title"><button type="button" class="dex-name" title="${escapeHtml(title)}" aria-label="${escapeHtml(t('Open {title}', { title }))}"><span dir="auto">${escapeHtml(title)}</span></button></h3>
           <div class="dex-types">${typeStickers(board, card)}</div>
           ${chain(board.columns, columnIndex)}
-          <section class="dex-left" aria-label="What is left">${whatsLeft(card, finished)}</section>
+          <section class="dex-left" aria-label="${t('What is left')}">${whatsLeft(card, finished)}</section>
         </article>`);
       });
     });
-    host.innerHTML = cards.length ? cards.join('') : '<div class="dex-empty"><h3>No cards yet</h3><p>Add a card on the Board view and it will show up here as a collector card.</p></div>';
+    host.innerHTML = cards.length ? cards.join('') : `<div class="dex-empty"><h3>${t('No cards yet')}</h3><p>${t('Add a card on the Board view and it will show up here as a collector card.')}</p></div>`;
   };
 
   applyView();
