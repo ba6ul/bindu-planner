@@ -1,0 +1,122 @@
+/* Scrapbook theme: Calendar page. Needs scrapbook-core.css. Scoped to body.sb-theme, so nothing else changes.
+   The month is a wall-calendar page: cream paper, ring-binder holes, a yellow weekday band, and each task a small colored sticker.
+   Overdue is a warm yellow nudge, never red. Remove the two links in calendar/index.html to revert. */
+
+body.sb-theme{background:var(--bg);color:var(--text);font-family:"Inter",system-ui,sans-serif}
+.sb-theme :is(a,button,input,select,summary,[tabindex]):focus-visible{outline:3px solid var(--sb-focus);outline-offset:3px;box-shadow:0 0 0 6px rgba(42,32,48,.55)}
+[data-theme="light"] .sb-theme :is(a,button,input,select,summary,[tabindex]):focus-visible{box-shadow:0 0 0 6px rgba(255,255,255,.85)}
+.sb-theme .calendar-content :is(a,button,input,select,[tabindex]):focus-visible{outline-color:var(--sb-ink);box-shadow:0 0 0 6px rgba(255,255,255,.9)}
+
+/* Paper surfaces use ink-on-cream tokens in both themes. */
+.sb-theme :is(.calendar-content,.mini-calendar,.day-agenda,.overdue-summary,.boards-section){
+  --surface:var(--sb-paper);--surface-2:var(--sb-cream);--border:var(--sb-line);--border-strong:var(--sb-line-strong);
+  --text:var(--sb-ink);--text-secondary:var(--sb-ink-muted);--text-tertiary:var(--sb-ink-soft);--accent:var(--sb-green-ink);--accent-soft:rgba(8,106,73,.1);--danger:var(--sb-amber-ink);--danger-soft:rgba(255,210,63,.45);
+  color:var(--sb-ink);
+}
+
+/* ---------- toolbar ---------- */
+.sb-theme .calendar-toolbar{border-bottom:0;padding:22px 28px 10px}
+.sb-theme .calendar-brand h1{display:inline-block;padding:6px 22px 8px;border:5px solid #fff;border-radius:22px;background:var(--sb-yellow);color:var(--sb-ink);font:600 26px/1.1 var(--sb-display);letter-spacing:0;transform:rotate(-1.2deg);box-shadow:var(--sb-sticker-shadow)}
+.sb-theme .calendar-logo{display:none}
+.sb-theme .calendar-navigation h2{margin-left:14px;font:600 clamp(22px,3vw,30px)/1.1 var(--sb-display);letter-spacing:0;color:var(--text)}
+.sb-theme .calendar-toolbar :is(button,select){min-height:40px;border:3px solid #fff;border-radius:999px;background:var(--sb-paper);color:var(--sb-ink);font:600 14px var(--sb-display);box-shadow:0 3px 6px rgba(0,0,0,.25)}
+.sb-theme .calendar-toolbar select{padding:8px 16px}
+.sb-theme .calendar-toolbar .icon-button{width:42px;height:42px;padding:0;font:600 24px/1 var(--sb-display);border-radius:50%}
+.sb-theme .calendar-toolbar :is(button,select):active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.sb-theme .calendar-toolbar :is(button,select):hover{background:#fff;border-color:#fff;transform:translateY(-1px)}}
+.sb-theme .search-field{min-height:40px;border:3px solid #fff;border-radius:999px;background:var(--sb-paper);color:var(--sb-ink-soft);box-shadow:0 3px 6px rgba(0,0,0,.25);padding:6px 14px}
+.sb-theme .search-field input{color:var(--sb-ink);font-size:14px}
+.sb-theme .search-field:focus-within{border-color:#fff;outline:3px solid var(--sb-focus);outline-offset:2px}
+
+/* ---------- sidebar ---------- */
+.sb-theme .calendar-layout{gap:20px;padding:10px 24px 28px;grid-template-columns:250px minmax(0,1fr);min-height:0}
+.sb-theme .calendar-sidebar{padding:0;border:0;background:transparent;display:grid;gap:18px;align-content:start}
+.sb-theme .mini-calendar,.sb-theme .boards-section,.sb-theme .day-agenda{padding:16px;border:4px solid #fff;border-radius:22px;background:var(--sb-paper);box-shadow:0 5px 0 rgba(0,0,0,.28),0 14px 20px -10px rgba(0,0,0,.45)}
+.sb-theme .boards-section{margin:0}
+.sb-theme .day-agenda{border-top:4px solid #fff}
+.sb-theme .mini-calendar h3,.sb-theme .sidebar-heading h3{font:600 16px/1.3 var(--sb-display);color:var(--sb-ink)}
+.sb-theme .sidebar-heading>button{min-height:32px;border:0;border-radius:999px;background:transparent;box-shadow:none;color:var(--sb-ink-muted);text-decoration:underline;font-weight:600}
+.sb-theme #miniDays button{width:28px;height:28px;border:0;box-shadow:none;border-radius:50%;background:transparent;color:var(--sb-ink)}
+.sb-theme #miniDays button.outside{color:#7a6e83}
+.sb-theme #miniDays button.today{background:var(--sb-yellow);color:var(--sb-ink);font-weight:700;box-shadow:0 0 0 2px var(--sb-ink)}
+.sb-theme #miniDays button.selected:not(.today){background:#fff;color:var(--sb-ink);box-shadow:inset 0 0 0 2px var(--sb-ink)}
+.sb-theme .mini-weekdays{color:var(--sb-ink-soft);font-weight:600}
+.sb-theme .board-filter,.sb-theme .completed-filter{color:var(--sb-ink);font-size:13px}
+.sb-theme .completed-filter{border-top:3px dashed var(--sb-line)}
+.sb-theme .board-filter input{width:18px;height:18px}
+/* needs-a-look: a yellow sticker, not an alarm */
+.sb-theme .overdue-summary{margin:0;padding:12px 14px;border:4px solid #fff;border-radius:20px;background:var(--sb-yellow);box-shadow:0 5px 0 rgba(0,0,0,.28);transform:rotate(-.8deg)}
+.sb-theme .overdue-summary:hover{background:#ffdc66;border-color:#fff}
+.sb-theme .overdue-summary[aria-pressed=true]{border-color:var(--sb-ink)}
+.sb-theme .overdue-icon{border:3px solid var(--sb-ink);border-radius:50%;background:#fff;color:var(--sb-ink);font:700 16px var(--sb-display)}
+.sb-theme .overdue-summary strong{font:600 22px/1.1 var(--sb-display);color:var(--sb-ink)}
+.sb-theme .overdue-summary small{color:var(--sb-ink);font-weight:600}
+.sb-theme .overdue-summary>span:last-child{color:var(--sb-ink)}
+.sb-theme .day-task{min-height:36px;border:0;box-shadow:none;border-radius:10px;color:var(--sb-ink)}
+.sb-theme .day-task:hover{background:var(--sb-cream);border:0}
+.sb-theme .board-dot{width:12px;height:12px;margin-top:3px;border:2px solid var(--sb-ink)}
+.sb-theme .day-task strong{font-size:13px;font-weight:600}
+.sb-theme .calendar-note,.sb-theme .calendar-timezone{color:var(--text-tertiary)}
+[data-theme="light"] .sb-theme .calendar-note,[data-theme="light"] .sb-theme .calendar-timezone{color:var(--sb-ink-soft)}
+
+/* ---------- the wall-calendar page ---------- */
+.sb-theme .calendar-content{position:relative;margin-top:14px;border:5px solid #fff;border-radius:26px;background:var(--sb-paper);overflow:visible;box-shadow:0 7px 0 rgba(0,0,0,.28),0 18px 26px -12px rgba(0,0,0,.5)}
+/* binder holes along the top edge */
+.sb-theme .calendar-content::before{content:"";position:absolute;left:24px;right:24px;top:-16px;height:22px;pointer-events:none;
+  background:radial-gradient(circle,var(--sb-ink) 0 3.5px,#fff 4px 6.5px,transparent 7px) 0 0/44px 22px repeat-x}
+.sb-theme #calendarStatus{margin:18px 18px 0;border:3px dashed var(--sb-line-strong);border-radius:14px;background:#fff1b8;color:var(--sb-ink);font-weight:500}
+.sb-theme .month-weekdays{margin:20px 14px 0;padding:8px 0;border:3px solid #fff;border-radius:16px;background:var(--sb-yellow);color:var(--sb-ink);font:600 13px var(--sb-display);box-shadow:0 3px 0 var(--sb-yellow-deep)}
+.sb-theme #monthView{padding-bottom:14px}
+.sb-theme .month-grid{margin:10px 14px 0;gap:6px}
+.sb-theme .month-cell{min-height:118px;padding:6px 6px 8px;border:3px dashed var(--sb-line-dash);border-radius:16px;background:#fff}
+.sb-theme .month-cell:nth-child(7n){border-right:3px dashed var(--sb-line-dash)}
+.sb-theme .month-cell.outside{background:transparent;border-color:#efe5cb}
+.sb-theme .month-cell.selected{border:3px solid var(--sb-ink);background:#fff}
+.sb-theme .day-number{width:30px;height:30px;margin:0 0 6px;font:600 14px var(--sb-display);color:var(--sb-ink);border-radius:50%;box-shadow:none;background:transparent}
+.sb-theme .month-cell.outside .day-number{color:#7a6e83}
+.sb-theme .day-number.today{background:var(--sb-yellow);color:var(--sb-ink);border:3px solid var(--sb-ink);width:32px;height:32px}
+@media (hover:hover) and (pointer:fine){.sb-theme .day-number:hover{background:var(--sb-cream)}}
+
+/* a task is a small colored sticker */
+.sb-theme .calendar-event{min-height:26px;padding:3px 8px;border:2px solid var(--sb-ink);border-radius:999px;background:var(--board-color);color:var(--sb-ink);font-weight:600;box-shadow:0 2px 0 rgba(42,32,48,.55)}
+.sb-theme .calendar-event:hover{background:var(--board-color);filter:brightness(1.06)}
+.sb-theme .calendar-event:active{transform:scale(.97)}
+.sb-theme .calendar-event .event-time{color:var(--sb-ink);font-weight:500}
+.sb-theme .calendar-event.completed{background:#fff;border-style:dashed}
+.sb-theme .calendar-event.completed .event-title{color:var(--sb-ink-soft)}
+/* a stamped tick on finished tasks so it is not color alone */
+.sb-theme .calendar-event.completed::before{content:"✓";flex:none;font-weight:700;color:var(--sb-green-ink)}
+/* overdue: a thicker yellow edge and a small dot, never red */
+.sb-theme .calendar-event.overdue{border-left:6px solid var(--sb-yellow-deep)}
+.sb-theme .more-events{min-height:24px;border:0;box-shadow:none;border-radius:999px;color:var(--sb-ink);font-weight:700;text-decoration:underline}
+.sb-theme .calendar-empty{color:var(--sb-ink-soft)}
+.sb-theme .calendar-empty strong{font:600 18px var(--sb-display);color:var(--sb-ink)}
+.sb-theme .calendar-empty svg{color:var(--sb-lilac-deep)}
+
+/* ---------- schedule view ---------- */
+.sb-theme .schedule-view{padding:22px 20px 20px}
+.sb-theme .schedule-day{border-bottom:3px dashed var(--sb-line-dash)}
+.sb-theme .schedule-date strong{font:600 28px var(--sb-display);color:var(--sb-ink)}
+.sb-theme .schedule-date>div span{color:var(--sb-ink-muted);font-weight:600}
+.sb-theme .schedule-task{border:3px solid var(--sb-ink);border-radius:16px;background:color-mix(in srgb,var(--board-color) 55%,#fff);box-shadow:0 3px 0 rgba(42,32,48,.5)}
+.sb-theme .schedule-task:hover{background:color-mix(in srgb,var(--board-color) 70%,#fff);border-color:var(--sb-ink)}
+.sb-theme .schedule-task>time,.sb-theme .schedule-task small,.sb-theme .schedule-task .task-status{color:var(--sb-ink)}
+.sb-theme .schedule-task strong{font-size:14px;font-weight:600}
+.sb-theme .schedule-task .task-status{font:600 12px var(--sb-display)}
+.sb-theme .schedule-task.overdue .task-status{color:var(--sb-amber-ink);background:var(--sb-yellow);padding:2px 10px;border-radius:999px;border:2px solid var(--sb-ink)}
+.sb-theme .schedule-task.completed{background:#fff;border-style:dashed}
+.sb-theme .schedule-task.completed strong{color:var(--sb-ink-soft)}
+
+@media(max-width:1100px){.sb-theme .calendar-layout{grid-template-columns:250px minmax(0,1fr);padding-inline:14px}}
+@media(max-width:800px){
+  .sb-theme .calendar-layout{grid-template-columns:minmax(0,1fr);padding-inline:12px}
+  .sb-theme .calendar-toolbar{padding:16px 14px 6px}
+  .sb-theme .calendar-content{order:-1;margin-top:10px}
+  .sb-theme .calendar-content::before{left:16px;right:16px}
+  .sb-theme .month-grid{gap:3px;margin-inline:6px}
+  .sb-theme .month-weekdays{margin-inline:6px}
+  .sb-theme .month-cell{min-height:84px;padding:4px 3px;border-width:2px;border-radius:10px}
+}
+@media(prefers-reduced-motion:reduce){.sb-theme .calendar-toolbar :is(button,select),.sb-theme .calendar-event{transition:none !important}}
+.sb-theme .search-field input{width:180px}@media(max-width:1100px){.sb-theme .calendar-tools .search-field input{width:130px}}
+.sb-theme .schedule-task .task-status{justify-self:start}

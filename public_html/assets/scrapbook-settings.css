@@ -1,0 +1,98 @@
+/* Scrapbook theme: Settings page. Needs scrapbook-core.css. Scoped to body.sb-theme, so nothing else changes.
+   Settings is teal. Each section is a cream paper card with a teal tape strip and a numbered game-chip tile; the section list is a row of sticker tabs.
+   Errors are a warm yellow note, never red. Remove the two links in settings/index.html to revert. */
+
+body.sb-theme{background:var(--bg);color:var(--text);font-family:"Inter",system-ui,sans-serif}
+.sb-theme :is(a,button,input,select,summary,[tabindex]):focus-visible{outline:3px solid var(--sb-focus);outline-offset:3px;box-shadow:0 0 0 6px rgba(42,32,48,.55)}
+[data-theme="light"] .sb-theme :is(a,button,input,select,summary,[tabindex]):focus-visible{box-shadow:0 0 0 6px rgba(255,255,255,.85)}
+.sb-theme :is(.settings-card,dialog) :is(a,button,input,select,summary,[tabindex]):focus-visible{outline-color:var(--sb-ink);box-shadow:0 0 0 6px rgba(255,255,255,.9)}
+
+/* Paper cards and dialogs read ink on cream in both themes. */
+.sb-theme :is(.settings-card,dialog){
+  --surface:var(--sb-paper);--surface-2:var(--sb-cream);--border:var(--sb-line);--border-strong:var(--sb-line-strong);
+  --text:var(--sb-ink);--text-secondary:var(--sb-ink-muted);--text-tertiary:var(--sb-ink-soft);
+  --accent:var(--sb-green-ink);--accent-soft:rgba(8,106,73,.12);--good:var(--sb-green-ink);--danger:var(--sb-amber-ink);--danger-soft:rgba(255,210,63,.45);
+  color:var(--sb-ink);
+}
+
+/* ---------- header ---------- */
+.sb-theme .settings-shell{width:min(1100px,calc(100% - 48px))}
+.sb-theme .page-header h1{display:inline-block;margin:0 0 14px;padding:8px 26px 12px;border:5px solid #fff;border-radius:24px;background:var(--sb-teal);color:var(--sb-ink);
+  font:600 clamp(30px,4.6vw,46px)/1.1 var(--sb-display);letter-spacing:0;transform:rotate(-1.2deg);box-shadow:var(--sb-sticker-shadow)}
+.sb-theme .lead{font:700 22px/1.2 var(--sb-hand);color:var(--text-secondary)}
+.sb-theme .account-pill{padding:8px 18px 8px 8px;border:4px solid #fff;border-radius:999px;background:var(--sb-paper);color:var(--sb-ink);box-shadow:var(--sb-sticker-shadow)}
+.sb-theme .account-pill span:not(.avatar){color:var(--sb-ink-muted)}
+.sb-theme .avatar{width:44px;height:44px;border:3px solid var(--sb-ink);border-radius:50%;background:var(--sb-yellow);color:var(--sb-ink);font:600 17px var(--sb-display)}
+
+/* ---------- section tabs ---------- */
+.sb-theme .settings-layout{grid-template-columns:190px minmax(0,1fr);gap:30px}
+.sb-theme .settings-nav{gap:10px}
+.sb-theme .settings-nav a{padding:10px 16px;border:3px solid #fff;border-radius:999px;background:var(--sb-paper);color:var(--sb-ink);font:600 14px var(--sb-display);box-shadow:0 3px 6px rgba(0,0,0,.25);transition:transform .15s var(--ease-out)}
+.sb-theme .settings-nav a:active{transform:scale(.97)}
+.sb-theme .settings-nav a[aria-current]{background:var(--sb-teal);color:var(--sb-ink);border-color:#fff;box-shadow:0 4px 0 var(--sb-teal-deep)}
+@media (hover:hover) and (pointer:fine){.sb-theme .settings-nav a:hover{background:#fff;color:var(--sb-ink);transform:translateY(-1px)}.sb-theme .settings-nav a[aria-current]:hover{background:var(--sb-teal)}}
+
+/* ---------- cards ---------- */
+.sb-theme .settings-content{gap:30px}
+.sb-theme .settings-card{position:relative;padding:30px 32px;border:4px solid #fff;border-radius:26px;background:var(--sb-paper);box-shadow:0 6px 0 rgba(0,0,0,.28),0 16px 22px -10px rgba(0,0,0,.5)}
+.sb-theme .settings-card::before{content:"";position:absolute;top:-13px;left:50%;width:96px;height:26px;margin-left:-48px;transform:rotate(-2deg);pointer-events:none;
+  background:var(--sb-teal);box-shadow:0 1px 3px rgba(0,0,0,.25);
+  clip-path:polygon(0 8%,4% 0,8% 10%,12% 0,16% 8%,100% 0,96% 100%,92% 90%,88% 100%,84% 90%,80% 100%,0 92%)}
+.sb-theme .section-number{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:3px solid var(--sb-ink);border-radius:14px;background:var(--sb-teal);color:var(--sb-ink);font:600 16px var(--sb-display);box-shadow:0 3px 0 var(--sb-ink)}
+.sb-theme .settings-card:nth-of-type(2) .section-number{background:var(--sb-yellow)}
+.sb-theme .settings-card:nth-of-type(3) .section-number{background:var(--sb-green)}
+.sb-theme .settings-card:nth-of-type(4) .section-number{background:var(--sb-lilac)}
+.sb-theme .section-heading h2{font:600 22px/1.2 var(--sb-display);letter-spacing:0}
+.sb-theme .section-heading p,.sb-theme .preference-row p,.sb-theme .session-row p{font-size:13px;color:var(--sb-ink-muted)}
+.sb-theme h3{font:600 16px/1.3 var(--sb-display)}
+.sb-theme .preference-row,.sb-theme .session-row,.sb-theme .user-row,.sb-theme .confirmation,.sb-theme .privacy-note{border-top:3px dashed var(--sb-line-dash)}
+
+/* ---------- controls ---------- */
+.sb-theme label{font:600 13px var(--sb-display);color:var(--sb-ink)}
+.sb-theme .optional,.sb-theme .hint{color:var(--sb-ink-soft)}
+.sb-theme input:not([type=checkbox]):not([type=radio]),.sb-theme select{min-height:46px;border:3px solid var(--sb-line);border-radius:14px;background:#fff;color:var(--sb-ink)}
+.sb-theme input:not([type=checkbox]):not([type=radio]):focus,.sb-theme select:focus{border-color:var(--sb-ink)}
+.sb-theme input[type=checkbox]{width:20px;height:20px;accent-color:var(--sb-green-ink)}
+.sb-theme .theme-options{padding:4px;border:3px solid #fff;border-radius:999px;background:var(--sb-cream);box-shadow:inset 0 0 0 2px var(--sb-line)}
+.sb-theme .theme-options button{min-height:38px;padding:8px 18px;border-radius:999px;color:var(--sb-ink);font:600 14px var(--sb-display)}
+.sb-theme .theme-options button[aria-pressed=true]{background:var(--sb-yellow);color:var(--sb-ink);box-shadow:0 3px 0 var(--sb-yellow-deep)}
+.sb-theme .primary,.sb-theme .secondary{min-height:44px;padding:10px 22px;border:3px solid var(--sb-ink);border-radius:999px;font:600 15px var(--sb-display)}
+.sb-theme .primary{background:var(--sb-green);color:var(--sb-ink);box-shadow:0 4px 0 var(--sb-ink);transition:transform .15s var(--ease-out),box-shadow .15s var(--ease-out)}
+.sb-theme .primary:active{transform:translateY(3px) scale(.99);box-shadow:0 1px 0 var(--sb-ink)}
+.sb-theme .secondary{background:#fff;color:var(--sb-ink);box-shadow:0 3px 0 rgba(42,32,48,.4)}
+.sb-theme .secondary:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.sb-theme .primary:hover{transform:translateY(-1px)}.sb-theme .secondary:hover{background:var(--sb-cream);border-color:var(--sb-ink);color:var(--sb-ink)}}
+.sb-theme button:disabled{opacity:.55}
+
+/* messages: a soft note, not an alarm */
+.sb-theme .status.error{padding:8px 14px;border:3px dashed var(--sb-line-strong);border-radius:12px;background:#fff1b8;color:#4a3300;font-weight:500}
+.sb-theme .status.success{color:var(--sb-green-ink);font-weight:600}
+
+/* ---------- accounts ---------- */
+.sb-theme .count{padding:2px 12px;border:2px solid var(--sb-ink);border-radius:999px;background:#fff;color:var(--sb-ink);font:600 13px var(--sb-display)}
+.sb-theme .user-row .avatar{width:40px;height:40px;font-size:14px}
+.sb-theme .user-meta,.sb-theme .user-joined{color:var(--sb-ink-muted)}
+.sb-theme .pill{border:2px solid var(--sb-ink);background:#fff;color:var(--sb-ink);font:600 12px var(--sb-display)}
+.sb-theme .pill.admin{background:var(--sb-teal);border-color:var(--sb-ink);color:var(--sb-ink)}
+.sb-theme .pill.active{background:var(--sb-green);color:var(--sb-ink)}
+.sb-theme .pill.inactive{background:#fff;color:var(--sb-ink-muted);border-style:dashed}
+.sb-theme .pill.you{background:var(--sb-yellow);color:var(--sb-ink)}
+.sb-theme .role-option{border:3px solid var(--sb-line);border-radius:16px;background:#fff}
+.sb-theme .role-option:has(input:checked){border-color:var(--sb-ink);background:#d8f4fa}
+.sb-theme .about-links a{color:var(--sb-green-ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- dialog ---------- */
+.sb-theme dialog{border:5px solid #fff;border-radius:26px;background:var(--sb-paper);box-shadow:0 8px 0 rgba(0,0,0,.3),0 26px 40px rgba(0,0,0,.5)}
+.sb-theme dialog::backdrop{background:rgba(29,27,33,.72)}
+.sb-theme .dialog-heading h2{font:600 24px var(--sb-display)}
+.sb-theme .eyebrow{font:600 12px var(--sb-display);letter-spacing:.1em;color:var(--sb-green-ink)}
+.sb-theme .close-button{border:3px solid var(--sb-ink);border-radius:50%;background:#fff;color:var(--sb-ink);font:600 22px/1 var(--sb-display)}
+
+@media(max-width:760px){
+  .sb-theme .settings-layout{grid-template-columns:minmax(0,1fr)}
+  .sb-theme .settings-nav{gap:8px}
+  .sb-theme .settings-nav a{padding:8px 14px;font-size:13px}
+  .sb-theme .settings-card{padding:24px 20px}
+  .sb-theme .account-pill{align-self:stretch}
+}
+@media(prefers-reduced-motion:reduce){.sb-theme .primary,.sb-theme .settings-nav a{transition:none !important}}

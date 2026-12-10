@@ -21,7 +21,7 @@ export function refreshGrowthOverview(habit) {
       const label=`${d.name}: ${pct===null?t('No measured goals'):t('{percent} SMART progress',{percent:t('{value}%',{value:number(pct)})})}, ${plans.length?meta:t('No long-term goals yet')}`;
       return `<a href="#growth" class="growth-dim${plans.length?'':' is-empty'}" data-growth-dimension="${d.id}" style="--tone:${d.color}" aria-label="${label}">
         <span class="growth-dim-icon">${dimensionIcon(d.id)}</span>
-        <span class="growth-dim-text"><span class="growth-dim-name">${d.name}</span><span class="growth-dim-meta">${meta}</span></span>
+        <span class="growth-dim-text"><span class="growth-dim-name" title="${d.name}">${d.name}</span><span class="growth-dim-meta">${meta}</span></span>
         <span class="growth-dim-score${pct===null?' is-empty':''}">${pct===null?'—':`${number(pct)}<small>${t("%")}</small>`}</span>
         <span class="growth-dim-track" aria-hidden="true"><span style="width:${pct??0}%"></span></span>
       </a>`;

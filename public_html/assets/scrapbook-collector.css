@@ -1,0 +1,102 @@
+/* Scrapbook theme: collector-card view of a Kanban board. Needs scrapbook-core.css and scrapbook-kanban.css.
+   Each card is a numbered ring-binder page. The board's lists are the stages: reached stages are stickers,
+   the current stage is the star, later stages are dark "?" silhouettes. Nothing here is red. */
+
+.sb-theme #columnsContainer[hidden],.sb-theme #collectorView[hidden]{display:none !important}
+.sb-theme .sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+
+/* ---------- view switch ---------- */
+.sb-theme .view-switch{display:inline-flex;gap:6px;padding:4px;border:3px solid var(--border-strong);border-radius:999px;background:var(--surface-2)}
+.sb-theme .view-switch button{min-height:40px;padding:6px 16px;border:3px solid transparent;border-radius:999px;background:transparent;color:var(--text-secondary);font:600 14px/1.1 var(--sb-display);transition:transform .15s var(--ease-out)}
+.sb-theme .view-switch button[aria-pressed="true"]{background:var(--sb-coral);color:var(--sb-ink);border-color:#fff;box-shadow:0 3px 0 var(--sb-coral-deep)}
+.sb-theme .view-switch button:active{transform:scale(.97)}
+.sb-theme .board-overview .view-switch{margin-left:auto}
+.sb-theme .board-overview .view-switch+.board-summary{margin-left:12px}
+
+/* ---------- the collection ---------- */
+.sb-theme .collector-view{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:34px 28px;align-items:start;padding:12px 4px 40px}
+
+.sb-theme .dex-card{
+  --ink:var(--sb-ink);--soft:var(--sb-ink-soft);
+  position:relative;isolation:isolate;display:flex;flex-direction:column;gap:12px;
+  padding:22px 22px 22px 54px;color:var(--ink);
+}
+/* The page: only the paper tilts, the writing stays straight. */
+.sb-theme .dex-card::before{
+  content:"";position:absolute;inset:0;z-index:-1;border-radius:22px;border:4px solid #fff;
+  background:
+    radial-gradient(circle at 50% 50%,var(--bg) 0 7px,#8a7f93 8px 10px,transparent 11px) 3px 18px/28px 58px repeat-y,
+    linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,0) 45%),
+    var(--sb-cream-hi);
+  box-shadow:0 6px 0 rgba(0,0,0,.3),0 18px 24px -12px rgba(0,0,0,.55);
+  transform:rotate(var(--r,0deg));
+}
+.sb-theme .dex-card:nth-child(3n+1){--r:-.9deg}
+.sb-theme .dex-card:nth-child(3n+2){--r:.7deg}
+.sb-theme .dex-card:nth-child(3n){--r:-.4deg}
+@media (hover:hover) and (pointer:fine){
+  .sb-theme .dex-card{transition:transform .15s var(--ease-out)}
+  .sb-theme .dex-card:hover{transform:translateY(-3px)}
+}
+.sb-theme .dex-card:active{transform:scale(.99)}
+[data-theme="light"] .sb-theme .dex-card::before{box-shadow:0 5px 0 rgba(120,90,50,.3),0 14px 20px -12px rgba(60,40,20,.4)}
+
+/* Pushpin on odd cards, washi tape on even ones. Decorative. */
+.sb-theme .dex-fix{position:absolute;pointer-events:none}
+.sb-theme .dex-card:nth-child(odd) .dex-fix{top:-12px;right:26px;width:24px;height:24px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#ffd0c9 0 12%,var(--sb-coral) 14% 62%,var(--sb-coral-deep) 64%);box-shadow:0 5px 5px rgba(0,0,0,.35)}
+.sb-theme .dex-card:nth-child(even) .dex-fix{top:-14px;left:50%;width:104px;height:28px;margin-left:-40px;transform:rotate(-3deg);
+  background:repeating-linear-gradient(135deg,rgba(255,255,255,.75) 0 7px,rgba(76,201,224,.7) 7px 14px);box-shadow:0 1px 3px rgba(0,0,0,.25);
+  clip-path:polygon(0 8%,4% 0,8% 10%,12% 0,16% 8%,100% 0,96% 100%,92% 90%,88% 100%,84% 90%,80% 100%,0 92%)}
+
+.sb-theme .dex-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sb-theme .dex-no{display:inline-block;padding:3px 12px 2px;border:3px solid #fff;border-radius:9px;background:var(--sb-coral);color:var(--sb-ink);
+  font:700 18px/1.2 var(--sb-hand);letter-spacing:.03em;transform:rotate(-2deg);box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.sb-theme .dex-due{padding:3px 10px;border:2px dashed rgba(42,32,48,.45);border-radius:10px;background:var(--sb-cream-2);color:var(--ink);font:600 12px/1.3 var(--sb-display)}
+
+/* Name in a handwritten, highlighted style. */
+.sb-theme .dex-title{margin:0;font:inherit}
+.sb-theme .dex-name{display:block;width:100%;padding:2px 0;border:0;background:none;color:var(--ink);text-align:start;cursor:pointer;font:700 clamp(28px,2.6vw,34px)/1.15 var(--sb-hand)}
+.sb-theme .dex-name span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;
+  background:linear-gradient(transparent 58%,rgba(255,210,63,.85) 58% 92%,transparent 92%)}
+.sb-theme .dex-name:focus-visible{outline:3px solid var(--sb-ink);outline-offset:4px;border-radius:8px}
+
+.sb-theme .dex-types{display:flex;flex-wrap:wrap;gap:8px;min-height:0}
+.sb-theme .dex-types:empty{display:none}
+.sb-theme .dex-type{display:inline-flex;align-items:center;min-height:28px;padding:2px 12px;border:3px solid #fff;border-radius:999px;box-shadow:0 2px 4px rgba(0,0,0,.3);font:600 13px/1.2 var(--sb-display)}
+.sb-theme .dex-type-more{background:var(--sb-cream-2);color:var(--ink)}
+
+/* Progression chain: reached, current, then silhouettes. */
+.sb-theme .dex-chain{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;margin:2px 0 0;padding:0;list-style:none}
+.sb-theme .dex-stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;text-align:center}
+.sb-theme .dex-stage+.dex-stage::before{content:"";position:absolute;top:21px;right:calc(50% + 24px);width:calc(100% - 48px);min-width:6px;border-top:3px dotted #8a7f93}
+.sb-theme .dex-blob{display:grid;place-items:center;width:42px;height:42px;font:700 20px/1 var(--sb-display);
+  border-radius:48% 52% 46% 54% / 54% 46% 54% 46%}
+.sb-theme .dex-stage:nth-child(even) .dex-blob{border-radius:54% 46% 52% 48% / 46% 56% 44% 54%}
+.sb-theme .dex-stage.is-reached .dex-blob{background:var(--sb-green);color:var(--sb-ink);border:3px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.sb-theme .dex-stage.is-current .dex-blob{background:var(--sb-yellow);color:var(--sb-ink);border:4px solid #fff;box-shadow:0 0 0 3px var(--sb-ink),0 4px 6px rgba(0,0,0,.35);transform:scale(1.12)}
+.sb-theme .dex-stage.is-future .dex-blob{background:#3a3340;color:var(--sb-cream-hi);border:3px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.sb-theme .dex-stage small{max-width:100%;font:700 17px/1.05 var(--sb-hand);color:var(--ink);overflow-wrap:anywhere;text-wrap:balance;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sb-theme .dex-stage.is-future small{color:var(--soft)}
+
+/* Dashed info box. */
+.sb-theme .dex-left{padding:14px 16px;border-radius:16px;background:var(--sb-coral);color:var(--sb-ink);outline:3px dashed rgba(255,255,255,.85);outline-offset:-8px}
+.sb-theme .dex-left h4{margin:0 0 8px;padding:0 4px;font:600 16px/1.2 var(--sb-display)}
+.sb-theme .dex-todo{display:grid;gap:7px;margin:0;padding:0;list-style:none}
+.sb-theme .dex-todo li{position:relative;padding-left:28px;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.sb-theme .dex-todo li::before{content:"";position:absolute;left:4px;top:1px;width:15px;height:15px;border:3px solid var(--sb-ink);border-radius:5px;background:var(--sb-cream-hi)}
+.sb-theme .dex-more{margin:8px 0 0;padding-left:4px;font:600 19px/1.1 var(--sb-hand)}
+.sb-theme .dex-note{margin:0;padding:0 4px;font-size:14px;line-height:1.4}
+.sb-theme .dex-empty{grid-column:1/-1;padding:40px 16px;text-align:center;color:var(--text-secondary)}
+.sb-theme .dex-empty h3{margin:0 0 6px;font:600 22px var(--sb-display);color:var(--text)}
+
+@media(max-width:700px){
+  .sb-theme .collector-view{grid-template-columns:1fr;gap:30px}
+  .sb-theme .board-overview{flex-wrap:wrap}
+  .sb-theme .board-overview .view-switch{margin-left:0}
+  .sb-theme .board-overview .view-switch+.board-summary{margin-left:auto}
+}
+@media(prefers-reduced-motion:reduce){.sb-theme .dex-card,.sb-theme .view-switch button{transition:none !important}}
+
+.sb-theme .view-switch[hidden]{display:none !important}

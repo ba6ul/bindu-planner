@@ -1,0 +1,137 @@
+/* Scrapbook theme: Finance page. Needs scrapbook-core.css. Scoped to body.sb-theme, so nothing else changes.
+   Finance is lilac. Money summary = four colored game tiles; every section is a cream paper card with a lilac tape strip.
+   Over-budget is never red: it is a warm yellow sticker. Remove the two links in finance/index.html to revert. */
+
+/* ---------- map Finance's own tokens onto the scrapbook palette ---------- */
+body.sb-theme{
+  --ink:var(--bg);--ink-soft:var(--surface);--ink-card:var(--surface);--ink-line:var(--border);--line-strong:var(--border-strong);--card-hover:var(--surface-2);
+  --muted:var(--text-secondary);--muted-2:var(--text-tertiary);--paper:var(--sb-paper);
+  --jade:var(--sb-green);--jade-strong:var(--sb-green);--jade-text:var(--sb-green);--jade-soft:rgba(60,207,145,.14);--jade-ring:rgba(60,207,145,.3);
+  --rust:var(--sb-peach);--rust-text:var(--sb-peach);--rust-soft:rgba(255,176,138,.14);
+  --brass:var(--sb-yellow);--brass-text:var(--sb-yellow);--brass-soft:rgba(255,210,63,.14);
+  --glow-a:transparent;--glow-b:transparent;--grain-opacity:0;
+  --shadow-card:0 6px 0 rgba(0,0,0,.3);--shadow-pop:0 6px 0 rgba(0,0,0,.3),0 18px 26px rgba(0,0,0,.45);--shadow-modal:0 8px 0 rgba(0,0,0,.3),0 26px 40px rgba(0,0,0,.5);
+  font-family:"Inter",system-ui,sans-serif;background:var(--bg);color:var(--text);
+}
+body.sb-theme::before,body.sb-theme .aurora{display:none}
+/* Charts read their colours from the page root, and they sit on paper, so give them ink. */
+:root:has(body.sb-theme){--chart-label:var(--sb-ink);--chart-tick:var(--sb-ink-muted);--chart-grid:var(--sb-line-dash);--chart-tip-bg:var(--sb-ink);--chart-tip-border:var(--sb-ink);--chart-bar-dim:rgba(42,32,48,.14);--chart-border:var(--sb-paper)}
+
+/* Everything that sits on a paper card uses ink-on-cream tokens in both themes. */
+.sb-theme :is(.ledger-card,.modal-box,.context-menu,.obligations,.category-popover){
+  --ink-card:var(--sb-paper);--ink-soft:var(--sb-cream);--ink-line:var(--sb-line);--line-strong:var(--sb-line-strong);--card-hover:#fff;
+  --text:var(--sb-ink);--muted:var(--sb-ink-muted);--muted-2:var(--sb-ink-soft);--paper:var(--sb-paper);
+  --jade:#0b7a52;--jade-strong:var(--sb-green-ink);--jade-text:var(--sb-green-ink);--jade-soft:rgba(8,106,73,.1);--jade-ring:rgba(8,106,73,.25);
+  --rust:var(--sb-clay);--rust-text:var(--sb-clay);--rust-soft:rgba(154,74,31,.1);
+  --brass:#7a5a00;--brass-text:#7a5a00;--brass-soft:rgba(168,127,8,.14);
+  color:var(--sb-ink);
+}
+.sb-theme :is(input,select,textarea){color:var(--sb-ink)}
+.sb-theme :is(.ledger-card,.modal-box) :is(input,select,textarea){background:#fff;border:2px solid var(--sb-line-input);border-radius:12px}
+.sb-theme :is(a,button,input,select,summary,[tabindex]):focus-visible{outline:3px solid var(--sb-ink);outline-offset:3px;box-shadow:0 0 0 6px rgba(255,255,255,.85)}
+
+/* ---------- header ---------- */
+.sb-theme .fin-title{display:inline-block;margin:0;padding:8px 26px 12px;border:5px solid #fff;border-radius:24px;background:var(--sb-lilac);color:var(--sb-ink);
+  font:600 clamp(30px,4.6vw,48px)/1.1 var(--sb-display);letter-spacing:-.005em;transform:rotate(-1.2deg);box-shadow:var(--sb-sticker-shadow)}
+.sb-theme .period-nav{gap:8px}
+.sb-theme .period-picker{padding:4px 14px;border:3px solid #fff;border-radius:999px;background:var(--sb-paper);color:var(--sb-ink);box-shadow:0 3px 6px rgba(0,0,0,.25);font-weight:600}
+.sb-theme .period-picker select{background:transparent;color:var(--sb-ink);font-weight:600}
+.sb-theme .nav-chev,.sb-theme .theme-toggle{width:40px;height:40px;border:3px solid #fff;border-radius:50%;background:var(--sb-paper);color:var(--sb-ink);box-shadow:0 3px 6px rgba(0,0,0,.25)}
+.sb-theme .btn-ghost{min-height:40px;padding:8px 16px;border:3px solid #fff;border-radius:999px;background:var(--sb-paper);color:var(--sb-ink);font:600 13px var(--sb-display);box-shadow:0 3px 6px rgba(0,0,0,.25)}
+.sb-theme .btn-ghost:active,.sb-theme .nav-chev:active,.sb-theme .theme-toggle:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.sb-theme .btn-ghost:hover,.sb-theme .nav-chev:hover{background:#fff;transform:translateY(-1px)}}
+
+/* ---------- the four money tiles ---------- */
+body.sb-theme .fin-metric-grid{gap:14px;background:transparent;border:0;border-radius:0;overflow:visible}
+body.sb-theme .fin-metric-card{--text:var(--sb-ink);--muted-2:var(--sb-ink);border:4px solid #fff;border-radius:24px;color:var(--sb-ink);box-shadow:var(--sb-sticker-shadow);padding:22px 22px 20px}
+body.sb-theme .fin-metric-card:nth-child(1){background:var(--sb-green)}
+body.sb-theme .fin-metric-card:nth-child(2){background:var(--sb-yellow)}
+body.sb-theme .fin-metric-card:nth-child(3){background:var(--sb-coral)}
+body.sb-theme .fin-metric-card:nth-child(4){background:var(--sb-teal)}
+.sb-theme .metric-card::after{display:none}
+.sb-theme .metric-card .stub-label{display:inline-block;margin-bottom:10px;padding:3px 12px;border-radius:999px;background:rgba(255,255,255,.65);color:var(--sb-ink);font:600 12px/1.4 var(--sb-display);letter-spacing:.06em}
+body.sb-theme .fin-metric-card .fin-metric-value{color:var(--sb-ink) !important;font:600 clamp(24px,3.2vw,34px)/1.1 var(--sb-display);font-variant-numeric:tabular-nums}
+body.sb-theme .fin-metric-sub{color:var(--sb-ink);font-size:13px;font-weight:500}
+.sb-theme .metric-rule{height:0;border-top:3px dashed rgba(42,32,48,.4);background:none;margin:12px 0}
+
+/* ---------- paper cards ---------- */
+.sb-theme .ledger-card{border:4px solid #fff;border-radius:26px;background:var(--sb-paper);box-shadow:0 6px 0 rgba(0,0,0,.28),0 16px 22px -10px rgba(0,0,0,.5)}
+.sb-theme .ledger-card::before{content:"";top:-13px;left:50%;width:96px;height:26px;margin-left:-48px;border-radius:0;transform:rotate(-2deg);opacity:1;
+  background:var(--sb-lilac);box-shadow:0 1px 3px rgba(0,0,0,.25);
+  clip-path:polygon(0 8%,4% 0,8% 10%,12% 0,16% 8%,100% 0,96% 100%,92% 90%,88% 100%,84% 90%,80% 100%,0 92%)}
+.sb-theme .section-label,.sb-theme .budget-heading{font:600 18px/1.3 var(--sb-display);letter-spacing:0;text-transform:none;color:var(--sb-ink)}
+.sb-theme .section-label::after{display:none}
+.sb-theme .stub-label{color:var(--muted-2)}
+.sb-theme .ledger-card .stub-label{font:600 13px var(--sb-display);letter-spacing:.04em;text-transform:none;color:var(--sb-ink-muted)}
+.sb-theme .section-copy{color:var(--sb-ink-muted);font-size:13px}
+.sb-theme .perf-strip{display:none}
+
+/* buttons */
+.sb-theme .btn-primary{min-height:44px;border:3px solid var(--sb-ink);border-radius:999px;background:var(--sb-green);color:var(--sb-ink);font:600 15px var(--sb-display);letter-spacing:0;box-shadow:0 4px 0 var(--sb-ink);transition:transform .15s var(--ease-out),box-shadow .15s var(--ease-out)}
+.sb-theme .btn-primary:hover{background:var(--sb-green);box-shadow:0 4px 0 var(--sb-ink)}
+.sb-theme .btn-primary:active{transform:translateY(3px) scale(.99);box-shadow:0 1px 0 var(--sb-ink)}
+@media (hover:hover) and (pointer:fine){.sb-theme .btn-primary:hover{transform:translateY(-1px)}}
+.sb-theme .btn-danger-ghost,.sb-theme .btn-danger-solid{border:3px solid var(--sb-clay);border-radius:999px;background:#fff;color:var(--sb-clay);font:600 14px var(--sb-display)}
+.sb-theme .icon-btn,.sb-theme .delete-btn,.sb-theme .expense-menu-button{color:var(--sb-ink-muted)}
+
+/* ---------- rows and the budget tracker ---------- */
+.sb-theme .row-item:hover{background:rgba(184,161,255,.22);border-inline-start-color:var(--sb-lilac-deep)}
+.sb-theme .fin-th-row{color:var(--sb-ink-muted);font-family:var(--sb-display)}
+.sb-theme .budget-summary{border:3px dashed var(--sb-line-strong);border-radius:16px;background:var(--sb-cream)}
+.sb-theme .budget-summary strong{font:600 15px var(--sb-display)}
+.sb-theme .budget-summary strong.is-over{color:var(--sb-amber-ink)}
+.sb-theme .budget-item{border:3px solid #fff;border-radius:18px;background:var(--sb-cream);box-shadow:0 3px 0 rgba(90,60,20,.22)}
+.sb-theme .budget-item:hover{background:#fff7e4;border-color:#fff}
+/* over budget: a warm yellow sticker, never red */
+.sb-theme .budget-item.is-over{border-color:var(--sb-yellow);background:#fff1b8}
+.sb-theme .budget-item.is-over .budget-amount-row strong,.sb-theme .budget-item.is-over .is-over{color:var(--sb-amber-ink)}
+.sb-theme .budget-name{font:600 15px var(--sb-display)}
+.sb-theme .progress-track{height:14px;border:2px solid var(--sb-ink);border-radius:999px;background:#fff;overflow:hidden}
+.sb-theme .progress-fill{background:var(--sb-green);border-radius:999px}
+.sb-theme .progress-fill.over,.sb-theme .is-over .progress-fill{background:var(--sb-yellow)}
+.sb-theme .tag,.sb-theme .tag-rust,.sb-theme .tag-jade{border:2px solid var(--sb-ink);border-radius:999px;background:#fff;color:var(--sb-ink);font:600 11px var(--sb-display);letter-spacing:.02em}
+.sb-theme .tag-rust{background:var(--sb-yellow)}
+.sb-theme .tag-jade{background:var(--sb-green)}
+.sb-theme .category-icon{border:2px solid var(--sb-ink);border-radius:12px;background:#fff}
+.sb-theme .category-trigger,.sb-theme .category-popover{border:2px solid var(--sb-line-input);border-radius:12px;background:#fff}
+
+/* ---------- debts and credits (obligations.css tones, softened) ---------- */
+.sb-theme .obligations{--ob-debt:var(--sb-clay);--ob-credit:var(--sb-green-ink);border:4px solid #fff;border-radius:26px;background:var(--sb-paper)}
+.sb-theme .ob-head h2{font:600 24px var(--sb-display)}
+.sb-theme .ob-side{border:3px solid #fff;border-radius:18px;background:var(--sb-cream);box-shadow:0 3px 0 rgba(90,60,20,.22)}
+.sb-theme .ob-side[aria-selected=true]{border-color:var(--sb-ink);background:#fff}
+.sb-theme .ob-side strong,.sb-theme .ob-stat strong{font-family:var(--sb-display)}
+.sb-theme .ob-segment{border:3px solid #fff;background:var(--sb-cream)}
+.sb-theme .ob-segment button[aria-pressed=true]{background:var(--sb-yellow);color:var(--sb-ink);font-weight:600}
+.sb-theme #obStatus{color:var(--sb-amber-ink)}
+
+/* ---------- dialogs and menus ---------- */
+.sb-theme .modal-overlay{background:rgba(29,27,33,.72)}
+.sb-theme .modal-box{border:5px solid #fff;border-radius:26px;background:var(--sb-paper);box-shadow:0 8px 0 rgba(0,0,0,.3),0 26px 40px rgba(0,0,0,.5)}
+.sb-theme .modal-box::before{height:3px;border-radius:2px;background:repeating-linear-gradient(90deg,var(--sb-lilac-deep) 0 8px,transparent 8px 16px);opacity:.6}
+.sb-theme .modal-kicker,.sb-theme .field-label{font:600 12px var(--sb-display);letter-spacing:.06em;color:var(--sb-ink-muted)}
+.sb-theme .context-menu{border:3px solid #fff;border-radius:16px;background:var(--sb-paper);box-shadow:0 6px 0 rgba(0,0,0,.25),0 16px 24px rgba(0,0,0,.4)}
+.sb-theme .seg{border:3px solid #fff;border-radius:999px;background:var(--sb-cream)}
+.sb-theme .seg-btn[aria-pressed=true],.sb-theme .seg-btn.active{background:var(--sb-yellow);color:var(--sb-ink);font-weight:600}
+.sb-theme #toast{border:3px solid #fff;border-radius:999px;background:var(--sb-ink);color:var(--sb-paper)}
+.sb-theme .upload-zone{border:3px dashed var(--sb-line-strong);border-radius:16px}
+.sb-theme .empty-state-title{font-family:var(--sb-display)}
+.sb-theme .hero-rule{display:none}
+
+/* ---------- display font swap ---------- */
+.sb-theme .display,.sb-theme .metric-card .num{font-family:var(--sb-display)}
+
+@media(max-width:900px){
+  body.sb-theme .fin-metric-grid{grid-template-columns:repeat(2,1fr)}
+  body.sb-theme .fin-grid-even,body.sb-theme .fin-grid-wide{grid-template-columns:minmax(0,1fr)}
+  .sb-theme .budget-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:560px){body.sb-theme .fin-metric-grid{grid-template-columns:minmax(0,1fr)}.sb-theme .budget-summary{grid-template-columns:minmax(0,1fr)}.sb-theme .budget-summary>div{border-inline-end:0}}
+@media(prefers-reduced-motion:reduce){.sb-theme .btn-primary{transition:none !important}}
+
+/* The bar colours come from --jade / --rust, so retint them here: green when fine, yellow when over. */
+.sb-theme .budget-item{--jade:var(--sb-green)}
+.sb-theme .budget-item.is-over{--rust:var(--sb-yellow)}
+
+.sb-theme .btn-primary{white-space:nowrap}
+.sb-theme .metric-card .stub-label{white-space:nowrap}

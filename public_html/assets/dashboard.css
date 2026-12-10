@@ -427,3 +427,16 @@ a.mail-item:hover{background:var(--surface-2)}
 @media(prefers-reduced-motion:reduce){
   .dash-metric,.ring-fg,.metric-track span,.part-fill,.goal-fill,.fin-cat-fill,.rise,.growth-dim-track span{transition:none !important;animation:none !important}
 }
+
+/* Motion and light-theme polish carried over from the UI polish branch. */
+:root{--ease-out:cubic-bezier(0.23, 1, 0.32, 1)}
+.rise{animation:dashRise 300ms var(--ease-out) both}
+/* Light theme: the accent is dark enough for text, so the skip link switches to light text. */
+[data-theme="light"] .skip-link,[data-theme="light"] .skip-link:focus{color:#f4fbf8}
+/* Light theme: the ramp runs from pale (less) to deep (more), the reverse of the dark ramp. */
+[data-theme="light"] .heat-cell.level-1,[data-theme="light"] .heat-legend i.level-1{background:#9bd8b3;border-color:#9bd8b3}
+[data-theme="light"] .heat-cell.level-2,[data-theme="light"] .heat-legend i.level-2{background:#52b97c;border-color:#52b97c}
+[data-theme="light"] .heat-cell.level-3,[data-theme="light"] .heat-legend i.level-3{background:#1f9456;border-color:#1f9456}
+[data-theme="light"] .heat-cell.level-4,[data-theme="light"] .heat-legend i.level-4{background:#0a6b3f;border-color:#0a6b3f}
+/* Light theme: the pale dimension tones fail on cream, so lean on the text colour. */
+[data-theme="light"] .growth-dim.is-empty .growth-dim-meta{color:color-mix(in srgb,var(--tone) 20%,var(--text-secondary))}
