@@ -109,6 +109,34 @@
     $('calendar').value=appStorage.getItem('edi_calendar_v1')==='jalali'?'jalali':'gregorian'; $('calendar').disabled=false;
     $('language').value=window.lifeOsI18n.lang(); $('language').disabled=false;
   }).catch(()=>status('preferenceMessage',t('Unable to load preferences. Reload to try again.'),'error'));
+  // Sidebar: auto-collapse and which tabs show. The shell repaints from the storage broadcast.
+  const nav=window.lifeOsNav, navModes=[...document.querySelectorAll('[data-nav-mode]')], navTabs=$('navTabs');
+  let navPrefs=nav.parse(null);
+  // Start and end follow the reading direction, so Persian shows them swapped.
+  const rtl=document.documentElement.dir==='rtl', posLabels={start:rtl?'Right':'Left',end:rtl?'Left':'Right',top:'Top',bottom:'Bottom'};
+  for (const position of nav.POSITIONS) { const button=document.createElement('button'); button.type='button'; button.dataset.navPosition=position; button.textContent=t(posLabels[position]); button.disabled=true; $('navPosition').append(button); }
+  for (const tab of nav.TABS) { const button=document.createElement('button'); button.type='button'; button.className='tab-toggle'; button.dataset.tab=tab.id; button.textContent=t(tab.label); button.disabled=true; navTabs.append(button); }
+  const navPositions=[...$('navPosition').children];
+  const navControls=()=>[...navPositions,...navModes,...navTabs.children];
+  const showNav=()=>{
+    navPositions.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.navPosition===navPrefs.position)));
+    navModes.forEach(button=>button.setAttribute('aria-pressed',String((button.dataset.navMode==='auto')===navPrefs.collapse)));
+    for (const button of navTabs.children) button.setAttribute('aria-pressed',String(!navPrefs.hidden.includes(button.dataset.tab)));
+  };
+  async function saveNav(next) {
+    navControls().forEach(button=>button.disabled=true);
+    try { navPrefs=await nav.save(next); status('preferenceMessage',t('Sidebar saved.'),'success'); }
+    catch (error) { navPrefs=nav.load(); nav.apply(navPrefs); status('preferenceMessage',error.message,'error'); }
+    finally { navControls().forEach(button=>button.disabled=false); showNav(); }
+  }
+  navPositions.forEach(button=>button.addEventListener('click',()=>saveNav({...navPrefs,position:button.dataset.navPosition})));
+  navModes.forEach(button=>button.addEventListener('click',()=>saveNav({...navPrefs,collapse:button.dataset.navMode==='auto'})));
+  navTabs.addEventListener('click',event=>{
+    const id=event.target.closest('.tab-toggle')?.dataset.tab; if (!id) return;
+    saveNav({...navPrefs,hidden:navPrefs.hidden.includes(id)?navPrefs.hidden.filter(hidden=>hidden!==id):[...navPrefs.hidden,id]});
+  });
+  window.appStorageReady.then(()=>{ navPrefs=nav.load(); showNav(); navControls().forEach(button=>button.disabled=false); }).catch(()=>{});
+  addEventListener('app-storage-change',()=>{ navPrefs=nav.load(); showNav(); });
   // Save first, then reload the whole workspace so every app switches language and direction.
   $('language').addEventListener('change',async()=>{
     const code=$('language').value, key=window.lifeOsI18n.KEY;

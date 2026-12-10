@@ -1,7 +1,7 @@
 import { mountFocusAudio } from './focus-audio.js?v=issue19-1';
 import { remainingSeconds, nextMode } from './timer.mjs';
 import { withDefaults, visibleTags, nextColor, saveTag, removeTag, sessionRecord, PALETTE } from './focus-tags.js?v=focus-tags-1';
-import { mountDashboard, refreshDashboard } from './dashboard.js?v=overview-2-ui2';
+import { mountDashboard, refreshDashboard } from './dashboard.js?v=nav-1';
 import { mountMobileNavigation } from './mobile-nav.js?v=sidebar-1';
 import { mountDueAlerts } from './due-alerts.js?v=shipped-locales-1';
 import { mountShortcuts } from './shortcut-runtime.js?v=shortcuts-2';
@@ -9,7 +9,7 @@ await window.appStorageReady;
 const {t,number,digits}=window.lifeOsI18n;
 mountDashboard();
 const $=id=>document.getElementById(id);
-document.querySelector('nav a[href="#goals"]')?.insertAdjacentHTML('beforebegin','<a href="#calendar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 11h18"/></svg> '+t('Calendar')+'</a>');
+document.querySelector('nav a[href="#goals"]')?.insertAdjacentHTML('beforebegin','<a href="#calendar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 11h18"/></svg><span class="nav-label">'+t('Calendar')+'</span></a>');
 addEventListener('message',event=>{
   if(event.origin===location.origin&&event.source===$('calendar').contentWindow&&event.data?.type==='calendar-open-payment'){
     const {occurrenceId,dueDate}=event.data;
@@ -26,8 +26,8 @@ addEventListener('message',event=>{
   url.searchParams.set('board',boardId);url.searchParams.set('card',cardId);
   frame.src=url.href;location.hash='#kanban';
 });
-document.querySelector('nav a[href="#notes"]')?.insertAdjacentHTML('beforebegin','<a href="#notepad"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 2v4m8-4v4M8 10h8m-8 4h8"/></svg> '+t('Notepad')+'</a>');
-document.querySelector('nav a[href="#focus"]')?.insertAdjacentHTML('beforebegin','<a href="#growth"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21V11M12 16C3 16 3 6 3 6s9 0 9 10Zm0-5C12 3 21 3 21 3s0 8-9 8Z"/></svg> '+t('Growth')+'</a>');
+document.querySelector('nav a[href="#notes"]')?.insertAdjacentHTML('beforebegin','<a href="#notepad"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 2v4m8-4v4M8 10h8m-8 4h8"/></svg><span class="nav-label">'+t('Notepad')+'</span></a>');
+document.querySelector('nav a[href="#focus"]')?.insertAdjacentHTML('beforebegin','<a href="#growth"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21V11M12 16C3 16 3 6 3 6s9 0 9 10Zm0-5C12 3 21 3 21 3s0 8-9 8Z"/></svg><span class="nav-label">'+t('Growth')+'</span></a>');
 addEventListener('message',event=>{
   if(event.origin!==location.origin||event.source!==$('growth').contentWindow||event.data?.type!=='growth-open')return;
   const {page,goalId,boardId,cardId}=event.data;
@@ -60,6 +60,17 @@ fetch('/credentials.php',{headers:{Accept:'application/json'},cache:'no-store',r
   chip.setAttribute('aria-label',t('Account settings for {name}',{name:account.username}));
   $('theme').before(chip);
 }).catch(()=>{});
+// Icons-only rail: tooltips name each link, and a footer button flips auto-collapse.
+document.querySelectorAll('.os-nav nav a').forEach(a=>{const label=a.querySelector('.nav-label')?.textContent.trim();if(label)a.title=label});
+{
+  const pin=document.createElement('button');
+  pin.type='button';pin.id='navPin';pin.setAttribute('aria-label',t('Auto-collapse sidebar'));pin.title=t('Auto-collapse sidebar');
+  pin.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>';
+  const showPin=()=>pin.setAttribute('aria-pressed',String(window.lifeOsNav.load().collapse));
+  pin.onclick=()=>{const prefs=window.lifeOsNav.load();window.lifeOsNav.save({...prefs,collapse:!prefs.collapse}).catch(()=>{});showPin()};
+  $('theme').after(pin);showPin();
+  addEventListener('app-storage-change',showPin);
+}
 let data;try{data=JSON.parse(appStorage.getItem('edi_focus_v1'))}catch{}
 data=withDefaults(data);
 let storageFailed=false;
@@ -77,7 +88,7 @@ function route(){const id=['dashboard','growth','focus','finance','habittify','t
 addEventListener('hashchange',route);route();
 // Digits typed on the Focus tab ("45") preview here until Enter or a short pause applies them.
 let typed='',typedTimer=0;
-function render(){const seconds=remainingSeconds(data,Date.now());const label=typed?typed.padStart(2,'0')+':00':String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');$('clock').textContent=digits(label);$('navTimer').textContent=data.deadline?digits(label):'';$('start').textContent=t(data.deadline?'Pause':data.mode==='focus'?'Start focus':'Start break');$('cycle').textContent=t('Session {current} of {total}',{current:number(data.round%4+1),total:number(4)});document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===data.mode)));const today=data.history.filter(h=>h.day===day());$('completed').textContent=number(today.length);$('minutes').textContent=number(today.reduce((n,h)=>n+h.minutes,0));}
+function render(){const seconds=remainingSeconds(data,Date.now());const label=typed?typed.padStart(2,'0')+':00':String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');$('clock').textContent=digits(label);$('navTimer').textContent=data.deadline?digits(label):'';$('start').textContent=t(data.deadline?'Pause':data.mode==='focus'?'Start focus':'Start break');$('cycle').textContent=t('Session {current} of {total}',{current:number(data.round%4+1),total:number(4)});document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===data.mode)));const today=data.history.filter(h=>h.day===day());$('completed').textContent=number(today.length);$('minutes').textContent=number(today.reduce((n,h)=>n+h.minutes,0))}
 function setMode(mode){data.mode=mode;data.deadline=null;data.remaining=data.lengths[mode]*60;save();render()}
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(data.deadline||data.remaining!==data.lengths[data.mode]*60){if(!confirm(t('Switch intervals and discard progress on this interval?')))return}setMode(b.dataset.mode)});
 $('start').onclick=()=>{if(typed&&!applyTyped())return;if(data.deadline){data.remaining=remainingSeconds(data,Date.now());data.deadline=null}else{data.deadline=Date.now()+data.remaining*1000}save();render()};
@@ -197,7 +208,7 @@ shortcutHint.className='shortcut-hint';shortcutHint.setAttribute('role','status'
 mountShortcuts({
   currentTab:()=>currentTab,
   frames:['growth','finance','habittify','todo','kanban','calendar','goals','notes','notepad','settings'],
-  frameOf:$,go:id=>{location.hash='#'+id},
+  frameOf:$,go:id=>{if(!window.lifeOsNav.isHidden(id))location.hash='#'+id},
   handlers:{
     'timer.toggle':toggleTimer,'timer.toggleAlt':toggleTimer,'timer.break':breakNow,'timer.reset':()=>{clearTyped();$('reset').click()},
     'timer.focus':()=>selectMode('focus'),'timer.short':()=>selectMode('short'),'timer.long':()=>selectMode('long'),

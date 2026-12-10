@@ -1,0 +1,43 @@
+/* Scrapbook navigation: the sidebar, the top/bottom bar and the mobile menu.
+   Colours come from the shared tokens in scrapbook-core.css (which also re-maps
+   --bg, --text and friends inside .os-nav and .mobile-menu). Geometry lives in
+   os.css; this file is only the look: Fredoka labels, a coloured sticker for the
+   current page, and chunky footer buttons. */
+
+/* One section colour per link, the same pairs the panels use elsewhere. */
+:is(.os-nav,.mobile-menu) nav a{--sec:var(--sb-teal);--sec-deep:var(--sb-teal-deep)}
+:is(.os-nav,.mobile-menu) nav a:is([href="#dashboard"],[href="#goals"]){--sec:var(--sb-yellow);--sec-deep:var(--sb-yellow-deep)}
+:is(.os-nav,.mobile-menu) nav a:is([href="#growth"],[href="#habittify"]){--sec:var(--sb-green);--sec-deep:var(--sb-green-deep)}
+:is(.os-nav,.mobile-menu) nav a:is([href="#todo"],[href="#kanban"]){--sec:var(--sb-coral);--sec-deep:var(--sb-coral-deep)}
+:is(.os-nav,.mobile-menu) nav a:is([href="#finance"],[href="#calendar"]){--sec:var(--sb-lilac);--sec-deep:var(--sb-lilac-deep)}
+:is(.os-nav,.mobile-menu) nav a:is([href="#notepad"],[href="#notes"]){--sec:var(--sb-peach);--sec-deep:var(--sb-clay)}
+
+html :is(.os-nav,.mobile-menu) nav a{font-family:var(--sb-display);font-weight:600;letter-spacing:0;transition:background-color .15s ease,color .15s ease,transform .12s ease,box-shadow .15s ease}
+html :is(.os-nav,.mobile-menu) nav a:active{transform:scale(.97)}
+@media(hover:hover) and (pointer:fine){
+  html :is(.os-nav,.mobile-menu) nav a:hover{background:var(--surface-2);color:var(--text)}
+}
+html :is(.os-nav,.mobile-menu) nav a[aria-current=page]{background:var(--sec);color:var(--sb-ink);border-color:#fff;box-shadow:0 3px 0 var(--sec-deep)}
+html :is(.os-nav,.mobile-menu) nav a[aria-current=page] svg{opacity:1}
+html :is(.os-nav,.mobile-menu) nav a[aria-current=page] #navTimer{color:inherit}
+
+.os-nav .brand-word{font-family:var(--sb-display)}
+.os-nav .brand-logo{filter:drop-shadow(0 3px 0 var(--sb-green-deep))}
+.mobile-menu-heading h2{font-family:var(--sb-display);font-weight:600}
+.mobile-menu-kicker{font-family:var(--sb-hand);font-size:17px;letter-spacing:.02em}
+
+/* Footer buttons are small stickers. */
+.os-nav :is(#theme,#navPin){background:var(--sb-paper);color:var(--sb-ink);border:3px solid #fff;border-radius:12px;box-shadow:0 3px 0 rgba(0,0,0,.35);transition:transform .12s ease,box-shadow .15s ease,background-color .15s ease}
+.os-nav :is(#theme,#navPin):active{transform:scale(.94);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+@media(hover:hover) and (pointer:fine){
+  .os-nav :is(#theme,#navPin):hover{border-color:#fff;transform:translateY(-1px)}
+}
+.os-nav #navPin[aria-pressed=true]{background:var(--sb-green);color:var(--sb-ink);border-color:#fff}
+.os-nav .account-chip{background:var(--sb-yellow);color:var(--sb-ink);border:3px solid #fff;font-family:var(--sb-display);font-weight:600}
+.os-nav .account-chip:hover{border-color:#fff}
+
+/* Top and bottom bars sit on the page colour with the same dashed edge as the rail. */
+html[data-nav-pos=top] .os-nav{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:3px dashed var(--border)}
+html[data-nav-pos=bottom] .os-nav{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+@media(max-width:900px){.os-nav{background:var(--bg);border-bottom:3px dashed var(--border)}}
+@media(prefers-reduced-motion:reduce){:is(.os-nav,.mobile-menu) *{transition:none!important}}

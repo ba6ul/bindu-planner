@@ -1865,5 +1865,19 @@
   "Progress: stage {current} of {total}": "پیشرفت: مرحلهٔ {current} از {total}",
   "not reached yet": "هنوز نرسیده",
   "now": "اکنون",
-  "done": "انجام‌شده"
+  "done": "انجام‌شده",
+  "Sidebar": "نوار کناری",
+  "Auto-collapse shows only icons and opens when you point at it. Touch screens always keep it open.": "جمع‌شدن خودکار فقط نمادها را نشان می‌دهد و با اشاره‌کردن باز می‌شود. در صفحه‌های لمسی همیشه باز می‌ماند.",
+  "Always open": "همیشه باز",
+  "Auto-collapse": "جمع‌شدن خودکار",
+  "Visible tabs": "زبانه‌های نمایان",
+  "Choose which tabs appear in the sidebar. Hidden tabs keep their data and come back when you turn them on. Overview and Settings always stay.": "انتخاب کنید کدام زبانه‌ها در نوار کناری نمایش داده شوند. زبانه‌های پنهان داده‌هایشان را نگه می‌دارند و با روشن‌کردن دوباره برمی‌گردند. نمای کلی و تنظیمات همیشه می‌مانند.",
+  "Sidebar saved.": "نوار کناری ذخیره شد.",
+  "Auto-collapse sidebar": "جمع‌شدن خودکار نوار کناری",
+  "Sidebar position": "جای نوار کناری",
+  "Dock the navigation to a side, the top or the bottom of the window. On small screens it always sits at the top.": "ناوبری را به یک سمت، بالا یا پایین پنجره بچسبانید. در صفحه‌های کوچک همیشه بالا قرار می‌گیرد.",
+  "Left": "چپ",
+  "Right": "راست",
+  "Top": "بالا",
+  "Bottom": "پایین"
 }
