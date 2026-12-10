@@ -96,3 +96,5 @@ body.sb-theme{background:var(--bg);color:var(--text);font-family:"Inter",system-
   .sb-theme .account-pill{align-self:stretch}
 }
 @media(prefers-reduced-motion:reduce){.sb-theme .primary,.sb-theme .settings-nav a{transition:none !important}}
+.sb-theme .tab-toggle{min-height:38px;padding:8px 18px;border:3px solid var(--sb-line);background:#fff;color:var(--sb-ink-muted);font:600 14px var(--sb-display)}
+.sb-theme .tab-toggle[aria-pressed=true]{border-color:var(--sb-ink);background:var(--sb-yellow);color:var(--sb-ink);box-shadow:0 3px 0 var(--sb-yellow-deep)}

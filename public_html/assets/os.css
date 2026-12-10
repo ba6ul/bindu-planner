@@ -169,42 +169,43 @@ iframe{height:calc(100dvh - 64px)}
    Desktop keeps a fixed rail on the inline-start edge; ≤900px falls back to the
    compact top bar and modal drawer built by mobile-nav.js. */
 @media(min-width:901px){
-  body{padding-inline-start:248px}
-  .os-nav{
+  html:where(:not([data-nav-pos=top]):not([data-nav-pos=bottom])) body{padding-inline-start:248px}
+  html:where(:not([data-nav-pos=top]):not([data-nav-pos=bottom])) .os-nav{
     position:fixed;inset-block:0;inset-inline-start:0;z-index:30;
     display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;
     gap:0;width:248px;height:100dvh;padding:22px 14px 16px;
-    background:var(--bg);border-bottom:0;border-inline-end:1px solid var(--border);
+    background:var(--bg);border-bottom:0;border-inline-end:3px dashed var(--border);
     backdrop-filter:none;-webkit-backdrop-filter:none;
   }
-  .os-nav .nav-brand-row{flex:none;padding:2px 8px 24px}
-  .os-nav .brand{flex:none;gap:10px;padding:0;font-size:15px}
-  .brand-word{display:inline-block;color:var(--text);font-size:15px;font-weight:600;letter-spacing:-.01em}
-  .os-nav nav{
+  html:where(:not([data-nav-pos=top]):not([data-nav-pos=bottom])) .os-nav .nav-brand-row{flex:none;padding:2px 4px 22px}
+  html:where(:not([data-nav-pos=top]):not([data-nav-pos=bottom])) .os-nav .brand{flex:none;gap:10px;padding:0;font-size:15px}
+  html:where(:not([data-nav-pos=top]):not([data-nav-pos=bottom])) .brand-word{display:inline-block;color:var(--text);font-size:17px;font-weight:600;letter-spacing:0}
+  html:where(:not([data-nav-pos=top]):not([data-nav-pos=bottom])) .os-nav nav{
     display:flex;flex:1;flex-direction:column;align-items:stretch;justify-content:flex-start;
     gap:2px;width:100%;max-width:none;min-height:0;padding:0;
     overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;
   }
-  .os-nav nav a{
-    flex:0 0 auto;justify-content:flex-start;gap:11px;width:100%;padding:9px 11px;
-    border-radius:8px;font-size:13.5px;line-height:1.4;white-space:nowrap;
+  html:where(:not([data-nav-pos=top]):not([data-nav-pos=bottom])) .os-nav nav a{
+    flex:0 0 auto;justify-content:flex-start;gap:11px;width:100%;padding-block:6px;padding-inline:7px 12px;
+    border:3px solid transparent;border-radius:999px;font-size:14px;line-height:1.35;white-space:nowrap;
     color:var(--text-secondary);
   }
-  .os-nav nav a svg{width:17px;height:17px;opacity:.68}
-  .os-nav nav a:hover{background:var(--surface-2);color:var(--text)}
-  .os-nav nav a[aria-current=page]{background:var(--accent-soft);color:var(--accent)}
-  .os-nav nav a[aria-current=page] svg{opacity:1}
-  #navTimer{margin-inline-start:auto;color:var(--accent);font-family:var(--font-mono);font-size:10.5px;letter-spacing:-.02em}
-  .nav-footer{
+  html:where(:not([data-nav-pos=top]):not([data-nav-pos=bottom])) .os-nav nav a svg{width:17px;height:17px;opacity:.68}
+  html:where(:not([data-nav-pos=top]):not([data-nav-pos=bottom])) .os-nav nav a:hover{background:var(--surface-2);color:var(--text)}
+  html:where(:not([data-nav-pos=top]):not([data-nav-pos=bottom])) .os-nav nav a[aria-current=page]{background:var(--accent-soft);color:var(--accent)}
+  html:where(:not([data-nav-pos=top]):not([data-nav-pos=bottom])) .os-nav nav a[aria-current=page] svg{opacity:1}
+  html:where(:not([data-nav-pos=top]):not([data-nav-pos=bottom])) #navTimer{margin-inline-start:auto;color:var(--accent);font-family:var(--font-mono);font-size:10.5px;letter-spacing:-.02em}
+  html:where(:not([data-nav-pos=top]):not([data-nav-pos=bottom])) .nav-footer{
     display:flex;flex:none;align-items:center;gap:4px;width:100%;
-    margin-top:14px;padding-top:14px;border-top:1px solid var(--border);
+    margin-top:14px;padding-top:14px;border-top:3px dashed var(--border);
   }
-  .nav-footer .account-chip{flex:0 0 34px;width:34px;height:34px}
-  .nav-footer #theme{flex:0 0 34px;width:34px;height:34px;margin-inline-start:auto}
-  .due-panel{top:16px;left:262px;right:auto;bottom:auto;width:min(340px,calc(100vw - 286px));max-height:min(560px,calc(100dvh - 32px))}
-  html[dir=rtl] .due-panel{right:262px;left:auto}
-  iframe{height:100dvh}
-  .focus-page{max-width:1180px;padding:40px 32px 56px}
+  html:where(:not([data-nav-pos=top]):not([data-nav-pos=bottom])) .nav-footer .account-chip{flex:0 0 34px;width:34px;height:34px}
+  html:where(:not([data-nav-pos=top]):not([data-nav-pos=bottom])) .nav-footer #theme{flex:0 0 34px;width:34px;height:34px;margin-inline-start:auto}
+  html:where(:not([data-nav-pos=top]):not([data-nav-pos=bottom])) .due-panel{top:16px;left:262px;right:auto;bottom:auto;width:min(340px,calc(100vw - 286px));max-height:min(560px,calc(100dvh - 32px))}
+  html[dir=rtl]:where(:not([data-nav-pos=top]):not([data-nav-pos=bottom])) .due-panel{right:262px;left:auto}
+  html:where(:not([data-nav-pos=top]):not([data-nav-pos=bottom])) iframe{height:100dvh}
+  html:where(:not([data-nav-pos=top]):not([data-nav-pos=bottom])) .focus-page{max-width:1180px;padding:40px 32px 56px}
+
 }
 
 @media(max-width:900px){
@@ -216,6 +217,74 @@ iframe{height:calc(100dvh - 64px)}
   iframe{height:calc(100dvh - 64px)}
 }
 
+
+/* ── Sidebar preferences (assets/nav-prefs.js) ──────────────────────────────
+   Hidden tabs: nav-prefs.js lists their ids in html[data-nav-hidden]. */
+html[data-nav-hidden~=growth] .os-nav nav a[href="#growth"],
+html[data-nav-hidden~=notepad] .os-nav nav a[href="#notepad"],
+html[data-nav-hidden~=focus] .os-nav nav a[href="#focus"],
+html[data-nav-hidden~=finance] .os-nav nav a[href="#finance"],
+html[data-nav-hidden~=habittify] .os-nav nav a[href="#habittify"],
+html[data-nav-hidden~=todo] .os-nav nav a[href="#todo"],
+html[data-nav-hidden~=kanban] .os-nav nav a[href="#kanban"],
+html[data-nav-hidden~=calendar] .os-nav nav a[href="#calendar"],
+html[data-nav-hidden~=goals] .os-nav nav a[href="#goals"],
+html[data-nav-hidden~=notes] .os-nav nav a[href="#notes"]{display:none}
+
+#navPin{display:none}
+#navPin[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+
+/* Auto-collapse: a 68px icon rail that opens over the page while the pointer is
+   on it or the keyboard is inside it. Only on desktop widths with a real
+   pointer; touch screens and the mobile drawer always show the full sidebar. */
+@media(min-width:901px){
+  #navPin{display:flex;flex:0 0 34px;width:34px;height:34px;padding:0;align-items:center;justify-content:center}
+}
+@media(min-width:901px) and (hover:hover) and (pointer:fine){
+  html[data-nav-collapse=auto] body{padding-inline-start:68px}
+  html[data-nav-collapse=auto] .os-nav{width:68px;overflow:hidden;transition:width .18s var(--ease-out,ease),box-shadow .18s ease}
+  html[data-nav-collapse=auto] .os-nav:hover,
+  html[data-nav-collapse=auto] .os-nav:has(:focus-visible){width:248px;box-shadow:0 0 40px rgba(0,0,0,.28);transition-delay:.08s}
+  html[data-nav-collapse=auto] .os-nav .brand-word,
+  html[data-nav-collapse=auto] .os-nav .nav-label,
+  html[data-nav-collapse=auto] .os-nav #navTimer,
+  html[data-nav-collapse=auto] .os-nav .nav-brand-actions{opacity:0;transition:opacity .1s ease}
+  html[data-nav-collapse=auto] .os-nav:hover .brand-word,
+  html[data-nav-collapse=auto] .os-nav:hover .nav-label,
+  html[data-nav-collapse=auto] .os-nav:hover #navTimer,
+  html[data-nav-collapse=auto] .os-nav:hover .nav-brand-actions,
+  html[data-nav-collapse=auto] .os-nav:has(:focus-visible) .brand-word,
+  html[data-nav-collapse=auto] .os-nav:has(:focus-visible) .nav-label,
+  html[data-nav-collapse=auto] .os-nav:has(:focus-visible) #navTimer,
+  html[data-nav-collapse=auto] .os-nav:has(:focus-visible) .nav-brand-actions{opacity:1;transition:opacity .15s ease .1s}
+  html[data-nav-collapse=auto] .os-nav .nav-footer{flex-direction:column;align-items:center}
+  html[data-nav-collapse=auto] .os-nav .nav-footer #theme{margin-inline-start:0}
+  html[data-nav-collapse=auto] .os-nav:hover .nav-footer,
+  html[data-nav-collapse=auto] .os-nav:has(:focus-visible) .nav-footer{flex-direction:row;align-items:center}
+  html[data-nav-collapse=auto] .os-nav:hover .nav-footer #theme,
+  html[data-nav-collapse=auto] .os-nav:has(:focus-visible) .nav-footer #theme{margin-inline-start:auto}
+}
+@media(prefers-reduced-motion:reduce){html .os-nav,html .os-nav *{transition:none!important}}
+
+/* Docking (data-nav-pos). `start` is the side rail above; `end` mirrors it to the
+   other edge; `top` is the app bar from the base rules, because the rail rules
+   skip it; `bottom` pins that same bar to the bottom edge. Below 900px the top
+   bar and drawer always win. */
+@media(min-width:901px){
+  html[data-nav-pos=end] body{padding-inline-start:0;padding-inline-end:248px}
+  html[data-nav-pos=end] .os-nav{inset-inline-start:auto;inset-inline-end:0;border-inline-end:0;border-inline-start:3px dashed var(--border)}
+  html[data-nav-pos=end] .due-panel{left:auto;right:262px}
+  html[dir=rtl][data-nav-pos=end] .due-panel{right:auto;left:262px}
+  html[data-nav-pos=bottom] .os-nav{position:fixed;inset:auto 0 0 0;z-index:30;border-bottom:0;border-top:3px dashed var(--border)}
+  html[data-nav-pos=bottom] body{padding-bottom:64px}
+  html[data-nav-pos=bottom] .due-panel{top:auto;bottom:72px}
+  html[data-nav-pos=top] #navPin,html[data-nav-pos=bottom] #navPin{display:none}
+  html[data-nav-pos=top] .os-nav nav,html[data-nav-pos=bottom] .os-nav nav{gap:2px;scrollbar-width:none}
+  html[data-nav-pos=top] .os-nav nav a,html[data-nav-pos=bottom] .os-nav nav a{padding:7px 7px;border:3px solid transparent;border-radius:999px;font-size:13.5px}
+}
+@media(min-width:901px) and (hover:hover) and (pointer:fine){
+  html[data-nav-pos=end][data-nav-collapse=auto] body{padding-inline-start:0;padding-inline-end:68px}
+}
 
 /* First key of a shortcut sequence ("G …") while waiting for the second. */
 .shortcut-hint{position:fixed;inset-inline-start:50%;bottom:24px;z-index:60;transform:translateX(-50%);padding:8px 14px;border:1px solid var(--border-strong);border-radius:var(--radius-md);background:var(--surface);color:var(--text);font:600 13px var(--font-mono);box-shadow:0 8px 24px rgba(0,0,0,.28);pointer-events:none}

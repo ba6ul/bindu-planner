@@ -79,7 +79,7 @@ export function mountDashboard() {
   const nav = document.querySelector('.os-nav nav');
   const overview = document.createElement('a');
   overview.href = '#dashboard';
-  overview.innerHTML = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg> ' + t('Overview');
+  overview.innerHTML = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="nav-label">' + t('Overview') + '</span>';
   nav.prepend(overview);
   document.querySelector('.brand').href = '#dashboard';
   const skip = document.createElement('a');
