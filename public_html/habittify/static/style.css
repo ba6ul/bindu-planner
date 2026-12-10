@@ -29,3 +29,8 @@
   .today-check,
   .check-btn { min-width: 44px; min-height: 44px; }
 }
+
+/* Match the primary action to the interface typography; the plus is an icon. */
+#gridAddHabit{font-family:Inter,"Vazirmatn",system-ui,sans-serif;font-size:14px;font-weight:600;line-height:1.4;letter-spacing:normal;gap:8px;min-height:40px}
+#gridAddHabit svg{flex:none;width:16px;height:16px}
+.page-heading h1{margin:0}

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <script src="/assets/storage.js?v=multi-user-1"></script>
+  <script src="/assets/storage.js?v=shortcuts-2"></script><script src="/assets/i18n.js?v=shipped-locales-1"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="SMART goals — define goals, break them into tasks, and track progress.">
@@ -17,7 +17,7 @@
       }
     })();
   </script>
-  <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/fonts/fonts.css?v=local-1"><link rel="stylesheet" href="assets/styles/style.css?v=motion-1">
+  <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/fonts/fonts.css?v=local-1"><link rel="stylesheet" href="assets/styles/style.css?v=goals-celebration-1-ui1">
 <script src="/assets/html-escape.js?v=issue19-1"></script>
 </head>
 <body>
@@ -46,7 +46,7 @@
     <section class="stats-row" id="statsRow" aria-label="Overview stats"></section>
 
     <div class="goals-list-heading"><h2>Your goals</h2><span id="goalListCount"></span></div>
-    <main id="goalsMain" class="goals-grid" aria-live="polite"></main>
+    <main id="goalsMain" class="goal-sections" aria-live="polite"></main>
 
     <p class="empty-state" id="emptyState" hidden>
       No goals yet. Press <strong>＋ New goal</strong> to set your first one with the SMART framework.
@@ -193,7 +193,7 @@
   </dialog>
 
   <div class="toast" id="toast"></div>
-  <script src="/assets/goal-progress.js?v=issue19-1" defer></script>
-  <script src="assets/scripts/app.js?v=goal-task-edit-1" defer></script>
+  <script src="/assets/goal-progress.js?v=goal-measures-2" defer></script>
+  <script src="assets/scripts/app.js?v=goals-celebration-1" defer></script>
 </body>
 </html>

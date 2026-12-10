@@ -14,7 +14,10 @@ function obligation_ledger(array $plan): string { return obligation_direction($p
 function obligation_entry_id(array $decision): string { return (string) ($decision['incomeId'] ?? $decision['expenseId'] ?? ''); }
 // The store keeps an emptied JSON object as {} (stdClass); decisions are always read as an array.
 function obligation_doc(array $doc): array { if (($doc['decisions'] ?? null) instanceof stdClass) $doc['decisions'] = (array) $doc['decisions']; return $doc; }
-function obligation_totals(): array { return ['scheduled' => 0, 'committed' => 0, 'paid' => 0, 'remaining' => 0, 'skipped' => 0, 'overdue' => 0, 'carryOver' => 0]; }
+// `later`: unpaid dues after the viewed month on plans that end; `openEnded`: plans that never end,
+// so their future dues cannot be totalled.
+function obligation_totals(): array { return ['scheduled' => 0, 'committed' => 0, 'paid' => 0, 'remaining' => 0, 'skipped' => 0, 'overdue' => 0, 'carryOver' => 0, 'later' => 0, 'openEnded' => 0]; }
+const OBLIGATION_UPCOMING_DAYS = 42;
 
 function obligation_audit(array &$doc, string $action, string $id, array $before, array $after): void
 {
@@ -40,9 +43,18 @@ function obligation_due(array $plan, int $index): string
 
 function obligation_amount(array $plan, int $index): int
 {
-    if ($plan['type'] === 'recurring') return $plan['amount'];
+    if ($plan['type'] === 'recurring') return obligation_recurring_amount($plan, obligation_due($plan, $index));
     $base = intdiv($plan['totalAmount'], $plan['count']);
     return $base + ($index === $plan['count'] - 1 ? $plan['totalAmount'] % $plan['count'] : 0);
+}
+
+function obligation_recurring_amount(array $plan, string $date): int
+{
+    $amount = (int) $plan['amount'];
+    foreach ($plan['amountChanges'] ?? [] as $change) {
+        if ($change['from'] <= $date) $amount = (int) $change['amount'];
+    }
+    return $amount;
 }
 
 function obligation_record(array $plan, int $index, array $decisions, array $periods): array
@@ -51,6 +63,8 @@ function obligation_record(array $plan, int $index, array $decisions, array $per
     $decision = $decisions[$id] ?? [];
     $amount = obligation_amount($plan, $index);
     $status = $decision['status'] ?? 'pending';
+    // A recorded receipt/payment keeps its original amount after future edits.
+    if ($status === 'paid') $amount = (int) ($decision['expenseSnapshot']['amount'] ?? $decision['recordedAmount'] ?? $amount);
     $paymentIssue = false;
     if ($status === 'paid') {
         $linked = null;
@@ -67,16 +81,32 @@ function obligation_view(array $doc, array $periods, string $start, string $end)
 {
     $doc = obligation_doc($doc);
     $occurrences = [];
+    $upcoming = [];
+    $nextDue = [];
+    $horizon = (new DateTimeImmutable($end))->modify('+' . OBLIGATION_UPCOMING_DAYS . ' days')->format('Y-m-d');
     $byDirection = ['debt' => obligation_totals(), 'credit' => obligation_totals()];
     foreach ($doc['plans'] as $plan) {
         $totals =& $byDirection[obligation_direction($plan)];
+        $cancelFrom = $plan['cancelFrom'] ?? null;
+        // A plan with a count, end date or stop date has a knowable total; others run forever.
+        $finite = $plan['count'] !== null || $plan['endDate'] || $cancelFrom;
+        if (!$finite) $totals['openEnded']++;
+        $stop = max($horizon, $plan['endDate'] ?: '', $cancelFrom ?: '');
+        $next = null;
         for ($index = 0; $index < ($plan['count'] ?? 20000); $index++) {
             $due = obligation_due($plan, $index);
-            if ($due > $end) break;
+            if (($plan['endDate'] && $due > $plan['endDate']) || ($plan['count'] === null && $due > $stop)) break;
             $decision = $doc['decisions'][$plan['id'] . ':' . $index] ?? null;
-            if (($plan['endDate'] && $due > $plan['endDate']) || (($plan['cancelFrom'] ?? null) && $due >= $plan['cancelFrom'] && !$decision)) continue;
+            if ($cancelFrom && $due >= $cancelFrom && !$decision) continue;
             $item = obligation_record($plan, $index, $doc['decisions'], $periods);
             $unpaid = $item['status'] !== 'paid' && !$item['skipped'];
+            if ($unpaid && $next === null) $next = ['date' => $due, 'amount' => $item['amount'], 'occurrenceId' => $item['id']];
+            if ($due > $end) {
+                if (!$unpaid) continue;
+                if ($finite) $totals['later'] += $item['amount'];
+                if ($due <= $horizon) $upcoming[] = $item;
+                continue;
+            }
             if ($due < $start) {
                 if ($unpaid) { $totals['carryOver'] += $item['amount']; $occurrences[] = $item; }
                 continue;
@@ -89,8 +119,11 @@ function obligation_view(array $doc, array $periods, string $start, string $end)
             else { $totals['remaining'] += $item['amount']; if ($item['overdue']) $totals['overdue'] += $item['amount']; }
         }
         unset($totals);
+        $nextDue[$plan['id']] = $next;
     }
-    usort($occurrences, fn ($a, $b) => strcmp($a['date'] . $a['id'], $b['date'] . $b['id']));
+    $byDate = fn ($a, $b) => strcmp($a['date'] . $a['id'], $b['date'] . $b['id']);
+    usort($occurrences, $byDate);
+    usort($upcoming, $byDate);
     $plans = $doc['plans'];
     foreach ($plans as &$plan) if ($plan['type'] !== 'recurring') {
         $paid = 0; $paidCount = 0;
@@ -102,10 +135,14 @@ function obligation_view(array $doc, array $periods, string $start, string $end)
         $plan['progress'] = ['paid' => $paid, 'remaining' => $plan['totalAmount'] - $paid, 'paidCount' => $paidCount];
     }
     unset($plan);
-    foreach ($plans as &$plan) $plan['direction'] = obligation_direction($plan);
+    foreach ($plans as &$plan) {
+        $plan['direction'] = obligation_direction($plan);
+        $plan['nextDue'] = $nextDue[$plan['id']] ?? null;
+        if ($plan['type'] === 'recurring') $plan['currentAmount'] = obligation_recurring_amount($plan, api_today());
+    }
     unset($plan);
     // `totals` keeps its original meaning (debts) for existing clients.
-    return ['plans' => $plans, 'occurrences' => $occurrences, 'totals' => $byDirection['debt'], 'creditTotals' => $byDirection['credit'], 'history' => array_slice($doc['history'] ?? [], -30), 'start' => $start, 'end' => $end];
+    return ['plans' => $plans, 'occurrences' => $occurrences, 'upcoming' => $upcoming, 'upcomingEnd' => $horizon, 'totals' => $byDirection['debt'], 'creditTotals' => $byDirection['credit'], 'history' => array_slice($doc['history'] ?? [], -30), 'start' => $start, 'end' => $end];
 }
 
 function obligation_new_plan(array $body): array
@@ -165,10 +202,29 @@ function obligation_mutate(StateStore $store, array $body): array
             return $plan;
         }
         if ($action === 'update') {
-            // Only descriptive fields change; amounts and dates stay fixed so past dues keep their meaning.
+            // Amount revisions apply from a date; the original schedule remains stable.
             if (!is_array($body['plan'] ?? null)) throw new ApiException(422, 'validation_error', 'plan must be an object.');
-            api_fields($body['plan'], ['title', 'payee', 'notes']);
+            api_fields($body['plan'], ['title', 'payee', 'notes', 'amount', 'effectiveFrom', 'applyToUnpaid']);
             foreach ($doc['plans'] as &$plan) if ($plan['id'] === ($body['planId'] ?? null)) {
+                if (array_key_exists('amount', $body['plan'])) {
+                    if ($plan['type'] !== 'recurring') throw new ApiException(422, 'validation_error', 'Only recurring amounts can be changed.');
+                    $amount = obligation_integer($body['plan']['amount'], 'amount', 1, 1000000000000);
+                    $allUnpaid = api_bool($body['plan']['applyToUnpaid'] ?? false, 'applyToUnpaid');
+                    $from = $allUnpaid ? $plan['startDate'] : api_date($body['plan']['effectiveFrom'] ?? null, 'effectiveFrom');
+                    if (!$from || $from < $plan['startDate'] || $from > (new DateTimeImmutable(api_today()))->modify('+5 years')->format('Y-m-d')) throw new ApiException(422, 'validation_error', 'Choose an effective date on or after the first due date, up to five years ahead.');
+                    // Freeze legacy paid amounts before revising any schedule amounts.
+                    foreach ($doc['decisions'] as $id => &$decision) {
+                        if (str_starts_with((string) $id, $plan['id'] . ':') && ($decision['status'] ?? '') === 'paid' && !isset($decision['expenseSnapshot']['amount'])) {
+                            $decision['recordedAmount'] ??= obligation_amount($plan, (int) substr((string) $id, strlen($plan['id']) + 1));
+                        }
+                    }
+                    unset($decision);
+                    $changes = $allUnpaid ? [] : array_values(array_filter($plan['amountChanges'] ?? [], fn ($change) => $change['from'] !== $from));
+                    $changes[] = ['from' => $from, 'amount' => $amount];
+                    usort($changes, fn ($a, $b) => strcmp($a['from'], $b['from']));
+                    if (count($changes) > 600) throw new ApiException(422, 'limit_reached', 'Too many amount changes.');
+                    $plan['amountChanges'] = $changes;
+                }
                 $plan['title'] = api_text($body['plan']['title'] ?? $plan['title'], 'title', 180, true);
                 $plan['payee'] = api_text($body['plan']['payee'] ?? $plan['payee'], 'payee', 180);
                 $plan['notes'] = api_text($body['plan']['notes'] ?? $plan['notes'], 'notes', 3000);

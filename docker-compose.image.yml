@@ -5,10 +5,10 @@
 #   docker compose -f docker-compose.image.yml up -d
 # Open http://localhost:8080
 # Upgrade later with:  docker compose -f docker-compose.image.yml pull && docker compose -f docker-compose.image.yml up -d
-# To pin a version, add LIFEOS_VERSION=1.2.0 to .env (default: edge)
+# To pin a version, add LIFEOS_VERSION=1.2.0 to .env (default: latest)
 services:
   app:
-    image: ghcr.io/edrisranjbar/lifeos:${LIFEOS_VERSION:-edge}
+    image: ghcr.io/edrisranjbar/lifeos:${LIFEOS_VERSION:-latest}
     restart: unless-stopped
     ports:
       - "${LIFEOS_PORT:-8080}:80"
@@ -20,6 +20,7 @@ services:
       LIFEOS_USERNAME: ${LIFEOS_USERNAME:-}
       LIFEOS_PASSWORD: ${LIFEOS_PASSWORD:-}
       LIFEOS_API_TOKEN: ${LIFEOS_API_TOKEN:-}
+      LIFEOS_SECRET_KEY: ${LIFEOS_SECRET_KEY:-}
       LIFEOS_TRUST_PROXY: ${LIFEOS_TRUST_PROXY:-false}
       LIFEOS_TIMEZONE: ${LIFEOS_TIMEZONE:-Asia/Tehran}
       LIFEOS_WEATHER_LATITUDE: ${LIFEOS_WEATHER_LATITUDE:-26.9492}

@@ -21,7 +21,7 @@ curl -fsSL https://raw.githubusercontent.com/edrisranjbar/lifeos/main/.env.examp
 docker compose -f docker-compose.image.yml up -d
 ```
 
-- **Tags:** `edge` is the current `main` and is what you get by default. Each release tag also publishes fixed versions (`1.2.0`, `1.2`) and `latest`; pin one with `LIFEOS_VERSION=1.2.0` in `.env` once that release exists.
+- **Tags:** `latest` is the newest release and is what you get by default. Each release also publishes fixed versions (`1.2.0`, `1.2`); pin one with `LIFEOS_VERSION=1.2.0` in `.env`. `edge` is the current `main` if you want changes before they are released.
 - **Upgrade:** `docker compose -f docker-compose.image.yml pull && docker compose -f docker-compose.image.yml up -d`. Data lives in the same named volumes, so nothing is lost.
 - **Backups** below work the same way. Add `-f docker-compose.image.yml` to the compose commands if you started the stack from that file.
 
@@ -221,6 +221,23 @@ php migrate-sqlite.php /absolute/path/to/habits.db
 The migration requires PHP `pdo_sqlite` and empty target categories, habits, and habit-log tables. It refuses a populated target and leaves the SQLite source unchanged. Opening Habittify first can seed defaults, so migration order matters.
 
 ## External services
+
+### Notepad revision storage
+
+Schema version 5 adds the private `notepad_revisions` table and seeds a baseline
+for existing notes on upgrade. Deploy `notepad-history.php`, `lib/schema.php`,
+`lib/state_store.php`, `lib/notepad_history.php`, `server.php` and the Notepad
+assets together. The flattened-host deployment allowlist must include
+`notepad-history.php`. Database backups must include this table to preserve history.
+
+History is captured in the same transaction as browser and MCP state writes.
+Title, body and format changes create versions; navigation and timestamps alone
+do not. Deleting a document retains its text in history. No history is pruned
+automatically, so storage grows with edits. Versions before installation cannot
+be reconstructed automatically. History is scoped to the authenticated user,
+excluded from general app-state sync, and includes paginated metadata plus
+on-demand snapshots. Restore requires session CSRF and the current state revision;
+it retains the overwritten content and changes only the selected document.
 
 The weather endpoint requires PHP cURL and outbound verified HTTPS access to Open-Meteo.
 

@@ -1,25 +1,29 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <script src="/assets/storage.js?v=multi-user-1"></script>
+  <script src="/assets/storage.js?v=shortcuts-2"></script><script src="/assets/i18n.js?v=shipped-locales-1"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="A focused Markdown notepad with live preview.">
-  <title>Notepad · Edi Life OS</title>
+  <title>Notepad · Bindu Planner</title>
   <script>
     try { document.documentElement.dataset.theme = appStorage.getItem('edi_os_theme') || 'dark'; } catch { document.documentElement.dataset.theme = 'dark'; }
   </script>
-  <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/fonts/fonts.css?v=local-1"><link rel="stylesheet" href="static/style.css?v=notepad-ui-1">
+  <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/fonts/fonts.css?v=local-1"><link rel="stylesheet" href="static/style.css?v=notepad-history-1-ui1">
 <script src="/assets/html-escape.js?v=issue19-1"></script>
 </head>
 <body>
   <main class="app">
     <header class="page-header">
       <div class="page-title">
-        <span class="eyebrow">Markdown writing desk</span>
-        <h1>Notepad</h1>
+        <button type="button" id="toggleNotes" class="sidebar-toggle" aria-controls="notesSidebar" aria-expanded="true" aria-label="Close notes sidebar" title="Close notes sidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
+        <span class="document-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></svg></span>
+        <div class="document-identity"><label class="sr-only" for="noteTitle">Note name</label><input id="noteTitle" class="note-title-input" dir="auto" maxlength="100" placeholder="Untitled note" autocomplete="off"><span class="document-caption">Private document · Autosaved</span></div>
       </div>
       <div class="header-actions">
+        <button type="button" id="noteHistory" class="fullscreen-btn" aria-haspopup="dialog">Version history</button>
+        <label class="format-picker"><span class="sr-only">Note format</span><select id="noteFormat" aria-label="Note format"><option value="markdown">Markdown</option><option value="html">HTML</option></select></label>
+        <button type="button" id="fullscreenNote" class="fullscreen-btn" aria-pressed="false">Fullscreen</button>
         <span class="save-status" id="saveStatus" role="status" data-state="saved">Saved</span>
         <div class="view-switch" role="group" aria-label="Notepad layout">
           <button type="button" data-view="write" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Write</button>
@@ -29,11 +33,13 @@
       </div>
     </header>
     <section class="notepad-workspace">
-      <aside class="notes-sidebar" aria-label="Saved notes">
+      <button id="notesBackdrop" class="notes-backdrop" type="button" tabindex="-1" aria-label="Close notes sidebar" hidden></button>
+      <aside id="notesSidebar" class="notes-sidebar" aria-label="Saved notes">
         <div class="notes-sidebar-heading">
           <h2>Your notes</h2>
           <button type="button" class="new-note-btn" id="newNoteBtn" title="New note" aria-label="New note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New</span></button>
         </div>
+        <label class="sr-only" for="noteSearch">Search notes</label><input type="search" id="noteSearch" class="note-search" placeholder="Search notes" autocomplete="off">
         <label class="sort-label" for="noteSort">Sort by</label>
         <select id="noteSort" class="note-sort">
           <option value="manual">Custom order</option>
@@ -41,12 +47,9 @@
           <option value="recent">Recently edited</option>
         </select>
         <ol class="note-tabs" id="noteTabs" aria-label="Note tabs"></ol>
+        <p id="noNoteMatches" class="no-note-matches" hidden>No notes found.</p>
       </aside>
       <div class="note-work-area">
-        <div class="note-title-row">
-          <label class="sr-only" for="noteTitle">Note name</label>
-          <input id="noteTitle" class="note-title-input" dir="auto" maxlength="100" placeholder="Untitled note" autocomplete="off">
-        </div>
         <section class="editor-shell" data-view="split" id="editorShell">
           <div class="pane write-pane">
             <div class="md-toolbar" role="toolbar" aria-label="Format markdown">
@@ -70,7 +73,7 @@
             </div>
             <textarea id="notepadInput" spellcheck="true" aria-label="Markdown notepad" placeholder="Start writing… Markdown works here: # heading, **bold**, - list"></textarea>
           </div>
-          <article class="pane preview-pane"><div class="pane-label"><span>Preview</span></div><div class="markdown-preview" id="notepadPreview" dir="auto"></div></article>
+          <article class="pane preview-pane"><div class="pane-label"><span>Preview</span></div><div class="markdown-preview" id="notepadPreview" dir="auto"></div><iframe id="htmlPreview" class="html-preview" title="HTML preview" sandbox="" referrerpolicy="no-referrer" hidden></iframe></article>
         </section>
         <footer class="editor-status">
           <span id="writingStats">0 words · 0 characters</span>
@@ -82,6 +85,7 @@
     </section>
   </main>
   <script src="../assets/voice-input.js" defer></script>
-  <script src="static/app.js?v=notepad-ui-1" defer></script>
+  <script src="static/history.js?v=notepad-history-1" defer></script>
+  <script src="static/app.js?v=notepad-history-1" defer></script>
 </body>
 </html>

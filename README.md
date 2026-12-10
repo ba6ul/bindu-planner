@@ -6,7 +6,7 @@
 
 [![Latest release](https://img.shields.io/github/v/release/edrisranjbar/lifeos?color=39e6ad)](https://github.com/edrisranjbar/lifeos/releases) [![GitHub stars](https://img.shields.io/github/stars/edrisranjbar/lifeos?style=flat&color=f3c969)](https://github.com/edrisranjbar/lifeos/stargazers) [![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![Docker](https://img.shields.io/badge/docker-compose_up-2496ed?logo=docker&logoColor=white)](#with-docker-recommended) [![MCP server](https://img.shields.io/badge/MCP-15_tools-39e6ad)](#talk-to-your-life-os-with-ai) [![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](#requirements)
 
-**[Website](https://edrisranjbar.github.io/lifeos/)** · [Quick start](#quick-start) · [Tour](#a-quick-tour) · [AI / MCP](#talk-to-your-life-os-with-ai) · [Deploy](docs/deployment.md) · [API](docs/api.md) · [Donate](#donations) · [Contact](#contact) · **[Español](README.es.md)**
+**[Website](https://edrisranjbar.github.io/lifeos/)** · [Quick start](#quick-start) · [Tour](#a-quick-tour) · [AI / MCP](#talk-to-your-life-os-with-ai) · [Deploy](docs/deployment.md) · [API](docs/api.md) · [Donate](#donations) · [Contact](#contact) · **[Español](README.es.md)** · **[فارسی](README.fa.md)**
 
 <br>
 
@@ -84,15 +84,17 @@ Most of us run our lives across a to-do app, a habit tracker, a budgeting spread
 | Workspace | What you can do |
 | --- | --- |
 | **Overview** | A live productivity score, focus and habit trends, goals, finances and a seven-day weather forecast. |
+| **Email** | Your recent inbox on the Overview and an AI summary of the last 24 hours each morning, from any IMAP mailbox with your own Claude, OpenAI, Gemini or OpenAI-compatible key. Read-only. [Guide](docs/email.md) |
 | **Growth** | Connect six life dimensions to long-term goals, SMART goals, habits and tasks. Run weekly, monthly or quarterly reviews. [Guide](docs/growth.md) |
 | **Focus** | Timed sessions with short and long breaks, session history and a focus soundtrack. |
 | **Finance** | Expenses, income and budgets in the currency you choose in Settings (Toman by default). Debts you owe and credits owed to you, one-time or recurring, recorded straight into the ledger. [Guide](docs/financial-commitments.md) |
-| **Habittify** | Daily habits with completion, streaks and monthly progress. |
-| **Kanban** | Draggable cards and lists with priorities, labels, dates, checklists, comments and file attachments. |
+| **Habittify** | Daily habits with completion, streaks and monthly progress, on a Gregorian or Jalali calendar (Gregorian by default, set in Settings). |
+| **Todo** | Everyday tasks with subtasks, due dates, priorities, descriptions and your own lists. Today, Upcoming and Completed views, search, and undo for completed or deleted tasks. Undoing Clear completed restores only removed tasks, preserving subsequent additions and edits. |
+| **Kanban** | Draggable cards and lists with priorities, labels, dates, checklists, comments and file attachments. An **All projects** view shows every board's cards together, grouped by list name. Any card can be moved to Goals, where its checklist becomes the goal's tasks. |
 | **Calendar** | Due cards and financial dues across all boards in Month or Schedule view. |
 | **Goals** | SMART goals with measures, deadlines, priorities, editable and sortable checklists — or progress driven by a habit. Click a checklist title to edit it; save with Enter or cancel with Escape. |
-| **Notepad** | Markdown notes with preview and export. Persian/Arabic and Hebrew notes automatically use RTL writing; mixed-language preview blocks detect their own direction, while code stays LTR. |
-| **Notes** | Sticky notes with colors, fonts and connections. |
+| **Notepad** | Full-width Markdown and HTML notes with previews, matching .md/.html exports and a fullscreen toggle. Choose the format per note; HTML/CSS previews run in an isolated sandbox without access to the LifeOS session. Persian/Arabic and Hebrew notes automatically use RTL writing; mixed-language preview blocks detect their own direction, while code stays LTR. Persian text uses the bundled Vazirmatn font in the editor, preview, note titles and list, independently of the interface language. |
+| **Notes** | Sticky notes with colors, fonts and connections on an infinite canvas. Ctrl/Command + wheel zooms at the cursor; wheel pans, and blank-canvas drag, middle-drag or Space + drag pans in any direction. Fit notes brings the notes back into view. |
 
 Dates follow **Asia/Tehran**. The weather card shows Qeshm Island via Open-Meteo; its tide figure is a modeled estimate, not for navigation.
 
@@ -100,7 +102,7 @@ Dates follow **Asia/Tehran**. The weather card shows Qeshm Island via Open-Meteo
 
 ## Talk to your Life OS with AI
 
-Edi Life OS ships with an optional [MCP](https://modelcontextprotocol.io) server that exposes **15 tools** across your dashboard, goals, tasks, habits, finances and notes. Connect it to Claude Desktop, Claude Code or any MCP client and ask in plain language:
+Edi Life OS ships with an optional [MCP](https://modelcontextprotocol.io) server that exposes **18 tools** across your dashboard, goals, tasks, habits, finances and notes. Connect it to Claude Desktop, Claude Code or any MCP client and ask in plain language:
 
 > *"Show me my LifeOS dashboard."*
 >
@@ -240,7 +242,8 @@ Built with PHP, MySQL and vanilla JavaScript — no frontend build step, no fram
 - [Deployment guide](docs/deployment.md) — Apache, shared hosting, backups and migration
 - [Troubleshooting](docs/troubleshooting.md) — common first-run issues, causes and solutions
 - [Development guide](docs/development.md) — local checks and disposable integration fixtures
-- [Growth workspace](docs/growth.md) · [Debts and credits](docs/financial-commitments.md)
+- [Keyboard shortcuts](docs/keyboard-shortcuts.md) — every default key, how to change them, and how they work
+- [Growth workspace](docs/growth.md) · [Debts and credits](docs/financial-commitments.md) · [Email and daily summary](docs/email.md)
 
 ## Donations
 

@@ -8,9 +8,14 @@ function renderBoardContent() {
   const container = $('columnsContainer');
   if (!container) return;
 
+  if (state.allProjects) {
+    renderAllProjectsContent();
+    return;
+  }
+
   const board = getActiveBoard();
   if (!board) {
-    container.innerHTML = '<div class="empty-board"><h3>No boards</h3><p>Create a board to get started</p></div>';
+    container.innerHTML = window.lifeOsI18n.markup('<div class="empty-board"><h3>No boards</h3><p>Create a board to get started</p></div>');
     return;
   }
 
@@ -19,7 +24,7 @@ function renderBoardContent() {
   $('boardDescription').textContent = board.description || '';
   $('boardDescription').hidden = !board.description;
   const cardCount = board.columns.reduce((total, column) => total + column.cards.length, 0);
-  $('boardSummary').textContent = `${board.columns.length} lists · ${cardCount} cards`;
+  $('boardSummary').textContent = window.lifeOsI18n.t("{value0} lists · {value1} cards",{value0:board.columns.length,value1:cardCount});
   container.innerHTML = '';
 
   board.columns.forEach(column => {
@@ -33,23 +38,23 @@ function renderBoardContent() {
     colEl.innerHTML = `
       <div class="column-header">
         <div class="column-title-wrap">
-          <span class="column-title">${escapeHtml(column.name)}</span>
+          <span class="column-title">${escapeHtml(['Backlog','To Do','In Progress','To Review','Done'].includes(column.name)?window.lifeOsI18n.t(column.name):column.name)}</span>
           <span class="column-count">${column.cards.length}</span>
         </div>
         <div class="column-menu">
-          <button class="icon-btn column-actions" type="button" aria-label="Actions for ${escapeHtml(column.name)}" aria-haspopup="menu" aria-expanded="false" title="Column actions">⋯</button>
+          <button class="icon-btn column-actions" type="button" aria-label="Actions for ${escapeHtml(['Backlog','To Do','In Progress','To Review','Done'].includes(column.name)?window.lifeOsI18n.t(column.name):column.name)}" aria-haspopup="menu" aria-expanded="false" title="${window.lifeOsI18n.t("Column actions")}">⋯</button>
           <div class="column-actions-menu" role="menu" hidden>
-            <button type="button" role="menuitem" data-action="add">Add card</button>
-            <button type="button" role="menuitem" data-action="rename">Rename column</button>
+            <button type="button" role="menuitem" data-action="add">${window.lifeOsI18n.t("Add card")}</button>
+            <button type="button" role="menuitem" data-action="rename">${window.lifeOsI18n.t("Rename column")}</button>
             <div class="menu-divider" role="separator"></div>
-            <button type="button" role="menuitem" data-action="delete" class="menu-danger">Delete column</button>
+            <button type="button" role="menuitem" data-action="delete" class="menu-danger">${window.lifeOsI18n.t("Delete column")}</button>
           </div>
         </div>
       </div>
       <div class="column-cards" id="column-${column.id}"></div>
       <div class="column-footer">
-        <button class="add-card-btn" aria-label="Add card to ${escapeHtml(column.name)}">
-          <span>+ Add card</span>
+        <button class="add-card-btn" aria-label="Add card to ${escapeHtml(['Backlog','To Do','In Progress','To Review','Done'].includes(column.name)?window.lifeOsI18n.t(column.name):column.name)}">
+          <span>${window.lifeOsI18n.t("+ Add card")}</span>
         </button>
       </div>
     `;
@@ -94,7 +99,7 @@ function renderBoardContent() {
             newCard.title = newValue;
             newCardEl.textContent = newValue;
             saveState();
-            showToast('Card added', 'success');
+            showToast(window.lifeOsI18n.t('Card added'), 'success');
           }, discard);
         }
       }, 50);
@@ -126,15 +131,15 @@ function renderBoardContent() {
       if (action === 'rename') { startColumnRename(titleSpan, column.id); return; }
       if (action !== 'delete') return;
       if (column.cards.length > 0) {
-        if (!confirm(`Delete column "${column.name}" and all its ${column.cards.length} card(s)?`)) return;
+        if (!confirm(window.lifeOsI18n.t("Delete column \"{value0}\" and all its {value1} card(s)?",{value0:column.name,value1:column.cards.length}))) return;
       } else {
-        if (!confirm(`Delete column "${column.name}"?`)) return;
+        if (!confirm(window.lifeOsI18n.t("Delete column \"{value0}\"?",{value0:column.name}))) return;
       }
       const board = getActiveBoard();
       board.columns = board.columns.filter(c => c.id !== column.id);
       saveState();
       render();
-      showToast('Column deleted', 'success');
+      showToast(window.lifeOsI18n.t('Column deleted'), 'success');
     });
 
     // Column drag & drop
@@ -153,75 +158,7 @@ function renderBoardContent() {
 
     // Render cards
     const cardsContainer = colEl.querySelector('.column-cards');
-    column.cards.forEach((card, cardIndex) => {
-      const cardEl = document.createElement('div');
-      cardEl.className = 'card';
-      cardEl.dataset.cardId = card.id;
-      cardEl.dataset.cardIndex = cardIndex;
-      cardEl.draggable = true;
-
-      const priority = ['low', 'medium', 'high'].includes(card.priority) ? card.priority : 'medium';
-      const priorityClass = `priority-${priority}`;
-
-      // Labels HTML
-      const labelsHtml = (card.labelIds || []).map(id => board.labelDefs.find(label => label.id === id)).filter(Boolean)
-        .map(label => `<span class="label-tag" style="background:${safeLabelColor(label.color)};color:${labelTextColor(label.color)}">${escapeHtml(label.name)}</span>`).join('');
-      const checklist = card.checklist || [];
-      const completed = checklist.filter(item => item.done).length;
-      const dueDate = /^\d{4}-\d{2}-\d{2}$/.test(card.dueDate || '') ? card.dueDate : '';
-      const now = new Date();
-      const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-      const dueClass = dueDate && column.name.toLowerCase() !== 'done' ? (dueDate < today ? 'overdue' : dueDate === today ? 'due-today' : '') : '';
-
-      // Card content with inline edit support
-      cardEl.innerHTML = `
-        <div class="card-header">
-          <span class="priority-dot ${priorityClass}" role="img" aria-label="${priority} priority" title="${priority} priority"></span>
-          <h3 class="card-title" contenteditable="false">${escapeHtml(card.title)}</h3>
-          <details class="card-menu"><summary aria-label="Card actions" title="Card actions">⋯</summary><div class="card-actions-menu"><button type="button" data-action="edit">Edit card</button><button type="button" data-action="move">Move to another project</button><button type="button" data-action="delete" class="menu-danger">Delete card</button></div></details>
-        </div>
-        ${card.description ? `<p class="card-desc">${escapeHtml(card.description)}</p>` : ''}
-        ${labelsHtml ? `<div class="card-meta"><div class="card-labels">${labelsHtml}</div></div>` : ''}
-        ${(dueDate || checklist.length) ? `<div class="card-details-meta">${dueDate ? `<span class="due-badge ${dueClass}" title="Due ${escapeHtml(dueDate)}">◷ ${escapeHtml(formatCardDueDate(dueDate))}</span>` : ''}${checklist.length ? `<span class="checklist-badge" title="Checklist progress">☑ ${completed}/${checklist.length}</span>` : ''}</div>` : ''}
-      `;
-
-      // Remove card
-      cardEl.querySelector('.card-menu').addEventListener('click', (e) => e.stopPropagation());
-      cardEl.querySelector('.card-menu').addEventListener('dragstart', (e) => { e.preventDefault(); e.stopPropagation(); });
-      cardEl.querySelector('[data-action="edit"]').addEventListener('click', () => {
-        cardEl.querySelector('.card-menu').open = false;
-        openCardModal({ boardId: board.id, columnId: column.id, cardId: card.id });
-      });
-      cardEl.querySelector('[data-action="move"]').addEventListener('click', () => {
-        cardEl.querySelector('.card-menu').open = false;
-        openMoveCard({boardId: board.id, columnId: column.id, cardId: card.id, fromEditor: false});
-      });
-      cardEl.querySelector('[data-action="delete"]').addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (!confirm('Delete this card?')) return;
-        column.cards.splice(cardIndex, 1);
-        saveState();
-        render();
-        showToast('Card deleted', 'success');
-      });
-
-      // Open details from any part of the card, as on a Trello board.
-      cardEl.addEventListener('click', (e) => {
-        if (e.target.closest('.card-menu')) return;
-        if (e.target.closest('.inline-edit-input')) return;
-        openCardModal({
-          boardId: state.activeBoardId,
-          columnId: column.id,
-          cardId: card.id
-        });
-      });
-
-      // Drag & drop
-      cardEl.addEventListener('dragstart', handleDragStart);
-      cardEl.addEventListener('dragend', handleDragEnd);
-
-      cardsContainer.appendChild(cardEl);
-    });
+    column.cards.forEach((card, cardIndex) => cardsContainer.appendChild(createCardElement(board, column, card, cardIndex)));
 
     container.appendChild(colEl);
   });
@@ -230,13 +167,13 @@ function renderBoardContent() {
   const addColEl = document.createElement('div');
   addColEl.className = 'add-column-card';
   addColEl.innerHTML = `
-    <button class="add-column-btn" aria-label="Add new column">
+    <button class="add-column-btn" aria-label="${window.lifeOsI18n.t("Add new column")}">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-      <span>Add Column</span>
+      <span>${window.lifeOsI18n.t("Add Column")}</span>
     </button>
   `;
   addColEl.querySelector('.add-column-btn').addEventListener('click', () => {
-    const colName = prompt('Enter column name:');
+    const colName = prompt(window.lifeOsI18n.t('Enter column name:'));
     if (colName && colName.trim()) {
       const board = getActiveBoard();
       board.columns.push({
@@ -246,10 +183,87 @@ function renderBoardContent() {
       });
       saveState();
       render();
-      showToast('Column added', 'success');
+      showToast(window.lifeOsI18n.t('Column added'), 'success');
     }
   });
   container.appendChild(addColEl);
   // Collector-card view (scrapbook theme only) redraws from the same state.
   if (typeof renderCollectorView === 'function') renderCollectorView();
+}
+
+// One card, shared by the single-project and all-projects views.
+function createCardElement(board, column, card, cardIndex, showProject = false) {
+  const cardEl = document.createElement('div');
+  cardEl.className = 'card';
+  cardEl.dataset.cardId = card.id;
+  cardEl.dataset.boardId = board.id;
+  cardEl.dataset.cardIndex = cardIndex;
+  cardEl.draggable = true;
+
+  const priority = ['low', 'medium', 'high'].includes(card.priority) ? card.priority : 'medium';
+  const priorityClass = `priority-${priority}`;
+
+  // Labels HTML
+  const labelsHtml = (card.labelIds || []).map(id => board.labelDefs.find(label => label.id === id)).filter(Boolean)
+    .map(label => `<span class="label-tag" style="background:${safeLabelColor(label.color)};color:${labelTextColor(label.color)}">${escapeHtml(label.name)}</span>`).join('');
+  const checklist = card.checklist || [];
+  const completed = checklist.filter(item => item.done).length;
+  const dueDate = /^\d{4}-\d{2}-\d{2}$/.test(card.dueDate || '') ? card.dueDate : '';
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const dueClass = dueDate && column.name.toLowerCase() !== 'done' ? (dueDate < today ? 'overdue' : dueDate === today ? 'due-today' : '') : '';
+
+  // Card content with inline edit support
+  cardEl.innerHTML = `
+        <div class="card-header">
+          <span class="priority-dot ${priorityClass}" role="img" aria-label="${escapeHtml(window.lifeOsI18n.t(priority + ' priority'))}" title="${escapeHtml(window.lifeOsI18n.t(priority + ' priority'))}"></span>
+          <h3 class="card-title" contenteditable="false">${escapeHtml(card.title)}</h3>
+          <details class="card-menu"><summary aria-label="${window.lifeOsI18n.t("Card actions")}" title="${window.lifeOsI18n.t("Card actions")}">⋯</summary><div class="card-actions-menu"><button type="button" data-action="edit">${window.lifeOsI18n.t("Edit card")}</button><button type="button" data-action="move">${window.lifeOsI18n.t("Move to another project")}</button><button type="button" data-action="goal">${window.lifeOsI18n.t("Move to goal")}</button><button type="button" data-action="delete" class="menu-danger">${window.lifeOsI18n.t("Delete card")}</button></div></details>
+        </div>
+        ${showProject ? `<span class="card-project" title="${window.lifeOsI18n.t("Project")}">${escapeHtml(board.name)}</span>` : ''}
+        ${card.description ? `<p class="card-desc">${escapeHtml(card.description)}</p>` : ''}
+        ${labelsHtml ? `<div class="card-meta"><div class="card-labels">${labelsHtml}</div></div>` : ''}
+        ${(dueDate || checklist.length) ? `<div class="card-details-meta">${dueDate ? `<span class="due-badge ${dueClass}" title="Due ${escapeHtml(dueDate)}">◷ ${escapeHtml(formatCardDueDate(dueDate))}</span>` : ''}${checklist.length ? `<span class="checklist-badge" title="${window.lifeOsI18n.t("Checklist progress")}">☑ ${completed}/${checklist.length}</span>` : ''}</div>` : ''}
+  `;
+
+  // Remove card
+  cardEl.querySelector('.card-menu').addEventListener('click', (e) => e.stopPropagation());
+  cardEl.querySelector('.card-menu').addEventListener('dragstart', (e) => { e.preventDefault(); e.stopPropagation(); });
+  cardEl.querySelector('[data-action="edit"]').addEventListener('click', () => {
+    cardEl.querySelector('.card-menu').open = false;
+    openCardModal({ boardId: board.id, columnId: column.id, cardId: card.id });
+  });
+  cardEl.querySelector('[data-action="move"]').addEventListener('click', () => {
+    cardEl.querySelector('.card-menu').open = false;
+    openMoveCard({boardId: board.id, columnId: column.id, cardId: card.id, fromEditor: false});
+  });
+  cardEl.querySelector('[data-action="goal"]').addEventListener('click', () => {
+    cardEl.querySelector('.card-menu').open = false;
+    openGoalCard({boardId: board.id, columnId: column.id, cardId: card.id, fromEditor: false});
+  });
+  cardEl.querySelector('[data-action="delete"]').addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!confirm(window.lifeOsI18n.t('Delete this card?'))) return;
+    column.cards.splice(cardIndex, 1);
+    saveState();
+    render();
+    showToast(window.lifeOsI18n.t('Card deleted'), 'success');
+  });
+
+  // Open details from any part of the card, as on a Trello board.
+  cardEl.addEventListener('click', (e) => {
+    if (e.target.closest('.card-menu')) return;
+    if (e.target.closest('.inline-edit-input')) return;
+    openCardModal({
+      boardId: board.id,
+      columnId: column.id,
+      cardId: card.id
+    });
+  });
+
+  // Drag & drop
+  cardEl.addEventListener('dragstart', handleDragStart);
+  cardEl.addEventListener('dragend', handleDragEnd);
+
+  return cardEl;
 }

@@ -1,4 +1,5 @@
 const KEY = 'edi_notepad_v1';
+const { t, number } = window.lifeOsI18n;
 const $ = id => document.getElementById(id);
 
 const escapeHtml = globalThis.lifeOsHtml.escapeHtml;
@@ -25,7 +26,7 @@ function inline(value) {
 }
 
 function markdown(source) {
-  if (!source.trim()) return '<p class="empty">Your rendered Markdown will appear here.</p>';
+  if (!source.trim()) return `<p class="empty">${escapeHtml(t('Your rendered Markdown will appear here.'))}</p>`;
   const out = []; let list = ''; let code = false; let codeLines = [];
   const closeList = () => { if (list) { out.push(`</${list}>`); list = ''; } };
   const lines = source.replace(/\r\n?/g, '\n').split('\n');
@@ -75,7 +76,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const legacy = JSON.parse(appStorage.getItem('edi_notes_v1'));
       if (typeof legacy?.notepad === 'string') body = legacy.notepad;
       }
-      saved = {notes: [{id: crypto.randomUUID(), title: 'My note', body, updatedAt: Date.now()}], sort: 'manual'};
+      saved = {notes: [{id: crypto.randomUUID(), title: t('My note'), body, updatedAt: Date.now()}], sort: 'manual'};
     }
   } catch {}
   const input = $('notepadInput'), preview = $('notepadPreview'), status = $('saveStatus'), shell = $('editorShell');
@@ -83,15 +84,29 @@ document.addEventListener('DOMContentLoaded', async () => {
   const renderPreview = () => {
     input.dir = noteDirection(input.value);
     preview.dir = input.dir;
-    preview.innerHTML = markdown(input.value);
+    const html = $('noteFormat').value === 'html';
+    preview.hidden = html;
+    $('htmlPreview').hidden = !html;
+    document.querySelector('.md-toolbar').hidden = html;
+    if (html) {
+      // HTML/CSS preview is isolated from Bindu Planner storage, scripts and forms.
+      const policy = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src https: data:; font-src data:; form-action 'none'; base-uri 'none'";
+      $('htmlPreview').srcdoc = '<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="' + policy + '"></head><body>' + input.value + '</body></html>';
+    } else {
+      $('htmlPreview').removeAttribute('srcdoc');
+      preview.innerHTML = markdown(input.value);
+    }
+    $('downloadNote').lastChild.textContent = html ? 'Export .html' : t('Export .md');
+    $('downloadNote').title = html ? t('Download this note as HTML') : t('Download this note as Markdown');
   };
   const data = saved && Array.isArray(saved.notes) ? saved : {notes: [], sort: 'manual'};
   data.notes = data.notes.filter(note => note && typeof note.id === 'string');
-  if (!data.notes.length) data.notes.push({id: crypto.randomUUID(), title: 'My note', body: '', updatedAt: Date.now()});
+  if (!data.notes.length) data.notes.push({id: crypto.randomUUID(), title: t('My note'), body: '', updatedAt: Date.now()});
   data.notes = data.notes.map(note => ({
     id: note.id,
-    title: typeof note.title === 'string' ? note.title : 'Untitled note',
+    title: typeof note.title === 'string' ? note.title : t('Untitled note'),
     body: typeof note.body === 'string' ? note.body : '',
+    format: note.format === 'html' ? 'html' : 'markdown',
     updatedAt: Number(note.updatedAt) || Date.now(),
   }));
   data.sort = ['manual', 'title', 'recent'].includes(data.sort) ? data.sort : 'manual';
@@ -103,24 +118,38 @@ document.addEventListener('DOMContentLoaded', async () => {
     const words = text.trim() ? text.trim().split(/\s+/u).length : 0;
     // Reading time at ~220 words per minute, shown once there is something to read.
     const minutes = Math.max(1, Math.round(words / 220));
-    $('writingStats').textContent = `${words.toLocaleString()} words · ${Array.from(text).length.toLocaleString()} characters${words ? ` · ${minutes} min read` : ''}`;
+    $('writingStats').textContent = t('{words} words · {characters} characters',{words:number(words),characters:number(Array.from(text).length)})+(words?t(' · {minutes} min read',{minutes:number(minutes)}):'');
     const before = text.slice(0, input.selectionStart).split('\n');
-    $('cursorPosition').textContent = `Ln ${before.length}, Col ${Array.from(before.at(-1)).length + 1}`;
+    $('cursorPosition').textContent = t('Ln {line}, Col {column}', { line: number(before.length), column: number(Array.from(before.at(-1)).length + 1) });
   }
   const activeNote = () => data.notes.find(note => note.id === data.activeId);
-  const save = () => {
+  let knownSnapshot = appStorage.getItem(KEY);
+  function checkSnapshot() {
+    if (appStorage.getItem(KEY) !== knownSnapshot) {
+      status.textContent = t('This document changed elsewhere. Copy your edits and reload.');
+      status.dataset.state = 'failed'; return false;
+    }
+    return true;
+  }
+  const save = async () => {
     clearTimeout(saveTimer);
+    if (!checkSnapshot()) return false;
     const note = activeNote();
     if (note) note.body = input.value;
     try {
-      appStorage.setItem(KEY, JSON.stringify(data));
-      status.textContent = 'Saved'; status.dataset.state = 'saved';
+      const snapshot = JSON.stringify(data);
+      appStorage.setItem(KEY, snapshot);
+      knownSnapshot = snapshot;
+      await appStorage.flush();
+      if (knownSnapshot === snapshot) { status.textContent = t('Saved'); status.dataset.state = 'saved'; }
+      return true;
     } catch {
-      status.textContent = 'Save failed'; status.dataset.state = 'failed';
+      status.textContent = t('Save failed'); status.dataset.state = 'failed';
+      return false;
     }
   };
   const queueSave = () => {
-    status.textContent = 'Saving…'; status.dataset.state = 'saving';
+    status.textContent = t('Saving…'); status.dataset.state = 'saving';
     clearTimeout(saveTimer);
     saveTimer = setTimeout(save, 220);
   };
@@ -130,21 +159,60 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (data.sort === 'recent') notes.sort((a, b) => b.updatedAt - a.updatedAt);
     return notes;
   };
-  const displayTitle = note => note.title.trim() || 'Untitled note';
+  const displayTitle = note => note.title.trim() || t('Untitled note');
   // First line with the Markdown markers stripped, so the list reads like prose.
   // Lines that only repeat the note's name are skipped.
   const plainLine = line => line.replace(/^\s*(?:#{1,6}\s+|>\s*|[-*+]\s+(?:\[[ xX]\]\s+)?|\d+\.\s+)/, '').replace(/[*_~`]/g, '').trim();
-  const previewLine = note => note.body.split(/\r?\n/).map(plainLine).find(line => line && line.toLowerCase() !== note.title.trim().toLowerCase()) || 'Empty note';
+  const previewLine = note => note.body.split(/\r?\n/).map(plainLine).find(line => line && line.toLowerCase() !== note.title.trim().toLowerCase()) || t('Empty note');
   const editedAgo = timestamp => {
     const seconds = (Date.now() - Number(timestamp)) / 1000;
     if (!Number.isFinite(seconds)) return '';
-    if (seconds < 45) return 'Just now';
-    const relative = new Intl.RelativeTimeFormat(undefined, {numeric: 'auto'});
+    if (seconds < 45) return t('Just now');
+    const relative = new Intl.RelativeTimeFormat(window.lifeOsI18n.locale(), {numeric: 'auto'});
     if (seconds < 3600) return relative.format(-Math.round(seconds / 60), 'minute');
     if (seconds < 86400) return relative.format(-Math.round(seconds / 3600), 'hour');
     if (seconds < 604800) return relative.format(-Math.round(seconds / 86400), 'day');
-    return new Date(Number(timestamp)).toLocaleDateString(undefined, {month: 'short', day: 'numeric'});
+    return new Date(Number(timestamp)).toLocaleDateString(window.lifeOsI18n.locale(), {month: 'short', day: 'numeric'});
   };
+  const app = document.querySelector('.app'), sidebar = $('notesSidebar'), toggle = $('toggleNotes');
+  const mobileNotes = matchMedia('(max-width:760px)');
+  let sidebarPreference = true;
+  try { sidebarPreference = localStorage.getItem('lifeos-notepad-sidebar') !== 'closed'; } catch {}
+  function setSidebar(open, remember = false) {
+    sidebar.hidden = !open;
+    app.classList.toggle('sidebar-closed', !open);
+    $('notesBackdrop').hidden = !(open && mobileNotes.matches);
+    document.querySelector('.note-work-area').inert = open && mobileNotes.matches;
+    toggle.setAttribute('aria-expanded', String(open));
+    const label = t(open ? 'Close notes sidebar' : 'Open notes sidebar');
+    toggle.setAttribute('aria-label', label); toggle.title = label;
+    if (remember && !mobileNotes.matches) {
+      sidebarPreference = open;
+      try { localStorage.setItem('lifeos-notepad-sidebar', open ? 'open' : 'closed'); } catch {}
+    }
+  }
+  toggle.addEventListener('click', () => setSidebar(sidebar.hidden, true));
+  $('notesBackdrop').addEventListener('click', () => { setSidebar(false); toggle.focus(); });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !sidebar.hidden && mobileNotes.matches) { setSidebar(false); toggle.focus(); }
+  });
+  mobileNotes.addEventListener('change', () => setSidebar(!mobileNotes.matches && sidebarPreference));
+  setSidebar(!mobileNotes.matches && sidebarPreference);
+  const headerObserver = new ResizeObserver(entries => {
+    app.style.setProperty('--notepad-header-height', `${entries[0].target.getBoundingClientRect().height}px`);
+  });
+  headerObserver.observe(document.querySelector('.page-header'));
+  function filterNotes() {
+    const query = $('noteSearch').value.trim().toLocaleLowerCase();
+    let visible = 0;
+    for (const row of tabs.children) {
+      const note = data.notes.find(note => note.id === row.dataset.noteId);
+      row.hidden = !!query && !`${note?.title || ''}\n${note?.body || ''}`.toLocaleLowerCase().includes(query);
+      if (!row.hidden) visible++;
+    }
+    $('noNoteMatches').hidden = visible > 0;
+  }
+  $('noteSearch').addEventListener('input', filterNotes);
   const renderTabs = () => {
     tabs.innerHTML = orderedNotes().map((note, index, notes) => `
       <li class="note-tab ${note.id === data.activeId ? 'active' : ''}" data-note-id="${escapeHtml(note.id)}" draggable="${data.sort === 'manual'}">
@@ -152,13 +220,15 @@ document.addEventListener('DOMContentLoaded', async () => {
           <span class="note-tab-name" dir="${noteDirection(displayTitle(note))}">${escapeHtml(displayTitle(note))}</span><span class="note-tab-preview" dir="${noteDirection(note.body)}">${escapeHtml(previewLine(note))}</span><span class="note-tab-meta">${escapeHtml(editedAgo(note.updatedAt))}</span>
         </button>
         <span class="note-tab-actions">
-          <button type="button" data-move-note="up" data-note-id="${escapeHtml(note.id)}" aria-label="Move ${escapeHtml(displayTitle(note))} up" ${data.sort !== 'manual' || index === 0 ? 'disabled' : ''}>↑</button>
-          <button type="button" data-move-note="down" data-note-id="${escapeHtml(note.id)}" aria-label="Move ${escapeHtml(displayTitle(note))} down" ${data.sort !== 'manual' || index === notes.length - 1 ? 'disabled' : ''}>↓</button>
-          <button type="button" data-delete-note="${escapeHtml(note.id)}" aria-label="Delete ${escapeHtml(displayTitle(note))}" ${data.notes.length === 1 ? 'disabled' : ''}>×</button>
+          <button type="button" data-move-note="up" data-note-id="${escapeHtml(note.id)}" aria-label="${escapeHtml(t('Move {name} up', { name: displayTitle(note) }))}" ${data.sort !== 'manual' || index === 0 ? 'disabled' : ''}>↑</button>
+          <button type="button" data-move-note="down" data-note-id="${escapeHtml(note.id)}" aria-label="${escapeHtml(t('Move {name} down', { name: displayTitle(note) }))}" ${data.sort !== 'manual' || index === notes.length - 1 ? 'disabled' : ''}>↓</button>
+          <button type="button" data-delete-note="${escapeHtml(note.id)}" aria-label="${escapeHtml(t('Delete {name}', { name: displayTitle(note) }))}" ${data.notes.length === 1 ? 'disabled' : ''}>×</button>
         </span>
       </li>`).join('');
+    filterNotes();
   };
   const openNote = id => {
+    if (!checkSnapshot()) return;
     const note = data.notes.find(item => item.id === id);
     if (!note) return;
     clearTimeout(saveTimer);
@@ -167,11 +237,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     data.activeId = id;
     titleInput.value = note.title;
     input.value = note.body;
+    $('noteFormat').value = note.format || 'markdown';
     renderPreview();
     updateWritingStats();
     renderTabs();
-    status.textContent = 'Saved'; status.dataset.state = 'saved';
-    try { appStorage.setItem(KEY, JSON.stringify(data)); } catch {}
+    save();
+    if (mobileNotes.matches) { setSidebar(false); toggle.focus(); }
   };
   const reorderNote = (id, direction) => {
     if (data.sort !== 'manual') return;
@@ -183,9 +254,27 @@ document.addEventListener('DOMContentLoaded', async () => {
     save();
   };
 
+  $('noteFormat').addEventListener('change', () => {
+    activeNote().format = $('noteFormat').value;
+    activeNote().updatedAt = Date.now();
+    renderPreview(); save();
+  });
+  $('fullscreenNote').addEventListener('click', async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch { status.textContent = t('Fullscreen unavailable in this browser.'); }
+  });
+  document.addEventListener('fullscreenchange', () => {
+    const full = !!document.fullscreenElement;
+    $('fullscreenNote').textContent = t(full ? 'Exit fullscreen' : 'Fullscreen');
+    $('fullscreenNote').setAttribute('aria-pressed', String(full));
+  });
   const voiceButton = window.addVoiceInputButton(input, 'notepad-voice-input');
+  window.mountNotepadHistory({ activeNote, save, checkSnapshot });
   document.querySelector('.write-pane').append(voiceButton);
   sortInput.value = data.sort;
+  $('noteFormat').value = activeNote().format || 'markdown';
   input.value = activeNote().body;
   titleInput.value = activeNote().title;
   renderPreview();
@@ -211,8 +300,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
   titleInput.addEventListener('blur', save);
   $('newNoteBtn').addEventListener('click', () => {
+    $('noteSearch').value = '';
     save();
-    const note = {id: crypto.randomUUID(), title: 'Untitled note', body: '', updatedAt: Date.now()};
+    const note = {id: crypto.randomUUID(), title: t('Untitled note'), body: '', updatedAt: Date.now()};
     data.notes.push(note);
     data.sort = 'manual';
     sortInput.value = data.sort;
@@ -224,7 +314,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const button = event.target.closest('[data-open-note]');
     const note = button && data.notes.find(item => item.id === button.dataset.openNote);
     if (!note) return;
-    const name = prompt('Rename note', note.title);
+    const name = prompt(t('Rename note'), note.title);
     if (name === null || !name.trim()) return;
     note.title = name.trim().slice(0, 100);
     note.updatedAt = Date.now();
@@ -232,10 +322,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderTabs(); save();
   });
   $('downloadNote').addEventListener('click', () => {
-    const blob = new Blob([input.value], {type: 'text/markdown;charset=utf-8'});
+    const html = activeNote().format === 'html';
+    const blob = new Blob([input.value], {type: html ? 'text/html;charset=utf-8' : 'text/markdown;charset=utf-8'});
     const url = URL.createObjectURL(blob), link = document.createElement('a');
     link.href = url;
-    link.download = displayTitle(activeNote()).replace(/[\\/:*?"<>|]/g, '-') + '.md';
+    link.download = displayTitle(activeNote()).replace(/[\\/:*?"<>|]/g, '-') + (html ? '.html' : '.md');
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
@@ -259,7 +350,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const moveButton = event.target.closest('[data-move-note]');
     if (moveButton) { reorderNote(moveButton.dataset.noteId, moveButton.dataset.moveNote === 'up' ? -1 : 1); return; }
     const deleteButton = event.target.closest('[data-delete-note]');
-    if (deleteButton && data.notes.length > 1 && confirm('Delete this note? This cannot be undone.')) {
+    if (deleteButton && data.notes.length > 1 && confirm(t('Delete this note? This cannot be undone.'))) {
       const index = data.notes.findIndex(note => note.id === deleteButton.dataset.deleteNote);
       data.notes.splice(index, 1);
       if (data.activeId === deleteButton.dataset.deleteNote) {
@@ -306,18 +397,18 @@ document.addEventListener('DOMContentLoaded', async () => {
   }));
 
   const MD_FORMATS = {
-    bold: { wrap: ['**', '**'], ph: 'bold text' },
-    italic: { wrap: ['*', '*'], ph: 'italic text' },
-    strike: { wrap: ['~~', '~~'], ph: 'strikethrough' },
-    code: { wrap: ['`', '`'], ph: 'code' },
-    link: { wrap: ['[', '](https://)'], ph: 'link text' },
-    codeblock: { wrap: ['```\n', '\n```'], ph: 'code' },
-    heading: { prefix: '## ', ph: 'Heading' },
-    quote: { prefix: '> ', ph: 'Quote' },
-    ul: { prefix: '- ', ph: 'List item' },
-    ol: { prefix: '1. ', ph: 'List item' },
-    task: { prefix: '- [ ] ', ph: 'Task' },
-    table: { wrap: ['\n', '\n'], ph: '| Column | Column |\n| --- | --- |\n| Text | Text |' },
+    bold: { wrap: ['**', '**'], ph: t('bold text') },
+    italic: { wrap: ['*', '*'], ph: t('italic text') },
+    strike: { wrap: ['~~', '~~'], ph: t('strikethrough') },
+    code: { wrap: ['`', '`'], ph: t('code') },
+    link: { wrap: ['[', '](https://)'], ph: t('link text') },
+    codeblock: { wrap: ['```\n', '\n```'], ph: t('code') },
+    heading: { prefix: '## ', ph: t('Heading') },
+    quote: { prefix: '> ', ph: t('Quote') },
+    ul: { prefix: '- ', ph: t('List item') },
+    ol: { prefix: '1. ', ph: t('List item') },
+    task: { prefix: '- [ ] ', ph: t('Task') },
+    table: { wrap: ['\n', '\n'], ph: t('| Column | Column |\n| --- | --- |\n| Text | Text |') },
     divider: { wrap: ['\n', '\n'], ph: '---' },
   };
 
@@ -361,14 +452,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     if ((event.ctrlKey || event.metaKey) && !event.altKey) {
       if (event.key.toLowerCase() === 's') { event.preventDefault(); save(); return; }
       const kind = { b: 'bold', i: 'italic', k: 'link' }[event.key.toLowerCase()];
-      if (kind) { event.preventDefault(); applyMdFormat(kind); }
+      if (kind && $('noteFormat').value !== 'html') { event.preventDefault(); applyMdFormat(kind); }
     }
     if (event.key === 'Tab' && !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey) {
       event.preventDefault();
       input.setRangeText('  ', input.selectionStart, input.selectionEnd, 'end');
       input.dispatchEvent(new Event('input', {bubbles: true}));
     }
-    if (event.key === 'Enter' && !event.shiftKey && input.selectionStart === input.selectionEnd) {
+    if ($('noteFormat').value !== 'html' && event.key === 'Enter' && !event.shiftKey && input.selectionStart === input.selectionEnd) {
       const caret = input.selectionStart, start = input.value.lastIndexOf('\n', caret - 1) + 1;
       const line = input.value.slice(start, caret);
       const match = line.match(/^(\s*)([-*+] |\d+\. |> )(\[[ xX]\] )?(.*)$/);

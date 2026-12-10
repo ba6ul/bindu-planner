@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <script src="/assets/storage.js?v=multi-user-1"></script>
+    <script src="/assets/storage.js?v=shortcuts-2"></script><script src="/assets/i18n.js?v=shipped-locales-1"></script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
@@ -23,7 +23,7 @@
         }
       })();
     </script>
-    <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/fonts/fonts.css?v=local-1"><link rel="stylesheet" href="assets/styles/style.css?v=motion-1" /><link rel="stylesheet" href="/assets/scrapbook-core.css?v=sb-5" /><link rel="stylesheet" href="/assets/scrapbook-kanban.css?v=sb-5" /><link rel="stylesheet" href="/assets/scrapbook-collector.css?v=sb-5" />
+    <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/fonts/fonts.css?v=local-1"><link rel="stylesheet" href="assets/styles/style.css?v=all-projects-i18n-1-ui1" /><link rel="stylesheet" href="/assets/scrapbook-core.css?v=sb-5" /><link rel="stylesheet" href="/assets/scrapbook-kanban.css?v=sb-5" /><link rel="stylesheet" href="/assets/scrapbook-collector.css?v=sb-5" />
   <script src="/assets/html-escape.js?v=issue19-1"></script>
 </head>
   <body class="sb-theme">
@@ -115,7 +115,7 @@
           <select id="cardList" aria-label="Card list"></select>
           <div class="trello-top-actions">
             <button type="button" data-editor-target="cardAttachmentsSection" aria-label="Card attachments"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="9" cy="9" r="1"/><path d="m5 18 5-6 3 3 3-4 3 7"/></svg></button>
-            <details class="editor-more"><summary aria-label="More card actions">⋯</summary><div><button type="button" id="moveCardBtn">Move to another project</button><button type="button" id="deleteCardBtn" class="menu-danger">Delete card</button></div></details>
+            <details class="editor-more"><summary aria-label="More card actions">⋯</summary><div><button type="button" id="moveCardBtn">Move to another project</button><button type="button" id="goalCardBtn">Move to goal</button><button type="button" id="deleteCardBtn" class="menu-danger">Delete card</button></div></details>
             <button type="button" id="closeCardModal" aria-label="Close card"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
           </div>
         </header>
@@ -174,7 +174,7 @@
             <label for="datePickerDue">Due date</label><div class="date-picker-row due-row"><input id="dateDueEnabled" type="checkbox" aria-label="Enable due date" /><input id="datePickerDue" type="date" /><input id="datePickerTime" type="time" aria-label="Due time" /></div>
             <label for="datePickerRecurring">Recurring</label><select id="datePickerRecurring"><option value="never">Never</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select>
             <label for="datePickerReminder">Set due date reminder</label><select id="datePickerReminder"><option value="none">None</option><option value="0">At due time</option><option value="5">5 minutes before</option><option value="60">1 hour before</option><option value="1440">1 day before</option></select>
-            <p class="date-picker-help">Reminders appear in Life OS while the Kanban board is open. Recurring cards move to the next date when marked complete.</p>
+            <p class="date-picker-help">Reminders appear in Bindu Planner while the Kanban board is open. Recurring cards move to the next date when marked complete.</p>
             <p id="datePickerError" role="alert" hidden></p>
             <button type="button" id="saveCardDatesBtn" class="date-picker-save">Save</button><button type="button" id="removeCardDatesBtn" class="date-picker-remove">Remove</button>
           </div>
@@ -204,20 +204,31 @@
         <footer><button type="button" id="cancelMoveCard" class="btn-ghost">Cancel</button><button type="submit" id="confirmMoveCard" class="btn-primary">Move card</button></footer>
       </form>
     </dialog>
+    <dialog class="move-card-modal" id="goalCardModal" aria-labelledby="goalCardTitle">
+      <form id="goalCardForm">
+        <header><div><p class="move-card-kicker">CARD ACTION</p><h2 id="goalCardTitle">Move to goal</h2></div><button type="button" id="closeGoalCard" aria-label="Close move to goal">×</button></header>
+        <p id="goalCardSummary" class="move-card-summary" dir="auto"></p>
+        <ul id="goalCardDetails" class="goal-card-details"></ul>
+        <p class="move-card-hint">The card leaves this board and becomes a goal in Goals. Its priority, start date and labels carry over; comments and activity do not.</p>
+        <p id="goalCardError" class="move-card-error" role="alert" hidden></p>
+        <footer><button type="button" id="cancelGoalCard" class="btn-ghost">Cancel</button><button type="submit" id="confirmGoalCard" class="btn-primary">Move to goal</button></footer>
+      </form>
+    </dialog>
     <div class="toast" id="toast"></div>
-    <script src="assets/scripts/state.js?v=issue19-1" defer></script>
-<script src="assets/scripts/inline-editor.js?v=issue19-1" defer></script>
-<script src="assets/scripts/board-tabs.js?v=issue19-1" defer></script>
-<script src="assets/scripts/column-drag.js?v=issue19-1" defer></script>
-<script src="assets/scripts/board-view.js?v=issue19-1" defer></script>
-<script src="assets/scripts/board-modal.js?v=issue19-1" defer></script>
-<script src="assets/scripts/card-drag.js?v=issue19-1" defer></script>
-<script src="assets/scripts/utilities.js?v=issue19-1" defer></script>
-<script src="assets/scripts/card-modal.js?v=issue19-1" defer></script>
-<script src="assets/scripts/attachments.js?v=issue19-1" defer></script>
-<script src="assets/scripts/dates.js?v=issue19-1" defer></script>
-<script src="assets/scripts/card-fields.js?v=issue19-1" defer></script>
-<script src="assets/scripts/collector-view.js?v=sb-3" defer></script>
-<script src="assets/scripts/app.js?v=issue19-1" defer></script>
+    <script src="assets/scripts/state.js?v=all-projects-i18n-1" defer></script>
+<script src="assets/scripts/inline-editor.js?v=persian-1" defer></script>
+<script src="assets/scripts/board-tabs.js?v=all-projects-i18n-1" defer></script>
+<script src="assets/scripts/column-drag.js?v=persian-1" defer></script>
+<script src="assets/scripts/board-view.js?v=all-projects-i18n-1" defer></script>
+<script src="assets/scripts/all-projects-view.js?v=all-projects-i18n-1" defer></script>
+<script src="assets/scripts/board-modal.js?v=all-projects-i18n-1" defer></script>
+<script src="assets/scripts/card-drag.js?v=all-projects-i18n-1" defer></script>
+<script src="assets/scripts/utilities.js?v=persian-1" defer></script>
+<script src="assets/scripts/card-modal.js?v=calendar-i18n-1" defer></script>
+<script src="assets/scripts/attachments.js?v=persian-1" defer></script>
+<script src="assets/scripts/dates.js?v=persian-1" defer></script>
+<script src="assets/scripts/card-fields.js?v=persian-1" defer></script>
+<script src="assets/scripts/collector-view.js?v=sb-5" defer></script>
+<script src="assets/scripts/app.js?v=all-projects-i18n-1" defer></script>
   </body>
 </html>
