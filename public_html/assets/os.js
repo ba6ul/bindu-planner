@@ -1,6 +1,7 @@
-import { mountFocusAudio } from './focus-audio.js?v=issue19-1';
+import { mountFocusAudio } from './focus-audio.js?v=issue19-2';
 import { remainingSeconds, nextMode } from './timer.mjs';
-import { withDefaults, visibleTags, nextColor, saveTag, removeTag, sessionRecord, PALETTE } from './focus-tags.js?v=focus-tags-1';
+import { withDefaults, visibleTags, nextColor, saveTag, removeTag, sessionRecord, PALETTE } from './focus-tags.js?v=focus-tags-2';
+import { mountHeatmap } from './focus-heatmap-view.js?v=heat-2';
 import { mountDashboard, refreshDashboard } from './dashboard.js?v=nav-1';
 import { mountMobileNavigation } from './mobile-nav.js?v=sidebar-1';
 import { mountDueAlerts } from './due-alerts.js?v=shipped-locales-1';
@@ -74,6 +75,8 @@ document.querySelectorAll('.os-nav nav a').forEach(a=>{const label=a.querySelect
 let data;try{data=JSON.parse(appStorage.getItem('edi_focus_v1'))}catch{}
 data=withDefaults(data);
 let storageFailed=false;
+let heat=null; // the history heat map, mounted once the page helpers below exist
+let focusModeTimer=0;
 let focusAudio=null;
 // Adopt focus state saved by another tab or device so the timer and Overview agree.
 addEventListener('app-storage-change',()=>{const raw=appStorage.getItem('edi_focus_v1');if(!raw||raw===JSON.stringify(data))return;let next;try{next=JSON.parse(raw)}catch{return}if(!next||typeof next!=='object')return;data=withDefaults(next);for(const mode of ['focus','short','long'])$(mode+'Length').value=data.lengths[mode];focusAudio?.sync(data.soundtrack);renderTags();render()});
@@ -84,17 +87,40 @@ let theme='dark';try{theme=appStorage.getItem('edi_os_theme')||appStorage.getIte
 $('theme').onclick=()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
 for(const id of ['growth','finance','habittify','todo','kanban','calendar','goals','notes','notepad','settings'])$(id).addEventListener('load',()=>{const root=$(id).contentDocument.documentElement;root.dataset.theme=document.documentElement.dataset.theme;new MutationObserver(()=>{if(root.dataset.theme!==document.documentElement.dataset.theme)applyTheme(root.dataset.theme)}).observe(root,{attributes:true,attributeFilter:['data-theme']})});
 let currentTab='dashboard';
-function route(){const id=['dashboard','growth','focus','finance','habittify','todo','kanban','calendar','goals','notes','notepad','settings'].includes(location.hash.slice(1))?location.hash.slice(1):'dashboard';for(const key of ['dashboard','growth','focus','finance','habittify','todo','kanban','calendar','goals','notes','notepad','settings']){$(key).hidden=key!==id;if(key===id&&$(key).dataset.src&&!$(key).getAttribute('src'))$(key).src=$(key).dataset.src}currentTab=id;document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+id?'page':'false'));document.title=t('Bindu Planner')+' · '+t(id==='dashboard'?'Overview':id[0].toUpperCase()+id.slice(1));if(id==='dashboard'){appStorage.sync();refreshDashboard()}if(id==='goals')$('goals').contentWindow?.postMessage({type:'goals-refresh'},location.origin);if(id==='finance')$('finance').contentWindow?.postMessage({type:'finance-refresh'},location.origin);if(id==='growth')$('growth').contentWindow?.postMessage({type:'growth-refresh'},location.origin);if(id==='calendar')$('calendar').contentWindow?.postMessage({type:'calendar-refresh'},location.origin)}
+function route(){const id=['dashboard','growth','focus','finance','habittify','todo','kanban','calendar','goals','notes','notepad','settings'].includes(location.hash.slice(1))?location.hash.slice(1):'dashboard';for(const key of ['dashboard','growth','focus','finance','habittify','todo','kanban','calendar','goals','notes','notepad','settings']){$(key).hidden=key!==id;if(key===id&&$(key).dataset.src&&!$(key).getAttribute('src'))$(key).src=$(key).dataset.src}currentTab=id;document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+id?'page':'false'));document.title=t('Bindu Planner')+' · '+t(id==='dashboard'?'Overview':id[0].toUpperCase()+id.slice(1));if(id==='dashboard'){appStorage.sync();refreshDashboard()}if(id==='goals')$('goals').contentWindow?.postMessage({type:'goals-refresh'},location.origin);if(id==='finance')$('finance').contentWindow?.postMessage({type:'finance-refresh'},location.origin);if(id==='growth')$('growth').contentWindow?.postMessage({type:'growth-refresh'},location.origin);if(id==='calendar')$('calendar').contentWindow?.postMessage({type:'calendar-refresh'},location.origin);syncFocusMode()}
 addEventListener('hashchange',route);route();
+// ── Focus mode: while a timer runs on the Focus tab, only the timer and the scene stay on screen.
+// html[data-focus-mode] goes '' → 'fading' (the rest fades out) → 'on' (it is removed and the timer centres)
+// → 'returning' (it fades back in) → ''. Pausing, finishing, or leaving the tab brings everything back.
+function reducedMotion(){return matchMedia('(prefers-reduced-motion: reduce)').matches}
+// Slide the timer panel from where it was to where the change put it, instead of jumping.
+function focusFlip(change){
+  const el=document.querySelector('.timer-panel'),before=el&&!$('focus').hidden?el.getBoundingClientRect():null;
+  change();
+  if(!before||reducedMotion())return;
+  const after=el.getBoundingClientRect(),dx=before.left-after.left,dy=before.top-after.top;
+  if(Math.abs(dx)<1&&Math.abs(dy)<1)return;
+  el.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:500,easing:'cubic-bezier(.22,1,.36,1)'});
+}
+function syncFocusMode(){
+  const root=document.documentElement,mode=root.dataset.focusMode||'',want=!!data.deadline&&currentTab==='focus';
+  if(want&&(mode===''||mode==='returning')){
+    clearTimeout(focusModeTimer);root.dataset.focusMode='fading';
+    focusModeTimer=setTimeout(()=>{if(root.dataset.focusMode==='fading')focusFlip(()=>{root.dataset.focusMode='on'})},reducedMotion()?0:300);
+  }else if(!want&&(mode==='fading'||mode==='on')){
+    clearTimeout(focusModeTimer);focusFlip(()=>{root.dataset.focusMode='returning'});
+    focusModeTimer=setTimeout(()=>{if(root.dataset.focusMode==='returning')delete root.dataset.focusMode},450);
+  }
+}
 // Digits typed on the Focus tab ("45") preview here until Enter or a short pause applies them.
 let typed='',typedTimer=0;
-function render(){const seconds=remainingSeconds(data,Date.now());const label=typed?typed.padStart(2,'0')+':00':String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');$('clock').textContent=digits(label);$('navTimer').textContent=data.deadline?digits(label):'';$('start').textContent=t(data.deadline?'Pause':data.mode==='focus'?'Start focus':'Start break');$('cycle').textContent=t('Session {current} of {total}',{current:number(data.round%4+1),total:number(4)});document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===data.mode)));const today=data.history.filter(h=>h.day===day());$('completed').textContent=number(today.length);$('minutes').textContent=number(today.reduce((n,h)=>n+h.minutes,0))}
+function render(){const seconds=remainingSeconds(data,Date.now());const label=typed?typed.padStart(2,'0')+':00':String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');$('clock').textContent=digits(label);$('navTimer').textContent=data.deadline?digits(label):'';$('start').textContent=t(data.deadline?'Pause':data.mode==='focus'?'Start focus':'Start break');$('cycle').textContent=t('Session {current} of {total}',{current:number(data.round%4+1),total:number(4)});document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===data.mode)));heat?.update();syncFocusMode()}
 function setMode(mode){data.mode=mode;data.deadline=null;data.remaining=data.lengths[mode]*60;save();render()}
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(data.deadline||data.remaining!==data.lengths[data.mode]*60){if(!confirm(t('Switch intervals and discard progress on this interval?')))return}setMode(b.dataset.mode)});
 $('start').onclick=()=>{if(typed&&!applyTyped())return;if(data.deadline){data.remaining=remainingSeconds(data,Date.now());data.deadline=null}else{data.deadline=Date.now()+data.remaining*1000}save();render()};
 $('reset').onclick=()=>{if(confirm(t('Reset this interval?')))setMode(data.mode)};
 // Only Pomodoro intervals count as focus time, logged on the day they ended (even if the tab was closed then).
-function tick(){if(data.deadline&&remainingSeconds(data,Date.now())===0){const finished=data.mode,minutes=data.lengths.focus;if(finished==='focus'){data.round++;data.history.push(sessionRecord(data,day(data.deadline)))}const next=nextMode(finished,data.round);setMode(next);$('status').textContent=finished==='focus'?t('Session complete: {minutes} min added to today. Time for a break.', {minutes:window.lifeOsI18n.number(minutes)}):data.history.some(h=>h.day===day())?t('Break complete. Ready for another session?'):t('Break complete. Breaks don’t count as focus time; start a Pomodoro to log minutes.');}render()}
+function tick(){if(data.deadline&&remainingSeconds(data,Date.now())===0){const finished=data.mode,minutes=data.lengths.focus;if(finished==='focus'){data.round++;data.history.push(sessionRecord(data,day(data.deadline),data.deadline))}const next=nextMode(finished,data.round);setMode(next);$('status').textContent=finished==='focus'?t('Session complete: {minutes} min added to today. Time for a break.', {minutes:window.lifeOsI18n.number(minutes)}):data.history.some(h=>h.day===day())?t('Break complete. Ready for another session?'):t('Break complete. Breaks don’t count as focus time; start a Pomodoro to log minutes.');}render()}
 setInterval(tick,500);document.addEventListener('visibilitychange',tick);tick();
 // ── Focus tags: pick what this session is for. Click a pill to select it (click again to clear),
 // double-click, long-press or press F2 to edit it, and + to add one.
@@ -157,6 +183,7 @@ $('tagDelete').onclick=()=>{if(tagEditing){removeTag(data,tagEditing);save();ren
 $('tagCancel').onclick=closeTagForm;
 $('tagForm').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closeTagForm()}});
 renderTagColors();renderTags();
+heat=mountHeatmap({root:$('fh'),getData:()=>data,today:()=>day(),i18n:window.lifeOsI18n});
 for(const mode of ['focus','short','long'])$(mode+'Length').value=data.lengths[mode];
 $('saveSettings').onclick=()=>{const next={};for(const mode of ['focus','short','long']){const input=$(mode+'Length');if(!input.reportValidity())return;next[mode]=Number(input.value)}if((data.deadline||data.remaining!==data.lengths[data.mode]*60)&&!confirm(t('Save durations and reset this interval?')))return;data.lengths=next;setMode(data.mode);$('status').textContent=t('Timer settings saved.')};
 focusAudio=mountFocusAudio(data.soundtrack,settings=>{data.soundtrack=settings;save();});
