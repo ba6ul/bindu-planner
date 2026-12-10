@@ -1,0 +1,131 @@
+/* Scrapbook theme: Habits page (Habittify). Needs scrapbook-core.css.
+   Habits are green. Each day is a domino tile that lights up yellow when done.
+   Days that were not done stay quiet and neutral: no red, no "missed" language.
+   Layered on static/style.css; remove the two links and the body class in habittify/index.html to revert. */
+
+/* ---------- page ---------- */
+body.sb-theme{--ring:var(--sb-focus);background:var(--bg);color:var(--text)}
+[data-theme="light"] body.sb-theme{background-color:var(--sb-page-light);background-image:radial-gradient(rgba(120,90,50,.10) 1px,transparent 1.3px);background-size:22px 22px}
+/* Leaves hanging from the top right corner. Inline SVG, no image request. */
+body.sb-theme::before{content:"";position:fixed;top:0;right:0;width:min(520px,46vw);height:92px;z-index:-1;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 560 96' preserveAspectRatio='xMaxYMin meet'%3E%3Cg fill='%231b8a5d'%3E%3Cpath d='M590 -10C560 40 480 66 410 44C436-14 510-40 590-10Z'/%3E%3Cpath d='M360 -10C346 30 296 52 246 40C262 -6 314-26 360-10Z'/%3E%3C/g%3E%3Cg fill='%233ccf91'%3E%3Cpath d='M500 -12C486 28 436 50 386 38C402-8 454-28 500-12Z'/%3E%3Cpath d='M180 -8C182 22 150 44 112 40C112 8 140-14 180-8Z'/%3E%3C/g%3E%3Cg fill='%23a8e6c9'%3E%3Cpath d='M300 -10C310 18 280 38 248 34C246 6 270-12 300-10Z'/%3E%3Cpath d='M570 30C556 56 520 66 490 54C504 30 540 20 570 30Z'/%3E%3C/g%3E%3C/svg%3E") right top/contain no-repeat}
+[data-theme="light"] body.sb-theme::before{opacity:.55}
+@media(max-width:700px){body.sb-theme::before{display:none}}
+
+.sb-theme :is(a,button,input,select,summary,[tabindex]):focus-visible{outline:3px solid var(--ring);outline-offset:3px}
+.sb-theme .panel :is(a,button,input,select,summary,[tabindex]):focus-visible,.sb-theme .edit-dialog :is(a,button,input,select,summary):focus-visible{--ring:var(--sb-ink)}
+
+.sb-theme h1{font:600 clamp(38px,5vw,58px)/1.04 var(--sb-display);letter-spacing:-.01em}
+.sb-theme h2{font-family:var(--sb-display);font-weight:600;letter-spacing:0}
+.sb-theme .eyebrow{font:600 14px/1.3 var(--sb-display);letter-spacing:.16em;color:var(--sb-yellow)}
+[data-theme="light"] .sb-theme .eyebrow{color:var(--accent)}
+.sb-theme .page-heading p{font-size:14px;color:var(--text-secondary)}
+
+/* ---------- buttons: sticker pills, always straight ---------- */
+.sb-theme .primary-btn,.sb-theme .ghost-btn{min-height:44px;padding:8px 22px;border-radius:999px;font:600 15px/1.1 var(--sb-display);border:4px solid #fff;transition:transform .15s var(--ease-out),box-shadow .15s var(--ease-out)}
+.sb-theme .primary-btn{background:var(--sb-coral);color:var(--sb-ink);box-shadow:0 4px 0 var(--sb-coral-deep),0 10px 14px -4px rgba(0,0,0,.4)}
+.sb-theme .primary-btn:hover{background:var(--sb-coral)}
+.sb-theme .ghost-btn{background:var(--sb-paper);color:var(--sb-ink);box-shadow:0 4px 0 rgba(42,32,48,.35)}
+@media (hover:hover) and (pointer:fine){.sb-theme .primary-btn:hover,.sb-theme .ghost-btn:hover{transform:translateY(-2px)}}
+.sb-theme .primary-btn:active:not(:disabled),.sb-theme .ghost-btn:active:not(:disabled){transform:scale(.97)}
+.sb-theme .icon-btn{color:var(--sb-ink);border-radius:12px}
+.sb-theme .daily-panel .icon-btn{color:var(--sb-ink)}
+
+/* ---------- paper cards (default) and green board-game panels ---------- */
+.sb-theme .panel{
+  --surface:var(--sb-paper);--surface-2:var(--sb-cream-2);--border:var(--sb-line);--border-strong:var(--sb-line-strong);
+  --text:var(--sb-ink);--text-secondary:var(--sb-ink-soft);--text-tertiary:var(--sb-ink-faint);--accent:var(--sb-green-ink);--accent-soft:rgba(8,106,73,.12);--danger:var(--sb-clay);
+  background:var(--surface);color:var(--text);border:4px solid #fff;border-radius:24px;box-shadow:0 7px 0 rgba(0,0,0,.35),0 16px 22px -12px rgba(0,0,0,.5);
+}
+[data-theme="light"] .sb-theme .panel{box-shadow:0 6px 0 rgba(120,90,50,.28)}
+.sb-theme .daily-panel,.sb-theme .activity-panel{
+  --surface:var(--sb-green);--surface-2:rgba(42,32,48,.14);--border:rgba(42,32,48,.35);--border-strong:rgba(42,32,48,.55);
+  --text:var(--sb-ink);--text-secondary:var(--sb-ink);--text-tertiary:var(--sb-ink-dim);--accent:var(--sb-ink);--accent-soft:rgba(255,255,255,.6);
+  background:var(--sb-green);border:3px solid var(--sb-green-deep);box-shadow:0 7px 0 var(--sb-green-deep),0 16px 22px -10px rgba(0,0,0,.5);
+}
+.sb-theme .section-title h2,.sb-theme .week-panel h2,.sb-theme .toolbar h2{font-size:22px}
+.sb-theme .pill-label{padding:5px 12px;background:rgba(255,255,255,.7);color:var(--sb-ink);font:600 13px var(--sb-display)}
+.sb-theme .calendar-panel .pill-label,.sb-theme .library-panel .pill-label{background:var(--sb-green);color:var(--sb-ink)}
+.sb-theme .panel .eyebrow{color:var(--accent)}
+
+/* Taped-on week card. */
+.sb-theme .week-panel{position:relative}
+.sb-theme .week-panel::before{content:"";position:absolute;left:50%;top:-18px;width:118px;height:30px;margin-left:-59px;transform:rotate(-3deg);pointer-events:none;
+  background:repeating-linear-gradient(135deg,rgba(255,255,255,.75) 0 7px,rgba(255,140,160,.62) 7px 14px);box-shadow:0 1px 3px rgba(0,0,0,.25);
+  clip-path:polygon(0 8%,4% 0,8% 10%,12% 0,16% 8%,100% 0,96% 100%,92% 90%,88% 100%,84% 90%,80% 100%,0 92%)}
+.sb-theme .week-score strong{font:600 46px/1 var(--sb-display);color:var(--sb-ink)}
+.sb-theme .week-facts{border-block:2px dashed rgba(42,32,48,.35)}
+.sb-theme .week-facts strong{font:600 22px var(--sb-display)}
+.sb-theme .week-bar{background:rgba(42,32,48,.1);border-radius:10px}
+.sb-theme .week-bar span{background:var(--sb-green);border-top:3px solid var(--sb-green-deep)}
+.sb-theme .week-day.is-today .week-bar span{background:var(--sb-yellow);border-top-color:var(--sb-yellow-deep)}
+.sb-theme .week-day.is-today small{color:var(--sb-ink);font-weight:700}
+
+/* ---------- today: one domino per habit ---------- */
+.sb-theme .daily-progress-track{height:16px;background:var(--sb-paper);border:3px solid var(--sb-ink);border-radius:999px}
+.sb-theme .daily-progress-track span{background:var(--sb-yellow);border-right:3px solid var(--sb-ink)}
+.sb-theme .daily-progress p{font:600 24px/1.1 var(--sb-hand);color:var(--sb-ink);margin-top:10px}
+.sb-theme .today-list{gap:12px}
+.sb-theme .today-item,.sb-theme .today-item.done{
+  --surface:var(--sb-paper);--text:var(--sb-ink);--text-secondary:var(--sb-ink-soft);--text-tertiary:var(--sb-ink-soft);--border:var(--sb-ink);
+  grid-template-columns:56px minmax(0,1fr) 40px;gap:14px;padding:8px 10px 8px 8px;
+  background:var(--sb-paper);color:var(--sb-ink);border:3px solid var(--sb-ink);border-radius:18px;box-shadow:0 4px 0 var(--sb-ink);
+}
+.sb-theme .today-name{font:600 16px/1.3 var(--sb-display);color:var(--sb-ink)}
+.sb-theme .today-item.done .today-name{color:var(--sb-ink)}
+.sb-theme .today-meta{font-size:13px;color:var(--sb-ink-soft)}
+/* Domino half: dim pips when waiting, lit yellow with a check when done. */
+.sb-theme .today-check{width:48px;height:48px;border:3px solid var(--sb-ink);border-radius:13px;color:transparent;font:700 24px/1 var(--sb-display);
+  background:radial-gradient(circle at 30% 30%,rgba(42,32,48,.28) 0 5px,transparent 5.5px),radial-gradient(circle at 70% 70%,rgba(42,32,48,.28) 0 5px,transparent 5.5px),var(--sb-cream-2);
+  transition:transform .15s var(--ease-out),box-shadow .15s var(--ease-out)}
+.sb-theme .today-check:hover{border-color:var(--sb-ink)}
+.sb-theme .today-check:active:not(:disabled){transform:scale(.94)}
+.sb-theme .today-check.done{background:var(--sb-yellow);color:var(--sb-ink);box-shadow:0 0 0 4px rgba(255,210,63,.55)}
+.sb-theme .practice-tip{color:var(--sb-ink);border-top:2px dashed rgba(42,32,48,.4);font:600 20px/1.3 var(--sb-hand)}
+
+/* ---------- monthly rhythm: a grid of domino tiles ---------- */
+.sb-theme .calendar-scroll{border-top:2px dashed var(--sb-line)}
+.sb-theme .habit-table th,.sb-theme .habit-table td{border-bottom:2px dashed #e6d9bb}
+.sb-theme .habit-table th:first-child{border-right:2px dashed var(--sb-line)}
+.sb-theme .habit-label strong{font:600 14px var(--sb-display)}
+.sb-theme .mini-dot{width:10px;height:10px;background:var(--sb-green);border:2px solid var(--sb-green-deep)}
+.sb-theme .day-num{font:600 13px var(--sb-display);border-radius:9px}
+.sb-theme .today-head .day-num{background:var(--sb-coral);color:var(--sb-ink)}
+.sb-theme .check-cell{width:44px;height:58px}
+.sb-theme .check-btn{position:relative;width:32px;height:32px;border:2px solid var(--sb-line-input);border-radius:10px;background:#fff;box-shadow:0 3px 0 var(--sb-line-input);color:var(--sb-ink);transition:transform .15s var(--ease-out),box-shadow .15s var(--ease-out)}
+.sb-theme .check-btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--sb-line-input)}
+.sb-theme .check-btn.done{background:var(--sb-yellow);border-color:var(--sb-ink);box-shadow:0 3px 0 var(--sb-ink),0 0 0 3px rgba(255,210,63,.5)}
+/* The check mark means "done" does not depend on colour alone. */
+.sb-theme .check-btn.done::after{content:"✓";font:700 17px/1 var(--sb-display)}
+.sb-theme .grid-hint,.sb-theme .month-controls strong{color:var(--text-secondary)}
+.sb-theme .month-controls{border:3px solid var(--sb-line);border-radius:999px;padding:2px 4px}
+.sb-theme .month-controls strong{font:600 14px var(--sb-display)}
+
+/* ---------- at a glance: the month as tiles ---------- */
+.sb-theme .activity-grid{gap:8px}
+.sb-theme .activity-cell,.sb-theme .legend-swatch{border:2px solid rgba(42,32,48,.3);border-radius:9px;background:rgba(42,32,48,.14)}
+.sb-theme .activity-cell.level-1,.sb-theme .legend-swatch.level-1{background:#fff3bf;border-color:rgba(42,32,48,.55)}
+.sb-theme .activity-cell.level-2,.sb-theme .legend-swatch.level-2{background:var(--sb-note);border-color:rgba(42,32,48,.7)}
+.sb-theme .activity-cell.level-3,.sb-theme .legend-swatch.level-3{background:var(--sb-yellow);border-color:var(--sb-ink)}
+.sb-theme .activity-cell.level-4,.sb-theme .legend-swatch.level-4{background:#ffc107;border-color:var(--sb-ink);box-shadow:0 0 0 3px rgba(255,255,255,.55)}
+.sb-theme .activity-legend{color:var(--sb-ink);font-weight:600}
+
+/* ---------- library, dialogs, small bits ---------- */
+.sb-theme .habit-item{border:2px dashed var(--sb-line-input);border-radius:14px;background:#fff}
+.sb-theme .habit-name{font:600 14px var(--sb-display)}
+.sb-theme .category-settings{border-top:2px dashed var(--sb-line)}
+.sb-theme .input{border:2px solid var(--sb-line-input);border-radius:14px;background:#fff;color:var(--sb-ink)}
+.sb-theme .empty-state .empty-symbol{background:var(--sb-yellow);border:3px solid var(--sb-ink);color:var(--sb-ink);box-shadow:0 3px 0 var(--sb-ink)}
+.sb-theme .empty-state{font-size:14px}
+.sb-theme .edit-dialog{--surface:var(--sb-paper);--surface-2:var(--sb-cream-2);--border:var(--sb-line);--border-strong:var(--sb-line-strong);--text:var(--sb-ink);--text-secondary:var(--sb-ink-soft);--text-tertiary:var(--sb-ink-faint);--accent:var(--sb-green-ink);--danger:var(--sb-clay);border:5px solid #fff;border-radius:26px;box-shadow:0 12px 0 rgba(0,0,0,.3),0 30px 50px rgba(0,0,0,.5)}
+.sb-theme .edit-dialog::backdrop{background:rgba(20,16,26,.6)}
+.sb-theme .danger-text{color:var(--danger)}
+.sb-theme .toast{background:var(--sb-ink);color:#fff;border:3px solid #fff;border-radius:999px;font:600 14px var(--sb-display)}
+
+@media (pointer:coarse){.sb-theme .today-check{min-width:48px;min-height:48px}.sb-theme .check-btn{min-width:36px;min-height:36px}}
+@media(max-width:680px){
+  .sb-theme .week-panel{margin-top:14px}
+  .sb-theme .today-item,.sb-theme .today-item.done{grid-template-columns:52px minmax(0,1fr) 40px;gap:10px}
+  .sb-theme .today-check{width:44px;height:44px}
+}
+@media(prefers-reduced-motion:reduce){.sb-theme .primary-btn,.sb-theme .ghost-btn,.sb-theme .today-check,.sb-theme .check-btn{transition:none !important}}

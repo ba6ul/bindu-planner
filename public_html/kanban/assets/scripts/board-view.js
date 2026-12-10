@@ -25,6 +25,8 @@ function renderBoardContent() {
   board.columns.forEach(column => {
     const colEl = document.createElement('div');
     colEl.className = 'column';
+    // Styling hook only: lets the theme stamp finished cards.
+    if (/^(done|completed?|finished|shipped)$/i.test(column.name.trim())) colEl.dataset.stage = 'done';
     colEl.dataset.columnId = column.id;
     colEl.draggable = true;
 
@@ -248,4 +250,6 @@ function renderBoardContent() {
     }
   });
   container.appendChild(addColEl);
+  // Collector-card view (scrapbook theme only) redraws from the same state.
+  if (typeof renderCollectorView === 'function') renderCollectorView();
 }

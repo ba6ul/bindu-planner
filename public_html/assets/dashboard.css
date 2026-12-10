@@ -20,14 +20,22 @@
 }
 [data-theme="light"] .dashboard{
   --c-focus:#7d4fd0;
-  --c-goal:#a2791c;
+  --c-goal:#7f5d0f;
   --c-work:#4a6bb5;
   --flow-a:#8b93a8;
   --flow-b:#5b82d8;
   --flow-c:#8f6bd8;
   --flow-d:#b8860b;
 }
-.dashboard a:focus-visible,.dashboard button:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:5px}
+/* The outline follows each control's own radius; overriding it here squared off cards and pills while focused. */
+.dashboard a:focus-visible,.dashboard button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+/* Light theme: the accent is dark enough for text, so the skip link switches to light text. */
+[data-theme="light"] .skip-link,[data-theme="light"] .skip-link:focus{color:#f4fbf8}
+/* Light theme: the ramp runs from pale (less) to deep (more), the reverse of the dark ramp. */
+[data-theme="light"] .heat-cell.level-1,[data-theme="light"] .heat-legend i.level-1{background:#9bd8b3;border-color:#9bd8b3}
+[data-theme="light"] .heat-cell.level-2,[data-theme="light"] .heat-legend i.level-2{background:#52b97c;border-color:#52b97c}
+[data-theme="light"] .heat-cell.level-3,[data-theme="light"] .heat-legend i.level-3{background:#1f9456;border-color:#1f9456}
+[data-theme="light"] .heat-cell.level-4,[data-theme="light"] .heat-legend i.level-4{background:#0a6b3f;border-color:#0a6b3f}
 .dash-topbar{display:flex;align-items:flex-end;justify-content:space-between;gap:22px;margin-bottom:26px}
 .dash-kicker{display:block;color:var(--accent);font-size:11px;letter-spacing:.17em;font-weight:800;text-transform:uppercase}
 .dash-topbar h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(32px,4.4vw,52px);letter-spacing:-.04em;line-height:1.04;margin:12px 0 10px}
@@ -125,7 +133,7 @@
 .kish-weather-footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:7px 18px;padding-top:12px;border-top:1px solid var(--border);color:var(--text-tertiary);font-size:12px;line-height:1.5}
 .kish-weather-footer a{color:var(--text-secondary);text-underline-offset:2px}
 /* ---------- charts ---------- */
-.dash-row{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;margin-bottom:16px}
+.dash-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
 .dash-card{border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow-card);padding:20px 22px;min-width:0}
 .card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px}
 .card-kicker{display:block;color:var(--accent);font-size:11px;letter-spacing:.15em;font-weight:800;text-transform:uppercase;margin-bottom:6px}
@@ -134,7 +142,8 @@
 .card-extra strong{display:block;font:600 15px var(--font-mono);color:var(--text);margin-bottom:2px}
 .sv-chart{display:block;width:100%;overflow:visible}
 .sv-gridline{stroke:var(--border);stroke-width:1;stroke-dasharray:2 5;vector-effect:non-scaling-stroke}
-.sv-y,.sv-x{font:12px var(--font-mono);fill:var(--text-tertiary)}
+/* Chart text is drawn in viewBox units, so it shrinks with the card: 13 units is about 11px at desktop width, 18 is about 10px at phone width. */
+.sv-y,.sv-x{font:13px var(--font-mono);fill:var(--text-tertiary)}
 .sv-y{text-anchor:end}
 .sv-area{fill:url(#areaGrad)}
 .sv-line{fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
@@ -296,6 +305,7 @@
   .dash-metric{min-height:138px;padding:16px}
   .metric-foot{min-height:0}
   .card-head{gap:10px}
+  .sv-y,.sv-x{font-size:18px}
   .card-extra{max-width:38%;white-space:normal}
   .heat-cells{gap:3px}
   .dash-card.kish-weather{padding:19px 18px 14px}
@@ -336,9 +346,13 @@
 .growth-dim-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--tone) 16%,transparent);color:var(--tone);font-size:20px}
 .growth-dim-icon .dimension-svg{width:20px;height:20px}
 .growth-dim-text{display:flex;flex-direction:column;gap:3px;min-width:0}
+.growth-summary .card-head{flex-wrap:wrap}
+.growth-summary .card-head>div:first-child{flex:1 1 220px}
 .growth-dim-name{overflow:hidden;font-size:13.5px;font-weight:600;line-height:1.3;text-overflow:ellipsis;white-space:nowrap}
 .growth-dim-meta{color:var(--text-tertiary);font-size:12px}
 .growth-dim.is-empty .growth-dim-meta{color:color-mix(in srgb,var(--tone) 70%,var(--text-secondary))}
+/* Light theme: the pale dimension tones fail on cream (2.2:1 at worst), so lean on the text colour. Worst case now 4.9:1. */
+[data-theme="light"] .growth-dim.is-empty .growth-dim-meta{color:color-mix(in srgb,var(--tone) 20%,var(--text-secondary))}
 .growth-dim-score{font:600 22px/1 var(--font-mono);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .growth-dim-score small{margin-inline-start:1px;color:var(--text-tertiary);font-size:12px;font-weight:500}
 .growth-dim-score.is-empty{color:var(--text-tertiary);font-size:18px}

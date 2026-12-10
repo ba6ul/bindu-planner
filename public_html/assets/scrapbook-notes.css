@@ -1,0 +1,101 @@
+/* Scrapbook theme: Notes page. Needs scrapbook-core.css.
+   The canvas becomes a corkboard in a wooden frame; every note is a coloured sticky note held by a pushpin and
+   tilted a little. Notes straighten while you edit or drag. Connections between notes become red yarn.
+   Layered on static/style.css; remove the two links and the body class in notes/index.html to revert. */
+
+body.sb-theme{
+  --ring:var(--sb-focus);
+  --cork:#9c7348;--cork-dark:#5e4126;--frame:#6f4b2a;--frame-light:#8b6139;
+  --paper-yellow:var(--sb-note);--paper-pink:#ffc2d1;--paper-blue:#b7dcff;--paper-green:#b9efcf;--paper-lavender:#d5c8ff;--paper-peach:#ffc9a8;
+  --grid-dot:transparent;--shadow-card:0 5px 0 rgba(0,0,0,.35);
+  background:var(--bg);color:var(--text);
+}
+[data-theme="light"] body.sb-theme{--cork:#d2a672;--cork-dark:#9b7242;--frame:#8d633a;--frame-light:#a97c4d;background-color:var(--sb-page-light);background-image:radial-gradient(rgba(120,90,50,.10) 1px,transparent 1.3px);background-size:22px 22px}
+html:has(body.sb-theme){background:var(--bg)}
+.sb-theme :is(a,button,input,select,summary,textarea,[tabindex]):focus-visible{outline:3px solid var(--ring);outline-offset:3px}
+
+/* ---------- toolbar ---------- */
+.sb-theme .eyebrow{font:600 14px/1.3 var(--sb-display);letter-spacing:.16em;color:var(--sb-yellow)}
+[data-theme="light"] .sb-theme .eyebrow{color:var(--accent)}
+.sb-theme .toolbar-left h1{font:600 clamp(36px,5vw,56px)/1 var(--sb-display);letter-spacing:-.01em}
+.sb-theme .count-pill{padding:4px 14px;border:4px solid #fff;border-radius:999px;background:var(--sb-paper);color:var(--sb-ink);font:600 14px var(--sb-display);box-shadow:var(--sb-sticker-shadow)}
+.sb-theme .toolbar-hint{font:600 20px/1.2 var(--sb-hand);color:var(--text-secondary)}
+.sb-theme .search-field{--text:var(--sb-ink);--text-tertiary:var(--sb-ink-soft);height:44px;border:4px solid #fff;border-radius:999px;background:var(--sb-paper);color:var(--sb-ink);box-shadow:var(--sb-sticker-shadow)}
+.sb-theme .search-field:focus-within{border-color:#fff;box-shadow:0 0 0 3px var(--sb-ink),var(--sb-sticker-shadow)}
+.sb-theme .search-field kbd{border:2px solid rgba(42,32,48,.4);background:var(--sb-cream-2);color:var(--sb-ink)}
+.sb-theme .btn-primary{height:48px;padding:0 24px 0 18px;border:4px solid #fff;border-radius:999px;background:var(--sb-coral);color:var(--sb-ink);font:600 16px/1 var(--sb-display);box-shadow:0 4px 0 var(--sb-coral-deep),0 10px 14px -4px rgba(0,0,0,.45);transition:transform .15s var(--ease-out),box-shadow .15s var(--ease-out)}
+.sb-theme .btn-primary:hover{background:var(--sb-coral)}
+@media (hover:hover) and (pointer:fine){.sb-theme .btn-primary:hover{transform:translateY(-2px)}}
+.sb-theme .btn-primary:active{transform:scale(.97);box-shadow:0 2px 0 var(--sb-coral-deep)}
+
+/* ---------- the corkboard ---------- */
+.sb-theme .canvas{
+  margin:0 clamp(8px,2vw,24px) clamp(8px,2vw,24px);border:0;border-radius:22px;
+  background-color:var(--cork);
+  background-image:
+    radial-gradient(rgba(70,40,15,.30) 1px,transparent 1.7px),
+    radial-gradient(rgba(255,236,205,.26) 1.2px,transparent 2.2px),
+    radial-gradient(rgba(60,35,12,.20) 2px,transparent 3.2px),
+    radial-gradient(rgba(255,236,205,.14) 2.6px,transparent 3.8px);
+  background-size:17px 19px,23px 21px,41px 37px,57px 53px;
+  background-position:0 0,7px 5px,13px 9px,29px 21px;
+  box-shadow:inset 0 0 0 9px var(--frame),inset 0 0 0 11px var(--frame-light),inset 0 0 36px 12px rgba(0,0,0,.32),0 6px 0 rgba(0,0,0,.3);
+}
+.sb-theme .connection-line{stroke:#d9453a;stroke-width:3.5;stroke-dasharray:none;opacity:1;filter:drop-shadow(0 2px 1px rgba(0,0,0,.4))}
+.sb-theme .connection-line.connection-hover{stroke-width:5.5}
+.sb-theme .connection-hit:focus-visible{outline:3px solid #fff}
+
+/* ---------- sticky notes ---------- */
+.sb-theme .sticky{
+  --ink:var(--sb-ink);--ink-soft:#4a3d52;
+  border-radius:6px 6px 14px 6px;
+  background-image:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 46px);
+  box-shadow:0 2px 0 rgba(0,0,0,.12),0 12px 16px -6px rgba(0,0,0,.5),inset 0 0 0 1px rgba(0,0,0,.06);
+  rotate:var(--tilt,0deg);
+  transition:box-shadow 160ms ease,transform 160ms var(--ease-out),opacity 160ms ease,rotate 160ms var(--ease-out);
+}
+.sb-theme .sticky:nth-child(4n+1){--tilt:-1.6deg}
+.sb-theme .sticky:nth-child(4n+2){--tilt:1.2deg}
+.sb-theme .sticky:nth-child(4n+3){--tilt:-.7deg}
+.sb-theme .sticky:nth-child(4n){--tilt:2deg}
+.sb-theme .sticky.dragging{rotate:2.5deg}
+.sb-theme .sticky.editing{rotate:0deg;border-radius:6px 6px 14px 6px}
+@media (hover:hover) and (pointer:fine){.sb-theme .sticky:not(.editing):not(.dragging):hover{rotate:0deg}}
+.sb-theme .sticky:focus-visible,.sb-theme .sticky:focus-within{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 7px var(--sb-ink),0 12px 16px -6px rgba(0,0,0,.5)}
+.sb-theme .sticky.editing{box-shadow:0 0 0 3px var(--sb-ink),0 22px 36px rgba(0,0,0,.45)}
+.sb-theme .sticky.connect-source{box-shadow:0 0 0 4px #d9453a,0 16px 30px rgba(0,0,0,.4)}
+.sb-theme .canvas.connecting .sticky:not(.connect-source):hover{box-shadow:0 0 0 3px #fff,0 16px 30px rgba(0,0,0,.4)}
+
+/* Pushpin: a glossy coloured head. Decorative. */
+.sb-theme .sticky::before{
+  content:"";position:absolute;top:-9px;left:50%;width:20px;height:20px;margin-left:-10px;border-radius:50%;pointer-events:none;z-index:4;
+  background:radial-gradient(circle at 35% 30%,#fff 0 9%,var(--pin,var(--sb-coral)) 11% 64%,var(--pin-deep,var(--sb-coral-deep)) 66%);
+  box-shadow:0 5px 5px rgba(0,0,0,.4);
+}
+.sb-theme .sticky:nth-child(4n+1){--pin:var(--sb-coral);--pin-deep:var(--sb-coral-deep)}
+.sb-theme .sticky:nth-child(4n+2){--pin:var(--sb-teal);--pin-deep:var(--sb-teal-deep)}
+.sb-theme .sticky:nth-child(4n+3){--pin:var(--sb-green);--pin-deep:var(--sb-green-deep)}
+.sb-theme .sticky:nth-child(4n){--pin:var(--sb-lilac);--pin-deep:var(--sb-lilac-deep)}
+
+.sb-theme .sticky-title{font:600 1.15em/1.25 var(--sb-display);letter-spacing:0}
+.sb-theme .sticky-edited{font:600 16px/1 var(--sb-hand);color:var(--ink-soft)}
+.sb-theme .sticky-footer{border-top:2px dashed rgba(42,32,48,.22)}
+.sb-theme .swatch button{border:2px solid rgba(42,32,48,.55)}
+.sb-theme .sticky-title-input{font:600 16px/1.3 var(--sb-display);border-bottom:2px dashed rgba(42,32,48,.3)}
+.sb-theme .reveal-note{border:3px solid #fff;font:600 13px var(--sb-display);background:var(--sb-paper)}
+.sb-theme .sticky .actions .delete-note:hover{background:rgba(154,74,31,.16);color:#8a3b17}
+
+/* ---------- empty state, toast ---------- */
+.sb-theme .empty-card{--text:var(--sb-ink);--text-tertiary:var(--sb-ink-soft);background:var(--sb-paper);color:var(--sb-ink);border:4px solid #fff;border-radius:26px;box-shadow:var(--sb-sticker-shadow);transform:rotate(-1deg)}
+.sb-theme .empty-card strong{font:600 22px var(--sb-display);color:var(--sb-ink)}
+.sb-theme .empty-card span{color:var(--sb-ink-soft);font-size:14px}
+.sb-theme .empty-icon{background:var(--sb-yellow);border:3px solid var(--sb-ink);color:var(--sb-ink);box-shadow:0 3px 0 var(--sb-ink)}
+.sb-theme .toast{background:var(--sb-ink);color:#fff;border:3px solid #fff;border-radius:999px;font:600 14px var(--sb-display)}
+.sb-theme .toast.error{border-color:#fff;color:#fff}
+
+@media(max-width:760px){
+  .sb-theme .canvas{margin:0 8px 8px}
+  .sb-theme .toolbar-right{flex-wrap:wrap}
+  .sb-theme .search-field{flex:1 1 200px;min-width:0}
+}
+@media(prefers-reduced-motion:reduce){.sb-theme .sticky,.sb-theme .btn-primary{transition:none !important}}

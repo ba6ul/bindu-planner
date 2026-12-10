@@ -2,7 +2,7 @@ import {dimensions,dimensionIcon,documentState,sources,summary,nextReview,today}
 const ARROW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 export function mountGrowthOverview(main) {
   const section=document.createElement('section');section.className='dash-card growth-summary';section.setAttribute('aria-label','Personal growth dimensions');
-  section.innerHTML=`<div class="card-head"><div><span class="card-kicker">PERSONAL GROWTH</span><h3 class="card-title">Six dimensions. One direction.</h3></div><a class="growth-open" href="#growth">Open Growth ${ARROW}</a></div><div class="growth-summary-grid" id="growthSummary"></div><div class="growth-review" id="growthReviewHint" role="status"></div>`;
+  section.innerHTML=`<div class="card-head"><div><span class="card-kicker">PERSONAL GROWTH</span><h2 class="card-title">Six dimensions. One direction.</h2></div><a class="growth-open" href="#growth">Open Growth ${ARROW}</a></div><div class="growth-summary-grid" id="growthSummary"></div><div class="growth-review" id="growthReviewHint" role="status"></div>`;
   main.querySelector('.dash-score').after(section);
   section.addEventListener('click',event=>{const link=event.target.closest('[data-growth-dimension]');if(!link)return;const frame=document.getElementById('growth');const url=new URL(frame.dataset.src,location.href);url.hash=link.dataset.growthDimension;frame.src=url.href;});
 }
@@ -19,7 +19,7 @@ export function refreshGrowthOverview(habit) {
       const label=`${d.name}: ${pct===null?'no measured progress yet':`${pct}% SMART progress`}, ${plans.length?meta:'no long-term goals yet'}`;
       return `<a href="#growth" class="growth-dim${plans.length?'':' is-empty'}" data-growth-dimension="${d.id}" style="--tone:${d.color}" aria-label="${label}">
         <span class="growth-dim-icon">${dimensionIcon(d.id)}</span>
-        <span class="growth-dim-text"><span class="growth-dim-name">${d.name}</span><span class="growth-dim-meta">${meta}</span></span>
+        <span class="growth-dim-text"><span class="growth-dim-name" title="${d.name}">${d.name}</span><span class="growth-dim-meta">${meta}</span></span>
         <span class="growth-dim-score${pct===null?' is-empty':''}">${pct===null?'—':`${pct}<small>%</small>`}</span>
         <span class="growth-dim-track" aria-hidden="true"><span style="width:${pct??0}%"></span></span>
       </a>`;

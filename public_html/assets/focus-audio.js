@@ -21,7 +21,7 @@ export function mountFocusAudio(saved, persist) {
   function render() {
     $('soundSelectionCount').textContent = `${selected.length} track${selected.length === 1 ? '' : 's'} selected`;
     $('soundQueueHint').textContent = selected.length ? 'Plays in selection order · repeats continuously' : 'Choose tracks to build your loop';
-    $('soundNowPlaying').textContent = currentId ? tracks.get(currentId)?.name || '' : 'Your focus soundtrack';
+    $('soundNowPlaying').textContent = currentId ? tracks.get(currentId)?.name || '' : 'No track playing';
     $('soundPlaybackStatus').textContent = message || (playing ? 'Playing' : currentId ? 'Paused' : 'Ready when you are');
     $('play').textContent = playing ? 'Ⅱ Pause' : '▶ Play';
     $('play').disabled = !selected.length;

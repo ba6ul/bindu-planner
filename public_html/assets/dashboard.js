@@ -2,7 +2,7 @@ import './html-escape.js?v=issue19-1';
 import './goal-progress.js';
 import { refreshWeatherCard } from './weather.js?v=issue19-1';
 import { remainingSeconds } from './timer.mjs';
-import { mountGrowthOverview, refreshGrowthOverview } from './growth-overview.js?v=issue19-1';
+import { mountGrowthOverview, refreshGrowthOverview } from './growth-overview.js?v=polish-1';
 
 const readJson = (key) => {
   try { return JSON.parse(appStorage.getItem(key) || 'null'); } catch { return null; }
@@ -61,8 +61,17 @@ function smoothPath(points) {
 export function mountDashboard() {
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = 'assets/dashboard.css?v=motion-1';
+  stylesheet.href = 'assets/dashboard.css?v=polish-1';
   document.head.append(stylesheet);
+  // Scrapbook theme layer. Loaded after dashboard.css so it can re-map tokens; delete these lines to revert the look.
+  const scrapbook = document.createElement('link');
+  scrapbook.rel = 'stylesheet';
+  scrapbook.href = 'assets/theme-scrapbook.css?v=sb-5';
+  const scrapbookCore = document.createElement('link');
+  scrapbookCore.rel = 'stylesheet';
+  scrapbookCore.href = 'assets/scrapbook-core.css?v=sb-5';
+  document.head.append(scrapbookCore, scrapbook);
+  import('./theme-scrapbook.js?v=sb-5').catch(() => {});
   const nav = document.querySelector('.os-nav nav');
   const overview = document.createElement('a');
   overview.href = '#dashboard';
@@ -73,6 +82,16 @@ export function mountDashboard() {
   skip.className = 'skip-link';
   skip.href = '#dashboard-heading';
   skip.textContent = 'Skip to main content';
+  // A hash link would hit the hash router and switch to Overview from any other app,
+  // so move focus to whichever page is showing instead.
+  skip.addEventListener('click', event => {
+    event.preventDefault();
+    const page = [...document.querySelectorAll('body > main, body > iframe')].find(element => !element.hidden);
+    if (!page) return;
+    const target = page.id === 'dashboard' ? $('dashboard-heading') : page;
+    if (!target.hasAttribute('tabindex') && target.tagName !== 'IFRAME') target.tabIndex = -1;
+    target.focus();
+  });
   document.body.prepend(skip);
 
   const main = document.createElement('main');
@@ -123,19 +142,19 @@ export function mountDashboard() {
     </section>
 
     <section class="dash-row" aria-label="Focus and habit charts">
-      <article class="dash-card"><div class="card-head"><div><span class="card-kicker">FOCUS · LAST 14 DAYS</span><h3 class="card-title">Deep-work minutes</h3></div><div class="card-extra"><strong id="focus-14-total">0</strong>min total</div></div><div id="focus-chart" class="rise"></div></article>
-      <article class="dash-card"><div class="card-head"><div><span class="card-kicker">HABITS · LAST 14 DAYS</span><h3 class="card-title">Completion rate</h3></div><div class="card-extra"><strong id="habit-14-avg">0%</strong>avg daily</div></div><div id="habit-chart" class="rise"></div></article>
+      <article class="dash-card"><div class="card-head"><div><span class="card-kicker">FOCUS · LAST 14 DAYS</span><h2 class="card-title">Deep-work minutes</h2></div><div class="card-extra"><strong id="focus-14-total">0</strong>min total</div></div><div id="focus-chart" class="rise"></div></article>
+      <article class="dash-card"><div class="card-head"><div><span class="card-kicker">HABITS · LAST 14 DAYS</span><h2 class="card-title">Completion rate</h2></div><div class="card-extra"><strong id="habit-14-avg">0%</strong>avg daily</div></div><div id="habit-chart" class="rise"></div></article>
     </section>
 
     <section class="dash-row two" aria-label="Habit heatmap and insights">
-      <article class="dash-card"><div class="card-head"><div><span class="card-kicker">STREAK MAP · 16 WEEKS</span><h3 class="card-title">Habit streak</h3></div><div class="card-extra" id="heat-extra"></div></div><div class="heat-wrap"><div class="heat-cells" id="heat-grid" role="img" aria-label="Daily habit completion for the last sixteen weeks"></div></div><div class="heat-legend"><span>Less</span><i class="level-0"></i><i class="level-1"></i><i class="level-2"></i><i class="level-3"></i><i class="level-4"></i><span>More</span></div></article>
-      <article class="dash-card"><div class="card-head"><div><span class="card-kicker">INSIGHTS</span><h3 class="card-title">Signals worth knowing</h3></div></div><div class="insight-list" id="insight-list"></div></article>
+      <article class="dash-card"><div class="card-head"><div><span class="card-kicker">STREAK MAP · 16 WEEKS</span><h2 class="card-title">Habit streak</h2></div><div class="card-extra" id="heat-extra"></div></div><div class="heat-wrap"><div class="heat-cells" id="heat-grid" role="img" aria-label="Daily habit completion for the last sixteen weeks"></div></div><div class="heat-legend"><span>Less</span><i class="level-0"></i><i class="level-1"></i><i class="level-2"></i><i class="level-3"></i><i class="level-4"></i><span>More</span></div></article>
+      <article class="dash-card"><div class="card-head"><div><span class="card-kicker">INSIGHTS</span><h2 class="card-title">Signals worth knowing</h2></div></div><div class="insight-list" id="insight-list"></div></article>
     </section>
 
     <section class="dash-row tri" aria-label="Goals, workflow and finance">
-      <article class="dash-card"><div class="card-head"><div><span class="card-kicker">TARGETS</span><h3 class="card-title">Goal progress</h3></div></div><div id="goal-list"></div></article>
-      <article class="dash-card"><div class="card-head"><div><span class="card-kicker">WORKFLOW</span><h3 class="card-title">Kanban load</h3></div></div><div id="flow-body"></div></article>
-      <article class="dash-card"><div class="card-head"><div><span class="card-kicker">FINANCE · CURRENT PERIOD</span><h3 class="card-title">Spend watch</h3></div></div><div id="fin-body"></div></article>
+      <article class="dash-card"><div class="card-head"><div><span class="card-kicker">TARGETS</span><h2 class="card-title">Goal progress</h2></div></div><div id="goal-list"></div></article>
+      <article class="dash-card"><div class="card-head"><div><span class="card-kicker">WORKFLOW</span><h2 class="card-title">Kanban load</h2></div></div><div id="flow-body"></div></article>
+      <article class="dash-card"><div class="card-head"><div><span class="card-kicker">FINANCE · CURRENT PERIOD</span><h2 class="card-title">Spend watch</h2></div></div><div id="fin-body"></div></article>
     </section>
 
     <nav class="dash-launch" aria-label="Applications">
@@ -334,6 +353,10 @@ export async function refreshDashboard() {
 
   // ── finance ────────────────────────────────────────────────────────
   renderFinance();
+
+  // Hand the loaded data to the theme layer (next-thing note, comebacks). Read-only.
+  globalThis.lifeOsToday = { today, habits, logs, habitsOk, cards: allCards, goals: goalProgress, focusByDay, todayMin };
+  dispatchEvent(new CustomEvent('life-today', { detail: globalThis.lifeOsToday }));
 }
 
 function scoreMessage(score, todayMin, todayPct) {
@@ -421,7 +444,7 @@ function renderFocusChart(today, focusByDay) {
   }
   let labels = '';
   days.forEach((d, i) => {
-    if (i % 2 === 1 && i !== days.length - 1) return;
+    if (i % 2 === 0) return; // label every other day so today is always the last, evenly spaced label
     labels += `<text class="sv-x" x="${x(i)}" y="${H - 8}" text-anchor="middle">${weekdayShort(d.key)}</text>`;
   });
   let dots = '';
@@ -430,10 +453,10 @@ function renderFocusChart(today, focusByDay) {
     dots += `<circle class="sv-dot" cx="${x(i).toFixed(1)}" cy="${y(d.minutes).toFixed(1)}" r="3"><title>${weekdayShort(d.key)} ${number(d.minutes)} min</title></circle>`;
   });
   wrap.innerHTML = days.some(d => d.minutes > 0) ? `
-    <svg class="sv-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Focused minutes per day for the last fourteen days">
+    <svg class="sv-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Focused minutes per day for the last fourteen days: ${number(total)} minutes in total">
       <defs><linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".28"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
       ${grid}<path class="sv-area" d="${area}"/><path class="sv-line" d="${line}"/>${dots}${labels}
-    </svg>` : `<div class="chart-empty rise">No focus sessions in the last 14 days.<br>Start one from the Focus app to see the curve grow.</div>`;
+    </svg>` : `<div class="chart-empty">No focus sessions in the last 14 days.<br>Start one from the Focus app to see the curve grow.</div>`;
 }
 
 function renderHabitChart(today, completion, totalHabits, habitAvg, habitsOk) {
@@ -459,7 +482,7 @@ function renderHabitChart(today, completion, totalHabits, habitAvg, habitsOk) {
     const fill = d.pct > 0 ? `var(--accent)` : `var(--surface-2)`;
     const stroke = d.pct > 0 ? `var(--accent)` : `var(--border)`;
     bars += `<rect class="sv-bar" x="${(cx - barW / 2).toFixed(1)}" y="${yy.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${fill}" stroke="${stroke}" stroke-width="${d.pct > 0 ? 0 : 1}"><title>${weekdayShort(d.key)} ${number(Math.round(d.pct))}% complete</title></rect>`;
-    if (i % 2 === 1 && i !== days.length - 1) return;
+    if (i % 2 === 0) return; // label every other day so today is always the last, evenly spaced label
     labels += `<text class="sv-x" x="${cx}" y="${H - 8}" text-anchor="middle">${weekdayShort(d.key)}</text>`;
   });
   for (let level = 0; level <= 4; level++) {
@@ -467,9 +490,9 @@ function renderHabitChart(today, completion, totalHabits, habitAvg, habitsOk) {
     bars = `<line class="sv-gridline" x1="${padL}" y1="${yy.toFixed(1)}" x2="${W - padR}" y2="${yy.toFixed(1)}"/><text class="sv-y" x="${padL - 14}" y="${yy + 3}">${level === 0 ? 0 : level * 25}</text>` + bars;
   }
   wrap.innerHTML = totalHabits ? `
-    <svg class="sv-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Daily habit completion percentage for the last fourteen days">
+    <svg class="sv-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Daily habit completion percentage for the last fourteen days: ${number(Math.round(habitAvg))}% on average">
       ${bars}${labels}
-    </svg>` : `<div class="chart-empty rise">No habits yet.<br>Add your first habit in Habittify to unlock the completion curve.</div>`;
+    </svg>` : `<div class="chart-empty">No habits yet.<br>Add your first habit in Habittify to unlock the completion curve.</div>`;
 }
 
 function renderHeatmap(today, completion, totalHabits, habitsOk) {
@@ -497,6 +520,7 @@ function renderHeatmap(today, completion, totalHabits, habitsOk) {
   }
   grid.innerHTML = habitsOk ? cells : `<div class="empty-sm" style="grid-column:1/-1">Unable to load habit history. Refresh to retry.</div>`;
   set('heat-extra', made ? `${number(made)} strong days` : '');
+  grid.setAttribute('aria-label', `Daily habit completion for the last sixteen weeks${habitsOk ? `: ${number(made)} strong day${made === 1 ? '' : 's'}` : ''}`);
 }
 
 function renderInsights(today, focusByDay, habitsOk, todayDone, totalHabits, history) {
@@ -526,8 +550,17 @@ function renderInsights(today, focusByDay, habitsOk, todayDone, totalHabits, his
     insights.push({ icon: icoCheck, title: `${number(todayDone)} of ${number(totalHabits)} habits today`, text: todayDone === totalHabits && totalHabits > 0 ? 'Perfect day — every habit checked. Bank it.' : 'Small, repeatable wins compound faster than occasional grand gestures.' });
   }
 
-  list.innerHTML = insights.slice(0, 4).map((item, i) =>
-    `<div class="insight-item rise" style="animation-delay:${i * 60}ms"><span class="insight-dot" aria-hidden="true">${item.icon}</span><div><strong>${esc(item.title)}</strong><span>${esc(item.text)}</span></div></div>`
+  // Refreshes run every minute and on every focus or storage change. Animate the first
+  // render only, and leave the DOM alone when nothing changed, so the list does not re-fade.
+  const items = insights.slice(0, 4).map(item =>
+    `<span class="insight-dot" aria-hidden="true">${item.icon}</span><div><strong>${esc(item.title)}</strong><span>${esc(item.text)}</span></div>`
+  );
+  const signature = items.join('');
+  if (list.dataset.rendered === signature) return;
+  const first = !list.hasChildNodes();
+  list.dataset.rendered = signature;
+  list.innerHTML = items.map((inner, i) =>
+    `<div class="insight-item${first ? ' rise' : ''}"${first ? ` style="animation-delay:${i * 60}ms"` : ''}>${inner}</div>`
   ).join('');
 }
 
@@ -556,7 +589,7 @@ function renderGoalList(goalProgress, today) {
       else chip = `<span class="chip ok">${days}d left</span>`;
     }
     return `<div class="goal-row">
-      <div class="goal-head"><span class="goal-name">${esc(goal.title)}<span class="goal-cat">${esc(goal.category || 'General')}${total ? ` · ${done ?? "—"}/${total} ${goal.progressSource === "habit" ? "days" : "tasks"}` : ''}</span></span><span class="goal-pct">${pct===null?"—":number(Math.round(pct))+"%"}</span></div>
+      <div class="goal-head"><span class="goal-name" title="${esc(goal.title)}">${esc(goal.title)}<span class="goal-cat">${esc(goal.category || 'General')}${total ? ` · ${done ?? "—"}/${total} ${goal.progressSource === "habit" ? "days" : "tasks"}` : ''}</span></span><span class="goal-pct">${pct===null?"—":number(Math.round(pct))+"%"}</span></div>
       <span class="goal-track"><span class="goal-fill" data-w="${clamp(pct)}"></span></span>
       <span class="goal-meta"><span>${esc(goal.metric)}</span>${chip}</span>
     </div>`;

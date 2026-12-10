@@ -1,0 +1,96 @@
+/* Scrapbook theme: Focus page. Needs scrapbook-core.css. Scoped to .focus-page, so nothing else changes.
+   Focus is teal. The living sky keeps its day and night timing but is redrawn as flat paper cut-outs.
+   The timer is a teal board-game panel with a chunky clock tile; the soundtrack and settings are taped paper cards.
+   Remove the two links in index.html to revert. */
+
+.focus-page{--ring:var(--sb-ink)}
+.focus-page :is(a,button,input,select,summary,[tabindex]):focus-visible{outline:3px solid var(--sb-ink);outline-offset:3px;box-shadow:0 0 0 6px rgba(255,255,255,.85)}
+
+/* ---------- the scene: flat paper cut-outs ---------- */
+.focus-page .scene-sky{background:#2a2550}
+.focus-page .scene-day{background:#7fd0f2}
+.focus-page .scene-warm{background:#ff9a5c;mix-blend-mode:soft-light}
+.focus-page .scene-glow,.focus-page .scene-shade{display:none}
+.focus-page .scene-cloud{filter:none;background:#fff;box-shadow:0 6px 0 rgba(0,0,0,.14);opacity:calc(.55 + var(--day-blend)*.4)}
+.focus-page .scene-cloud::before{content:"";position:absolute;left:18%;bottom:40%;width:38%;height:170%;border-radius:50%;background:#fff}
+.focus-page .scene-sun{background:var(--sb-yellow);border:5px solid #fff;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.focus-page .scene-moon{background:radial-gradient(circle at 64% 36%,#e6dcb8 0 8px,transparent 9px),radial-gradient(circle at 34% 66%,#e6dcb8 0 6px,transparent 7px),var(--sb-cream-hi);border:5px solid #fff;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.focus-page .scene-hill.h1{background:var(--sb-green-light);box-shadow:none;border-top:6px solid #fff}
+.focus-page .scene-hill.h2{background:var(--sb-green-deep);box-shadow:none;border-top:6px solid rgba(255,255,255,.9)}
+.focus-page .scene-grass .sc0{fill:var(--sb-green)}
+.focus-page .scene-grass .sc1{fill:var(--sb-green-light)}
+.focus-page .scene-grass .sc2{fill:var(--sb-green-ink-2)}
+
+/* ---------- heading: a paper banner, readable over any sky ---------- */
+.focus-page .page-heading h1{display:inline-block;margin:0;padding:10px 28px 12px;border:5px solid #fff;border-radius:24px;background:var(--sb-paper);color:var(--sb-ink);
+  font:600 clamp(28px,4.4vw,46px)/1.1 var(--sb-display);letter-spacing:-.005em;transform:rotate(-1.2deg);box-shadow:var(--sb-sticker-shadow)}
+
+/* ---------- panels ---------- */
+.focus-page .panel{-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:26px;box-shadow:0 7px 0 rgba(0,0,0,.3),0 18px 26px -12px rgba(0,0,0,.55)}
+.focus-page .panel::before{display:none}
+
+/* Timer: teal board-game panel with ink text. */
+.focus-page .timer-panel{
+  --surface:var(--sb-teal);--surface-2:rgba(42,32,48,.14);--border:rgba(42,32,48,.4);--border-strong:rgba(42,32,48,.6);
+  --text:var(--sb-ink);--text-secondary:var(--sb-ink);--text-tertiary:var(--sb-ink-dim);--accent:var(--sb-ink);--accent-soft:rgba(255,255,255,.55);
+  background:var(--sb-teal);color:var(--sb-ink);border:3px solid var(--sb-teal-deep);box-shadow:0 7px 0 var(--sb-teal-deep),0 18px 26px -10px rgba(0,0,0,.55);
+}
+.focus-page .modes{gap:8px;flex-wrap:wrap;justify-content:center;background:none;border:0}
+.focus-page .modes button{min-height:44px;padding:8px 20px;border:3px solid transparent;border-radius:999px;background:rgba(255,255,255,.4);color:var(--sb-ink);font:600 15px/1.1 var(--sb-display);transition:transform .15s var(--ease-out)}
+.focus-page .modes button[aria-pressed="true"]{background:var(--sb-yellow);border-color:#fff;color:var(--sb-ink);box-shadow:0 4px 0 var(--sb-yellow-deep)}
+.focus-page .modes button:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.focus-page .modes button:hover{background:rgba(255,255,255,.6);color:var(--sb-ink)}.focus-page .modes button[aria-pressed="true"]:hover{background:var(--sb-yellow)}}
+/* The clock is a chunky game-score tile. */
+.focus-page #clock{width:fit-content;max-width:100%;margin-inline:auto;padding:4px 30px 8px;border:5px solid var(--sb-ink);border-radius:28px;background:var(--sb-paper);color:var(--sb-ink);
+  font:600 clamp(56px,9vw,100px)/1.05 var(--sb-display);letter-spacing:0;font-variant-numeric:tabular-nums;box-shadow:0 8px 0 var(--sb-ink)}
+.focus-page #cycle{font:700 26px/1 var(--sb-hand);color:var(--sb-ink)}
+.focus-page #status{color:var(--sb-ink);font-size:15px;font-weight:500}
+.focus-page .primary-btn{min-height:56px;padding:12px 34px;border:4px solid #fff;border-radius:999px;background:var(--sb-coral);color:var(--sb-ink);font:600 20px/1.1 var(--sb-display);
+  box-shadow:0 5px 0 var(--sb-coral-deep),0 12px 16px -4px rgba(0,0,0,.4);transition:transform .15s var(--ease-out),box-shadow .15s var(--ease-out)}
+.focus-page .primary-btn:hover{background:var(--sb-coral)}
+@media (hover:hover) and (pointer:fine){.focus-page .primary-btn:hover{transform:translateY(-2px)}}
+.focus-page .primary-btn:active{transform:scale(.97);box-shadow:0 2px 0 var(--sb-coral-deep)}
+.focus-page #reset{width:56px;height:56px;border:4px solid #fff;border-radius:50%;background:var(--sb-paper);color:var(--sb-ink);font:700 22px/1 var(--sb-display);box-shadow:0 5px 0 rgba(42,32,48,.4)}
+.focus-page #reset:active{transform:scale(.94)}
+
+/* Focus tags: sticker pills; the picked one gets a heavy outline. */
+.focus-page .tag-pill{min-height:36px;padding:5px 14px;border:3px solid #fff;border-radius:999px;background:var(--sb-paper);color:var(--sb-ink);font:600 14px var(--sb-display);box-shadow:0 2px 4px rgba(0,0,0,.25)}
+.focus-page .tag-dot{width:12px;height:12px;border:2px solid var(--sb-ink)}
+.focus-page .tag-pill[aria-pressed="true"]{background:#fff;color:var(--sb-ink);border-color:var(--sb-ink);box-shadow:0 3px 0 var(--tag)}
+.focus-page .tag-add{border:3px dashed rgba(42,32,48,.6);background:rgba(255,255,255,.35);box-shadow:none;color:var(--sb-ink)}
+.focus-page .tag-form{--surface:var(--sb-paper);--text:var(--sb-ink);--text-secondary:var(--sb-ink-soft);--text-tertiary:var(--sb-ink-soft);--border:var(--sb-line);--danger:var(--sb-clay);--accent:var(--sb-green-ink);
+  background:var(--sb-paper);color:var(--sb-ink);border:5px solid #fff;border-radius:22px;box-shadow:0 8px 0 rgba(0,0,0,.25),0 22px 32px rgba(0,0,0,.45)}
+.focus-page .tag-form input[type=text],.focus-page .tag-form #tagName{border:2px solid var(--sb-line-input);border-radius:12px;background:#fff;color:var(--sb-ink)}
+.focus-page .tag-actions button{min-height:40px;border:3px solid var(--sb-ink);background:#fff;color:var(--sb-ink);font:600 14px var(--sb-display)}
+.focus-page .tag-actions #tagSave{background:var(--sb-green);border-color:var(--sb-ink);color:var(--sb-ink)}
+.focus-page .tag-actions #tagDelete{color:var(--sb-clay);border-color:var(--sb-clay)}
+
+/* Today's totals: two little domino tiles. */
+.focus-page .session-stats{border-top:3px dashed rgba(42,32,48,.4);gap:16px}
+.focus-page .session-stats strong{font:600 32px/1.1 var(--sb-display);color:var(--sb-ink)}
+.focus-page .session-stats span{color:var(--sb-ink);font-size:13px;font-weight:600}
+
+/* Soundtrack and settings: taped paper cards. */
+.focus-page .sound-panel,.focus-page .panel.settings{
+  --surface:var(--sb-paper);--surface-2:var(--sb-cream-2);--border:var(--sb-line);--border-strong:var(--sb-line-strong);--text:var(--sb-ink);--text-secondary:var(--sb-ink-soft);--text-tertiary:var(--sb-ink-soft);--accent:var(--sb-green-ink);--accent-soft:rgba(8,106,73,.14);--danger:var(--sb-clay);
+  background:var(--sb-paper);color:var(--sb-ink);border:4px solid #fff;
+}
+.focus-page .sound-panel{position:relative}
+.focus-page .sound-panel::after{content:"";position:absolute;left:50%;top:-18px;width:118px;height:30px;margin-left:-59px;transform:rotate(-3deg);pointer-events:none;
+  background:repeating-linear-gradient(135deg,rgba(255,255,255,.75) 0 7px,rgba(255,140,160,.62) 7px 14px);box-shadow:0 1px 3px rgba(0,0,0,.25);
+  clip-path:polygon(0 8%,4% 0,8% 10%,12% 0,16% 8%,100% 0,96% 100%,92% 90%,88% 100%,84% 90%,80% 100%,0 92%)}
+.focus-page .sound-panel .eyebrow{font:600 14px/1.3 var(--sb-display);letter-spacing:.14em;color:var(--sb-green-ink)}
+.focus-page .sound-player strong{font:600 17px/1.3 var(--sb-display)}
+.focus-page .sound-playback-controls button{min-height:44px;border:3px solid var(--sb-ink);border-radius:999px;background:#fff;color:var(--sb-ink);font:600 15px var(--sb-display);box-shadow:0 3px 0 var(--sb-ink)}
+.focus-page .sound-playback-controls #play{background:var(--sb-green);color:var(--sb-ink)}
+.focus-page .sound-playback-controls button:active{transform:scale(.97)}
+.focus-page .sound-picker{border:3px dashed var(--sb-line-strong);border-radius:14px}
+.focus-page .sound-volume input[type=range]{accent-color:var(--sb-green-deep)}
+.focus-page .upload{border:3px dashed var(--sb-line-strong);border-radius:14px;color:var(--sb-ink);font-weight:600}
+.focus-page .panel.settings summary{font:600 16px var(--sb-display)}
+.focus-page .panel.settings input{border:2px solid var(--sb-line-input);border-radius:12px;background:#fff;color:var(--sb-ink)}
+.focus-page .panel.settings #saveSettings{min-height:44px;border:3px solid var(--sb-ink);border-radius:999px;background:var(--sb-yellow);color:var(--sb-ink);font:600 15px var(--sb-display);box-shadow:0 3px 0 var(--sb-ink)}
+
+@media (pointer:coarse){.focus-page #reset{min-width:56px}}
+@media(max-width:900px){.focus-page .page-heading h1{padding:8px 20px 10px}}
+@media(prefers-reduced-motion:reduce){.focus-page .primary-btn,.focus-page .modes button{transition:none !important}}

@@ -1,0 +1,109 @@
+/* Scrapbook theme: Kanban page. Needs scrapbook-core.css.
+   Work is coral: each list is a chunky coral board-game panel and each card is a paper note on it.
+   Finished cards get a DONE stamp. A past due date is shown as a gentle yellow sticker, never red.
+   Layered on assets/styles/style.css; remove the two links and the body class in kanban/index.html to revert. */
+
+body.sb-theme{
+  --ring:var(--sb-focus);
+  --surface-3:#3d3844;--card-hover:#34303b;--accent-hover:#2fb67f;
+  --shadow-card:0 5px 0 rgba(0,0,0,.35);--shadow-drag:0 18px 30px rgba(0,0,0,.5);
+  background:var(--bg);color:var(--text);
+}
+[data-theme="light"] body.sb-theme{
+  --surface-3:#e7d8b8;--card-hover:#fff;--accent-hover:#065a3d;
+  --shadow-card:0 4px 0 rgba(120,90,50,.25);--shadow-drag:0 18px 30px rgba(60,40,20,.35);
+  background-color:var(--sb-page-light);background-image:radial-gradient(rgba(120,90,50,.10) 1px,transparent 1.3px);background-size:22px 22px;
+}
+.sb-theme .aurora{display:none}
+.sb-theme :is(a,button,input,select,summary,textarea,[tabindex]):focus-visible{outline:3px solid var(--ring);outline-offset:3px}
+.sb-theme .column :is(a,button,summary):focus-visible,.sb-theme :is(dialog,.card) :is(a,button,input,select,summary,textarea):focus-visible{--ring:var(--sb-ink)}
+
+/* ---------- toolbar and board tabs ---------- */
+.sb-theme .board-toolbar{background:transparent;border-bottom:3px dashed var(--border-strong);padding:16px 24px 12px}
+.sb-theme .board-toolbar h1{font:600 clamp(24px,3vw,32px)/1.1 var(--sb-display);letter-spacing:0;color:var(--text)}
+.sb-theme .board-tab-group{border:3px solid transparent;border-radius:16px;background:transparent}
+.sb-theme .board-tab{font:600 14px var(--sb-display);color:var(--text-secondary);border-radius:12px;background:transparent;border-color:transparent}
+.sb-theme .board-tab:hover{background:var(--surface-2);color:var(--text)}
+.sb-theme .board-tab-group.active{background:var(--sb-coral);border-color:#fff;box-shadow:0 3px 0 var(--sb-coral-deep),0 8px 12px -6px rgba(0,0,0,.4)}
+.sb-theme .board-tab-group.active .board-tab,.sb-theme .board-tab-group.active .board-settings,.sb-theme .board-tab-group.active .tab-close{color:var(--sb-ink);background:transparent;border-color:transparent}
+.sb-theme .board-add-tab{font:600 14px var(--sb-display);color:var(--text-secondary)}
+.sb-theme .board-main{background:transparent}
+.sb-theme .board-summary{font:600 13px var(--sb-display);color:var(--sb-ink);background:var(--sb-paper);border:4px solid #fff;border-radius:999px;box-shadow:var(--sb-sticker-shadow)}
+
+/* ---------- lists: coral panels ---------- */
+.sb-theme .column{
+  --surface:var(--sb-coral);--surface-2:rgba(42,32,48,.14);--border:rgba(42,32,48,.4);--border-strong:rgba(42,32,48,.6);
+  --text:var(--sb-ink);--text-secondary:var(--sb-ink);--text-tertiary:var(--sb-ink-dim);--accent:var(--sb-ink);--accent-soft:rgba(255,255,255,.45);
+  background:var(--sb-coral);color:var(--sb-ink);border:3px solid var(--sb-coral-deep);border-radius:24px;
+  box-shadow:0 7px 0 var(--sb-coral-deep),0 16px 22px -10px rgba(0,0,0,.5);
+}
+.sb-theme .column-header{border-bottom:3px dashed rgba(42,32,48,.35)}
+.sb-theme .column-title{font:600 18px/1.2 var(--sb-display);color:var(--sb-ink)}
+.sb-theme .column-count{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 6px;border-radius:9px;background:var(--sb-paper);border:3px solid var(--sb-ink);box-shadow:0 2px 0 var(--sb-ink);font:600 13px var(--sb-display);color:var(--sb-ink)}
+.sb-theme .column .icon-btn,.sb-theme .column-actions{background:transparent;border-color:transparent;color:var(--sb-ink);border-radius:12px}
+.sb-theme .column-footer{border-top:3px dashed rgba(42,32,48,.35)}
+.sb-theme .add-card-btn{min-height:44px;border:3px dashed rgba(42,32,48,.55);border-radius:14px;color:var(--sb-ink);font:600 14px var(--sb-display);justify-content:center}
+.sb-theme .add-card-btn:hover{background:rgba(255,255,255,.35);border-color:var(--sb-ink);color:var(--sb-ink)}
+.sb-theme .add-column-card{border:3px dashed var(--border-strong);border-radius:24px;background:transparent}
+.sb-theme .add-column-btn{color:var(--text);font:600 15px var(--sb-display)}
+
+/* ---------- cards: paper notes ---------- */
+.sb-theme .card{
+  --surface:var(--sb-paper);--surface-2:var(--sb-cream-2);--surface-3:var(--sb-cream-2);--border:var(--sb-line);--border-strong:var(--sb-line-strong);
+  --text:var(--sb-ink);--text-secondary:var(--sb-ink-soft);--text-tertiary:var(--sb-ink-soft);--accent:var(--sb-green-ink);--accent-soft:rgba(8,106,73,.12);
+  position:relative;background:var(--sb-paper);color:var(--sb-ink);border:3px solid #fff;border-radius:16px;
+  box-shadow:0 3px 0 rgba(42,32,48,.35),0 8px 12px -6px rgba(0,0,0,.4);
+  transition:transform .15s var(--ease-out),box-shadow .15s var(--ease-out);
+}
+@media (hover:hover) and (pointer:fine){.sb-theme .card:hover{border-color:#fff;transform:translateY(-2px);box-shadow:0 5px 0 rgba(42,32,48,.35),0 12px 14px -6px rgba(0,0,0,.4)}}
+.sb-theme .card:active{transform:scale(.985)}
+.sb-theme .card.dragging{transform:rotate(2deg)}
+.sb-theme .card-title{font:600 15px/1.4 var(--sb-display);color:var(--sb-ink)}
+.sb-theme .card-desc{color:var(--sb-ink-soft);font-size:13px}
+.sb-theme .card-menu summary,.sb-theme .card .icon-btn{color:var(--sb-ink)}
+.sb-theme .priority-dot{flex:none;width:13px;height:13px;margin-top:5px;border:2px solid var(--sb-ink);box-sizing:border-box}
+.sb-theme .priority-dot.priority-low{background:var(--sb-green)}
+.sb-theme .priority-dot.priority-medium{background:var(--sb-yellow)}
+.sb-theme .priority-dot.priority-high{background:var(--sb-coral)}
+.sb-theme .label-tag{border:2px solid #fff;border-radius:999px;padding:3px 10px;font:600 12px var(--sb-display);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sb-theme .due-badge,.sb-theme .checklist-badge{border:2px dashed rgba(42,32,48,.4);border-radius:10px;background:var(--sb-cream-2);color:var(--sb-ink);font-weight:600}
+.sb-theme .due-badge.due-today{background:var(--sb-yellow);border-style:solid;border-color:var(--sb-ink);color:var(--sb-ink)}
+/* Past due is a nudge, not an alarm: same yellow family, no red. */
+.sb-theme .due-badge.overdue{background:var(--sb-note);border-style:solid;border-color:rgba(42,32,48,.6);color:var(--sb-ink)}
+.sb-theme .card-actions-menu,.sb-theme .column-actions-menu{
+  --surface:var(--sb-paper);--surface-2:var(--sb-cream-2);--border:var(--sb-line);--text:var(--sb-ink);--text-secondary:var(--sb-ink-soft);--danger:var(--sb-clay);
+  background:var(--sb-paper);color:var(--sb-ink);border:3px solid #fff;border-radius:14px;box-shadow:0 8px 0 rgba(0,0,0,.25),0 18px 26px rgba(0,0,0,.4)}
+.sb-theme .menu-danger{color:var(--danger)}
+
+/* Finished cards: a stamp, and nothing else changes. */
+.sb-theme .column[data-stage="done"] .card::after{
+  content:"DONE";position:absolute;right:12px;bottom:10px;padding:1px 9px;pointer-events:none;
+  font:700 14px/1.4 var(--sb-display);letter-spacing:.14em;color:var(--sb-green-ink-2);border:3px solid var(--sb-green-ink-2);border-radius:8px;
+  background:rgba(255,255,255,.75);transform:rotate(-8deg);box-shadow:0 0 0 2px rgba(255,255,255,.75);
+}
+.sb-theme .column[data-stage="done"] .card{padding-bottom:40px}
+
+.sb-theme .empty-board h3{font:600 22px var(--sb-display);color:var(--text)}
+
+/* ---------- dialogs ---------- */
+/* Small dialogs are paper cards. The big card editor has its own dark panels, so it keeps the theme tokens
+   (charcoal in dark mode, paper in light mode) and only gets the sticker border and fonts. */
+.sb-theme :is(.board-modal,.move-card-modal){
+  --surface:var(--sb-paper);--surface-2:var(--sb-cream-2);--surface-3:#e7d8b8;--border:var(--sb-line);--border-strong:var(--sb-line-strong);
+  --text:var(--sb-ink);--text-secondary:var(--sb-ink-soft);--text-tertiary:var(--sb-ink-faint);--accent:var(--sb-green-ink);--accent-soft:rgba(8,106,73,.12);--danger:var(--sb-clay);--danger-soft:rgba(154,74,31,.12);
+  background:var(--sb-paper);color:var(--sb-ink);
+}
+.sb-theme :is(.board-modal,.card-modal,.move-card-modal){border:5px solid #fff;border-radius:26px;box-shadow:0 12px 0 rgba(0,0,0,.3),0 30px 50px rgba(0,0,0,.5)}
+.sb-theme :is(.board-modal,.card-modal,.move-card-modal) :is(h1,h2,h3){font-family:var(--sb-display);letter-spacing:0}
+.sb-theme :is(.board-modal,.move-card-modal) .input,.sb-theme :is(.board-modal,.move-card-modal) .field{border:2px solid var(--sb-line-input);border-radius:14px;background:#fff;color:var(--sb-ink)}
+.sb-theme :is(.btn-primary,.btn-ghost){min-height:44px;border-radius:999px;font:600 15px/1.1 var(--sb-display);transition:transform .15s var(--ease-out),box-shadow .15s var(--ease-out)}
+.sb-theme .btn-primary{background:var(--sb-coral);color:var(--sb-ink);border:4px solid #fff;box-shadow:0 4px 0 var(--sb-coral-deep)}
+.sb-theme .btn-ghost{background:#fff;color:var(--sb-ink);border:3px solid var(--sb-ink);box-shadow:0 3px 0 var(--sb-ink)}
+.sb-theme .btn-ghost.btn-danger{color:var(--danger);border-color:var(--danger);box-shadow:0 3px 0 var(--danger)}
+.sb-theme :is(.btn-primary,.btn-ghost):active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.sb-theme :is(.btn-primary,.btn-ghost):hover{transform:translateY(-2px)}}
+.sb-theme .toast{background:var(--sb-ink);color:#fff;border:3px solid #fff;border-radius:999px;font:600 14px var(--sb-display)}
+
+@media (pointer:coarse){.sb-theme .card-menu summary{min-width:44px;min-height:44px}}
+@media(max-width:700px){.sb-theme .board-toolbar{padding:14px 14px 10px}}
+@media(prefers-reduced-motion:reduce){.sb-theme .card,.sb-theme :is(.btn-primary,.btn-ghost){transition:none !important}}

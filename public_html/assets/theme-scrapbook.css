@@ -1,0 +1,110 @@
+/* Sticker-scrapbook theme: Today screen.
+   Needs scrapbook-core.css (tokens and components). Scoped to .dashboard so other pages are untouched.
+   Remove the links in dashboard.js to go back to the previous look. */
+
+/* ---------- page backdrop: charcoal with leaves (dark), warm paper (light) ---------- */
+body:has(#dashboard:not([hidden])){background:var(--sb-page-dark)}
+body:has(#dashboard:not([hidden]))::before{display:none}
+[data-theme="light"] body:has(#dashboard:not([hidden])){
+  background-color:var(--sb-page-light);
+  background-image:radial-gradient(rgba(120,90,50,.10) 1px,transparent 1.3px);
+  background-size:22px 22px;
+}
+.sb-leaves{position:fixed;top:64px;right:0;width:min(560px,48vw);height:96px;z-index:-1;pointer-events:none;overflow:hidden}
+.sb-leaves svg{display:block;width:100%;height:100%}
+@media(max-width:900px){.sb-leaves{display:none}}
+.sb-leaves .la{fill:var(--sb-leaf-a)} .sb-leaves .lb{fill:var(--sb-leaf-b)} .sb-leaves .lc{fill:var(--sb-leaf-c)}
+[data-theme="light"] .sb-leaves{opacity:.55}
+
+/* One focus ring for the whole theme, readable on charcoal, paper and coloured tiles alike. */
+.dashboard a:focus-visible,.dashboard button:focus-visible{outline:3px solid var(--sb-focus);outline-offset:3px;box-shadow:0 0 0 6px color-mix(in srgb,var(--sb-ink) 70%,transparent)}
+.sb-note a:focus-visible,.sb-note button:focus-visible,.sb-sticker a:focus-visible{outline-color:var(--sb-ink);box-shadow:none}
+
+
+/* ---------- Today: next thing sticky note + side stickers ---------- */
+.sb-today{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(250px,1fr);gap:28px;align-items:start;margin:6px 0 30px}
+.sb-next{padding:38px 36px 30px;min-height:230px;display:flex;flex-direction:column;gap:14px}
+.sb-next .sb-tape{top:-16px}
+.sb-note-kicker{font-size:26px;line-height:1;color:var(--sb-note-ink)}
+.sb-next-title{margin:0;font:600 clamp(26px,3.6vw,42px)/1.14 var(--sb-display);letter-spacing:-.005em;color:var(--sb-ink);overflow-wrap:anywhere;text-wrap:balance}
+.sb-next-meta{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:14px;color:var(--sb-note-ink);font-weight:500}
+.sb-next-actions{display:flex;flex-wrap:wrap;align-items:center;gap:18px;margin-top:6px}
+.sb-next-actions .sb-btn{background:var(--sb-ink);color:#fff;border-color:#fff;box-shadow:0 4px 0 #000,0 10px 14px -4px rgba(0,0,0,.45)}
+.sb-next.is-gentle .sb-note-kicker{font-size:30px}
+
+.sb-side{display:grid;gap:22px;justify-items:start;padding-top:8px}
+.sb-welcome,.sb-comebacks{display:flex;align-items:center;gap:14px;padding:16px 20px 16px 16px;max-width:360px}
+.sb-welcome{--r:2deg;background:#fff;border-color:#fff}
+.sb-welcome .sb-ico{width:54px;height:54px}
+.sb-comebacks{--r:-1.8deg;background:var(--sb-green);border-color:#fff}
+.sb-comebacks .sb-ico{width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.sb-sticker h3{margin:0;font:600 22px/1.15 var(--sb-display);color:var(--sb-ink)}
+.sb-sticker p{margin:3px 0 0;font-size:14px;line-height:1.4;color:var(--sb-ink)}
+.sb-comebacks .sb-big{font:600 44px/1 var(--sb-display);color:var(--sb-ink);min-width:1ch}
+.sb-comebacks .sb-hand{font-size:22px;line-height:1.05;color:var(--sb-ink)}
+.sb-comebacks p{font-size:14px;font-weight:500}
+
+/* ---------- Today: header ---------- */
+.dashboard .dash-topbar{margin-bottom:22px}
+.dashboard .dash-kicker{font:600 14px/1.3 var(--sb-display);letter-spacing:.16em;color:var(--sb-yellow)}
+[data-theme="light"] .dashboard .dash-kicker{color:var(--accent)}
+.dashboard .dash-topbar h1{font:600 clamp(36px,5.2vw,60px)/1.02 var(--sb-display);letter-spacing:-.01em;color:var(--text)}
+.dashboard .dash-topbar p{color:var(--text-secondary)}
+/* Tear-off calendar. Weekday sits on the coral strip. */
+.dashboard .dash-date-chip{--r:2deg;padding:0;gap:0;overflow:hidden;align-items:stretch;text-align:center;border:5px solid #fff;border-radius:18px;background:var(--sb-paper);box-shadow:var(--sb-sticker-shadow);transform:rotate(var(--r));min-width:176px}
+.dashboard .dash-date-chip small{order:-1;padding:6px 10px;background:var(--sb-coral);color:var(--sb-ink);font:600 15px/1.2 var(--sb-display);letter-spacing:.04em}
+.dashboard .dash-date-chip time{padding:10px 14px 12px;font:600 19px/1.2 var(--sb-display);color:var(--sb-ink);letter-spacing:0}
+
+/* ---------- Today: cards and the four metric tiles ---------- */
+.dashboard .dash-card,.dashboard .dash-score{border:3px solid var(--border);border-radius:24px;box-shadow:var(--shadow-card)}
+.dashboard .card-kicker,.dashboard .score-head .dash-kicker{font:600 13px/1.3 var(--sb-display);letter-spacing:.12em;color:var(--accent)}
+.dashboard .card-title,.dashboard .score-head h2{font-family:var(--sb-display);font-weight:600;letter-spacing:0}
+
+.dashboard .dash-metrics{gap:20px;margin-bottom:22px}
+.dashboard .dash-metric{
+  --sec:var(--sb-teal);--sec-deep:var(--sb-teal-deep);
+  background:var(--sec);color:var(--sb-ink);border:3px solid var(--sec-deep);border-radius:24px;
+  box-shadow:0 7px 0 var(--sec-deep),0 16px 22px -10px rgba(0,0,0,.5);
+  transition:transform .15s var(--ease-out,ease),box-shadow .15s var(--ease-out,ease);
+}
+.dashboard .dash-metric:nth-child(1){--sec:var(--sb-teal);--sec-deep:var(--sb-teal-deep)}
+.dashboard .dash-metric:nth-child(2){--sec:var(--sb-green);--sec-deep:var(--sb-green-deep)}
+.dashboard .dash-metric:nth-child(3){--sec:var(--sb-yellow);--sec-deep:var(--sb-yellow-deep)}
+.dashboard .dash-metric:nth-child(4){--sec:var(--sb-coral);--sec-deep:var(--sb-coral-deep)}
+.dashboard .dash-metric:hover{border-color:var(--sec-deep)}
+@media (hover:hover) and (pointer:fine){.dashboard .dash-metric:hover{transform:translateY(-3px)}}
+.dashboard .dash-metric:active{transform:scale(.98)}
+.dashboard .metric-symbol{width:42px;height:42px;border-radius:12px;background:var(--sb-paper);color:var(--sb-ink);border:3px solid var(--sb-ink);box-shadow:0 3px 0 var(--sb-ink)}
+.dashboard .metric-top{grid-template-columns:42px minmax(0,1fr)}
+.dashboard .metric-label,.dashboard .metric-unit,.dashboard .metric-foot{color:var(--sb-ink)}
+.dashboard .metric-label{font:600 13px/1.3 var(--sb-display);letter-spacing:.06em}
+.dashboard .metric-value{font:600 40px/1.05 var(--sb-display);letter-spacing:-.01em}
+.dashboard .metric-unit{font:600 15px var(--sb-display)}
+.dashboard .metric-foot{font-size:13px;font-weight:500}
+.dashboard .metric-delta,.dashboard .metric-delta.up,.dashboard .metric-delta.down,.dashboard .metric-delta.flat{color:var(--sb-ink);background:rgba(255,255,255,.62);border:0}
+.dashboard .metric-track{height:10px;background:rgba(42,32,48,.2);border:0}
+.dashboard .metric-track span{background:var(--sb-ink)}
+/* A down arrow is not bad news, so it never turns red. */
+.dashboard .score-delta.down,.dashboard .score-delta.up{color:var(--text-secondary)}
+
+.dashboard .dash-launch a{border:3px solid var(--border);font:600 14px/1.2 var(--sb-display);color:var(--text)}
+.dashboard .dash-launch a:hover{color:var(--text);border-color:var(--sb-yellow)}
+
+/* ---------- small screens ---------- */
+@media(max-width:900px){
+  .sb-today{grid-template-columns:1fr;gap:24px}
+  .sb-side{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));justify-items:stretch;gap:20px}
+  .sb-welcome,.sb-comebacks{max-width:none}
+}
+@media(max-width:650px){
+  .sb-next{padding:34px 22px 26px}
+  .sb-note-kicker{font-size:24px}
+  .sb-next-actions{gap:12px}
+  .sb-next-actions .sb-btn{width:100%}
+  .dashboard .dash-date-chip{align-self:flex-start;flex-direction:column;justify-content:flex-start;min-width:150px}
+  .dashboard .dash-metrics{gap:16px}
+  .dashboard .metric-value{font-size:34px}
+}
+@media(prefers-reduced-motion:reduce){
+  .sb-btn,.dashboard .dash-metric{transition:none !important}
+}

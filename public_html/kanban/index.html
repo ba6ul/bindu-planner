@@ -23,10 +23,10 @@
         }
       })();
     </script>
-    <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/fonts/fonts.css?v=local-1"><link rel="stylesheet" href="assets/styles/style.css?v=motion-1" />
+    <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/fonts/fonts.css?v=local-1"><link rel="stylesheet" href="assets/styles/style.css?v=motion-1" /><link rel="stylesheet" href="/assets/scrapbook-core.css?v=sb-5" /><link rel="stylesheet" href="/assets/scrapbook-kanban.css?v=sb-5" /><link rel="stylesheet" href="/assets/scrapbook-collector.css?v=sb-5" />
   <script src="/assets/html-escape.js?v=issue19-1"></script>
 </head>
-  <body>
+  <body class="sb-theme">
     <div class="aurora" aria-hidden="true">
       <span></span><span></span><span></span>
     </div>
@@ -42,11 +42,12 @@
       <main class="board-main" id="boardMain">
         <header class="board-overview">
           <p id="boardDescription" hidden></p>
-          <span class="board-summary" id="boardSummary"></span>
+          <div class="view-switch" id="viewSwitch" role="group" aria-label="Board view" hidden><button type="button" data-view="board" aria-pressed="true">Board</button><button type="button" data-view="projects" aria-pressed="false">Collector cards</button></div><span class="board-summary" id="boardSummary"></span>
         </header>
         <div class="columns-container" id="columnsContainer">
           <!-- Columns rendered by JS -->
         </div>
+        <div class="collector-view" id="collectorView" hidden role="region" aria-label="Collector cards"></div>
       </main>
     </div>
 
@@ -216,6 +217,7 @@
 <script src="assets/scripts/attachments.js?v=issue19-1" defer></script>
 <script src="assets/scripts/dates.js?v=issue19-1" defer></script>
 <script src="assets/scripts/card-fields.js?v=issue19-1" defer></script>
+<script src="assets/scripts/collector-view.js?v=sb-3" defer></script>
 <script src="assets/scripts/app.js?v=issue19-1" defer></script>
   </body>
 </html>
