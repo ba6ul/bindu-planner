@@ -17,6 +17,12 @@ test('a session records its tag only when one is selected', () => {
   data.activeTag = 'coding';
   assert.deepEqual(sessionRecord(data, '2026-12-08'), { day: '2026-12-08', minutes: 25, tag: 'coding' });
 });
+test('a session records when it ended so the Calendar can place it later', () => {
+  const data = withDefaults(null);
+  assert.deepEqual(sessionRecord(data, '2026-12-08', 1796734800000), { day: '2026-12-08', minutes: 25, at: 1796734800000 });
+  assert.equal('at' in sessionRecord(data, '2026-12-08', undefined), false);
+  assert.equal('at' in sessionRecord(data, '2026-12-08', NaN), false);
+});
 test('new tags get an unused colour and duplicate names are refused', () => {
   const data = withDefaults(null);
   assert.equal(saveTag(data, { name: 'Reading', color: nextColor(data) }), '');

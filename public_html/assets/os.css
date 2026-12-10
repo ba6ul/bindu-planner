@@ -319,3 +319,126 @@ html[dir=rtl] .shortcut-hint{transform:translateX(50%)}
 .tag-custom[data-active]{background:var(--tag);border-color:var(--text)}
 .tag-custom input{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;opacity:0;cursor:pointer}
 .tag-custom:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ── Focus heat map (assets/focus-heatmap-view.js) ───────────────────────────
+   Structure and neutral colours. The scrapbook theme restyles it in scrapbook-focus.css.
+   --fh is the ink of the grid: the page accent, or the colour of the tag being filtered. */
+.focus-page>.fh-panel{position:relative;z-index:1;margin-top:24px;padding:20px 24px 22px;--fh:var(--fh-default);--fh-default:var(--accent);--fh-empty:color-mix(in srgb,var(--text) 9%,transparent);--cell:14px;--gap:3px}
+.fh-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px 20px}
+.fh-range{margin:6px 0 0;font-size:20px;font-weight:600;line-height:1.2}
+.fh-controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.fh-views{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--border);border-radius:999px}
+.fh-views button,.fh-nav button{min-height:36px;padding:4px 14px;border:1px solid transparent;border-radius:999px;background:transparent;color:var(--text-secondary);font:inherit;font-size:13px;cursor:pointer}
+.fh-views button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+.fh-nav{display:inline-flex;gap:6px}
+.fh-nav button{min-width:40px;border-color:var(--border);font-size:20px;line-height:1}
+.fh-nav button:disabled{opacity:.35;cursor:default}
+.fh-filter{justify-content:flex-start;margin-top:14px}
+.fh-body{direction:ltr;margin-top:18px;padding-bottom:6px;overflow-x:auto}
+
+.fh-cell{display:block;box-sizing:border-box;padding:0;border:0;border-radius:3px;background:var(--fh-empty);font:inherit}
+button.fh-cell{cursor:pointer}
+.fh-cell[data-level="1"]{background:color-mix(in srgb,var(--fh) 32%,var(--fh-empty))}
+.fh-cell[data-level="2"]{background:color-mix(in srgb,var(--fh) 55%,var(--fh-empty))}
+.fh-cell[data-level="3"]{background:color-mix(in srgb,var(--fh) 78%,var(--fh-empty))}
+.fh-cell[data-level="4"]{background:var(--fh)}
+.fh-cell[data-empty]{background:transparent}
+.fh-cell:focus-visible,.fh-bar:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+@media (hover:hover) and (pointer:fine){button.fh-cell:hover{outline:2px solid var(--text);outline-offset:1px}}
+
+/* Yearly: week columns, 7 day rows, month names above, weekday names beside. */
+.fh-year{display:grid;grid-template-columns:auto max-content;justify-content:start;column-gap:8px;row-gap:6px;width:max-content;min-width:100%;font-size:11px;color:var(--text-secondary)}
+.fh-months{display:grid;grid-auto-columns:var(--cell);column-gap:var(--gap);height:14px}
+.fh-months span{white-space:nowrap;line-height:14px}
+.fh-days{position:sticky;inset-inline-start:0;z-index:1;padding-inline-end:4px;display:grid;grid-template-rows:repeat(7,var(--cell));row-gap:var(--gap);background:var(--surface)}
+.fh-days span{line-height:var(--cell);text-align:end}
+.fh-cells{display:grid;grid-template-rows:repeat(7,var(--cell));grid-auto-flow:column;grid-auto-columns:var(--cell);gap:var(--gap)}
+.fh-cells .fh-cell{width:var(--cell);height:var(--cell)}
+
+/* Monthly: a calendar of seven columns. */
+.fh-month{max-width:560px;margin-inline:auto}
+.fh-weekdays,.fh-mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.fh-weekdays{margin-bottom:6px;font-size:12px;color:var(--text-secondary);text-align:center}
+.fh-mgrid .fh-cell{display:grid;place-items:start end;min-height:52px;padding:6px 8px;border-radius:8px;font-size:12px;color:var(--text)}
+.fh-mgrid button.fh-cell:not([data-level="0"]) span{padding:0 6px;border-radius:999px;background:color-mix(in srgb,var(--surface) 90%,transparent);font-weight:600}
+.fh-mgrid .fh-cell[data-empty=future]{background:transparent;border:1px dashed var(--border);color:var(--text-tertiary)}
+
+/* Weekly: one bar per day, split by tag colour. */
+.fh-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;max-width:620px;margin-inline:auto}
+.fh-bar{display:grid;grid-template-rows:30px 150px auto auto;justify-items:center;gap:4px;min-width:0;padding:6px 2px;border:0;border-radius:10px;background:transparent;color:var(--text);font:inherit;text-align:center}
+button.fh-bar{cursor:pointer}
+.fh-bar b{align-self:end;font-size:11px;font-weight:600;line-height:1.2;text-wrap:balance}
+.fh-bar em{font-size:12px;font-style:normal;color:var(--text-secondary)}
+.fh-bar small{font-size:11px;color:var(--text-tertiary)}
+.fh-stack{display:flex;align-items:flex-end;width:min(100%,44px);height:100%;border-radius:8px;background:var(--fh-empty);overflow:hidden}
+.fh-stack>span{display:flex;flex-direction:column-reverse;width:100%;min-height:0}
+.fh-stack i{display:block;background:var(--tag,var(--fh));min-height:2px}
+.fh-bar[data-empty]{opacity:.45}
+
+.fh-detail{min-height:44px;margin-top:12px;font-size:14px;color:var(--text-secondary)}
+.fh-detail strong{color:var(--text)}
+.fh-detail ul{display:flex;flex-wrap:wrap;gap:4px 16px;margin:6px 0 0;padding:0;list-style:none}
+.fh-detail li{display:inline-flex;align-items:center;gap:7px}
+.fh-foot{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 24px;margin-top:10px;padding-top:14px;border-top:1px solid var(--border)}
+.fh-totals{display:flex;flex-wrap:wrap;gap:8px 28px}
+.fh-totals div{display:grid;gap:2px}
+.fh-totals strong{font-size:22px;font-weight:600;line-height:1.2}
+.fh-totals span{font-size:12px;color:var(--text-secondary)}
+.fh-legend{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--text-secondary)}
+.fh-legend i{width:var(--cell);height:var(--cell);border-radius:3px;background:var(--fh-empty)}
+.fh-legend i[data-level="1"]{background:color-mix(in srgb,var(--fh) 32%,var(--fh-empty))}
+.fh-legend i[data-level="2"]{background:color-mix(in srgb,var(--fh) 55%,var(--fh-empty))}
+.fh-legend i[data-level="3"]{background:color-mix(in srgb,var(--fh) 78%,var(--fh-empty))}
+.fh-legend i[data-level="4"]{background:var(--fh)}
+.fh-legend span:first-child{margin-inline-end:2px}.fh-legend span:last-child{margin-inline-start:2px}
+@media (max-width:900px){.focus-page>.fh-panel{padding:16px}.fh-mgrid .fh-cell{min-height:44px;padding:4px 6px}.fh-bar{grid-template-rows:30px 120px auto auto}}
+
+/* Minimised: one slim row (title, today / this week / this month, last seven days). */
+.fh-heading{min-width:0}
+.fh-toggle{display:inline-flex;align-items:center;gap:8px;margin:-4px 0 0 -6px;padding:4px 10px 4px 6px;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.fh-chevron{flex:none;margin-inline-start:-4px} /* the drawn chevron starts 4px inside its box; pull it flush with the content edge */
+.fh-ready .fh-chevron{transition:transform .15s ease}
+.fh-panel[data-collapsed=true] .fh-chevron{transform:rotate(-90deg)}
+html[dir=rtl] .fh-panel[data-collapsed=true] .fh-chevron{transform:rotate(90deg)}
+@media (hover:hover) and (pointer:fine){.fh-toggle:hover{background:var(--fh-empty)}}
+.fh-glance{display:none}
+.fh-panel[data-collapsed=true] .fh-glance{display:flex;flex:1;flex-wrap:wrap;align-items:baseline;gap:6px 20px;min-width:0}
+.fh-panel[data-collapsed=true] :is(.fh-range,.fh-controls){display:none}
+.focus-page>.fh-panel[data-collapsed=true]{padding-block:12px}
+.fh-panel[data-collapsed=true] .fh-head{align-items:baseline}
+.fh-toggle .fh-chevron{align-self:center}
+/* One shared baseline across the title and every number and label; no stray margins to push the title off it. */
+.fh-panel[data-collapsed=true] .fh-toggle{align-items:baseline;margin-block:0}
+.fh-panel[data-collapsed=true] .fh-toggle .eyebrow{margin:0;line-height:1.3}
+.fh-glance>div{display:flex;align-items:baseline;gap:7px;white-space:nowrap}
+.fh-glance span{font-size:12px;color:var(--text-secondary)}
+.fh-glance strong{font-size:16px;font-weight:600;line-height:1.2}
+.fh-glance-end{margin-inline-start:auto}
+/* On a phone the three stats sit on a two-column grid so their left edges line up. */
+@media (max-width:900px){.fh-panel[data-collapsed=true] .fh-glance{flex-basis:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}.fh-panel[data-collapsed=true] .fh-glance-end{margin-inline-start:0}}
+@media (prefers-reduced-motion:reduce){.fh-ready .fh-chevron{transition:none}}
+
+/* ── Focus mode (os.js: syncFocusMode) ───────────────────────────────────────
+   While a timer runs on the Focus tab only the timer and the scene stay.
+   html[data-focus-mode]: fading → the extras fade out; on → they are removed and the timer is centred;
+   returning → they fade back in. The pause button stays, so one click brings everything back. */
+html:is([data-focus-mode=fading],[data-focus-mode=on]) :is(.os-nav,.due-panel,.focus-page .page-heading,.focus-page aside,.fh-panel,.timer-panel .modes,.timer-panel .tags-wrap,.timer-panel #reset,.timer-panel #status){opacity:0;pointer-events:none;transition:opacity .3s ease}
+html[data-focus-mode=on] :is(.due-panel,.focus-page .page-heading,.focus-page aside,.fh-panel,.timer-panel .modes,.timer-panel .tags-wrap,.timer-panel #reset,.timer-panel #status){display:none}
+html[data-focus-mode=on] .os-nav{visibility:hidden}
+html[data-focus-mode=returning] :is(.os-nav,.focus-page .page-heading,.focus-page aside,.fh-panel,.timer-panel .modes,.timer-panel .tags-wrap,.timer-panel #reset,.timer-panel #status){animation:focus-mode-return .45s ease both}
+@keyframes focus-mode-return{from{opacity:0}to{opacity:1}}
+/* The rail's space is given back so the timer sits in the true centre of the window. */
+html[data-focus-mode=on] body{padding-inline:0!important;padding-bottom:0!important}
+html[data-focus-mode=on] .focus-page{display:flex;flex-direction:column;justify-content:center;box-sizing:border-box;max-width:none;min-height:100dvh}
+html[data-focus-mode=on][data-nav-pos=top] .focus-page{min-height:calc(100dvh - 64px)}
+@media(max-width:900px){html[data-focus-mode=on] .focus-page{min-height:calc(100dvh - 64px)}}
+html[data-focus-mode=on] .focus-grid{grid-template-columns:minmax(0,720px);justify-content:center}
+html[data-focus-mode=on] .focus-page .timer-panel{background:transparent;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-focus-mode=on] .focus-page #clock{font-size:clamp(84px,19vw,210px)}
+@media(prefers-reduced-motion:reduce){html[data-focus-mode] :is(.os-nav,.focus-page .page-heading,.focus-page aside,.fh-panel,.timer-panel *){transition:none!important;animation:none!important}}
+
+/* Timer mode buttons carry an icon beside the label. */
+.modes button{display:inline-flex;align-items:center;gap:8px}
+.mode-ico{flex:none}
+/* Opening #focus on a phone scrolls the section to the top edge, which is under the 64px bar. */
+@media(max-width:900px){.focus-page{scroll-margin-top:64px}}

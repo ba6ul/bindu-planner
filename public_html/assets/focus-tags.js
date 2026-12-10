@@ -55,7 +55,13 @@ export function removeTag(data, id) {
   if (data.activeTag === id) data.activeTag = null;
 }
 
-// The history record for a finished focus session.
-export function sessionRecord(data, day) {
-  return { day, minutes: data.lengths.focus, ...(data.activeTag ? { tag: data.activeTag } : {}) };
+// The history record for a finished focus session. `at` is when it ended, in epoch milliseconds, so the
+// Calendar can place it on a timeline later (it started `minutes` before that). Records saved before this
+// field existed have no `at` and still count towards their day.
+export function sessionRecord(data, day, at) {
+  return {
+    day, minutes: data.lengths.focus,
+    ...(Number.isFinite(at) ? { at } : {}),
+    ...(data.activeTag ? { tag: data.activeTag } : {}),
+  };
 }

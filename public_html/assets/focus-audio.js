@@ -22,7 +22,10 @@ export function mountFocusAudio(saved, persist) {
     const { t, number } = window.lifeOsI18n;
     $('soundSelectionCount').textContent = t(selected.length === 1 ? '{count} track selected' : '{count} tracks selected', { count: number(selected.length) });
     $('soundQueueHint').textContent = t(selected.length ? 'Plays in selection order · repeats continuously' : 'Choose tracks to build your loop');
-    $('soundNowPlaying').textContent = currentId ? tracks.get(currentId)?.name || '' : t('Your focus soundtrack');
+    // The card's heading already says "Your focus soundtrack"; this line only appears to name the current track.
+    const nowPlaying = currentId ? tracks.get(currentId)?.name || '' : '';
+    $('soundNowPlaying').textContent = nowPlaying;
+    $('soundNowPlaying').hidden = !nowPlaying;
     $('soundPlaybackStatus').textContent = t(message || (playing ? 'Playing' : currentId ? 'Paused' : 'Ready when you are'));
     $('play').textContent = t(playing ? 'Ⅱ Pause' : '▶ Play');
     $('play').disabled = !selected.length;

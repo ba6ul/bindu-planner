@@ -140,3 +140,26 @@ change the version when changing an asset or its imported modules.
 `public_html/assets/focus-audio.js` owns the Focus playlist and audio lifecycle. Users select built-in tracks in a collapsed checkbox picker; selections play in the order they were chosen, advance on `ended`, and repeat the queue. A single selected track repeats itself. Play/Pause resumes the same track position; Next advances without starting playback when paused. Removing the current track advances during playback; removing all tracks stops it.
 
 Built-in selection order and volume are saved as `soundtrack: {tracks: string[], volume: number}` within the existing `edi_focus_v1` document, preserving timer/history fields. New users keep the original first-track default. Multiple local files can be appended via the file picker. Blob URLs remain session-only and are revoked when the page is unloaded, so file bytes and temporary URLs are never sent to the state API. Failed tracks are skipped once per playback attempt; if every selected track fails, playback pauses with a retry message. Autoplay restrictions require a user Play action.
+
+## Focus history heat map
+
+The Focus page shows past sessions as a GitHub-style heat map, in a panel under the timer. It is read-only: it draws what is already in `edi_focus_v1`, so it adds no storage and no API.
+
+- `public_html/assets/focus-heatmap.js` is pure (no DOM): it turns `history` into the cells of a **yearly** (default, a rolling 53 weeks), **monthly** or **weekly** grid, with per-day minutes, session counts, a per-tag split, intensity levels 0–4 relative to the busiest day on screen, and range totals. Day keys are `YYYY-MM-DD` strings and all date maths runs in UTC on those strings, so the app's fixed Asia/Tehran day boundary (`day()` in `os.js`) decides which cell a session lands in, never the browser's timezone. Weeks start on Sunday, like the Calendar page.
+- `public_html/assets/focus-heatmap-view.js` renders it and handles the range switch, previous/next, the tag filter (the grid takes the tag's colour; the weekly bars are split by tag colour), the day detail line and arrow-key navigation (one tab stop; arrows move between days).
+- The panel is **minimised by default** and can be expanded with the chevron by its title. Minimised, it is one slim row: sessions and minutes focused today (these used to sit on the timer card), and this month's focus time at the far end (`glance()` in `focus-heatmap.js`). Those numbers cover all tags and ignore the range and tag filter of the full view, and the grid is not drawn while minimised. The choice is a per-device preference in `localStorage` (`edi_focus_heat_collapsed`: `'0'` expanded, `'1'` minimised, unset means minimised), not part of the synced `edi_focus_v1` document.
+- Tests: `tests/focus-heatmap.test.mjs`. Styling: a neutral block at the end of `os.css`, restyled for the scrapbook theme at the end of `scrapbook-focus.css`. Classes use the `fh-` prefix because the Overview dashboard already owns `.heat-*`.
+
+### Session records
+
+Each finished focus session is appended to `history` as `{day, minutes, at?, tag?}`:
+
+- `day` is the `YYYY-MM-DD` the session ended on.
+- `at` is the epoch-millisecond time it **ended** (the timer's deadline, so it is correct even if the tab was closed at that moment). The session began about `minutes` earlier. It exists so the Calendar page can show sessions on a timeline; nothing reads it yet. Records saved before it was added have no `at` and still count towards their `day`.
+- `tag` is the focus tag id, when one was selected.
+
+## Focus mode
+
+While a timer is running (any interval) on the Focus tab, everything except the clock steps aside so nothing competes for attention: the sidebar and mobile header, the page heading, the mode buttons, tags, reset button and status line, the soundtrack and settings cards, and the history heat map. What stays is the clock (enlarged), the "Session x of 4" marker inside the clock tile, the Start/Pause button, and the animated scene behind it. Music keeps playing; only its controls are tucked away.
+
+`syncFocusMode()` in `os.js` drives it from the timer state (`data.deadline`) and the current tab, and is called on every render and route change, so it follows pause, completion, the keyboard shortcut, another tab or device, and navigating away. It sets `html[data-focus-mode]` through `fading` (the extras fade out, 300 ms), `on` (they are removed, the sidebar's reserved space is released and the timer panel slides to the centre) and `returning` (they fade back in, 450 ms). The CSS is the "Focus mode" block at the end of `os.css`, with the scrapbook look at the end of `scrapbook-focus.css`. `prefers-reduced-motion` skips the fades and the slide. Pausing (or `timer.toggle`) is the only way out of the mode, by design; the sidebar's own keyboard navigation shortcuts still work.

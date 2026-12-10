@@ -40,10 +40,10 @@
 .focus-page .modes button[aria-pressed="true"]{background:var(--sb-yellow);border-color:#fff;color:var(--sb-ink);box-shadow:0 4px 0 var(--sb-yellow-deep)}
 .focus-page .modes button:active{transform:scale(.97)}
 @media (hover:hover) and (pointer:fine){.focus-page .modes button:hover{background:rgba(255,255,255,.6);color:var(--sb-ink)}.focus-page .modes button[aria-pressed="true"]:hover{background:var(--sb-yellow)}}
-/* The clock is a chunky game-score tile. */
-.focus-page #clock{width:fit-content;max-width:100%;margin-inline:auto;padding:4px 30px 8px;border:5px solid var(--sb-ink);border-radius:28px;background:var(--sb-paper);color:var(--sb-ink);
-  font:600 clamp(56px,9vw,100px)/1.05 var(--sb-display);letter-spacing:0;font-variant-numeric:tabular-nums;box-shadow:0 8px 0 var(--sb-ink)}
-.focus-page #cycle{font:700 26px/1 var(--sb-hand);color:var(--sb-ink)}
+/* The clock is a chunky game-score tile: the digits, with the session marker tucked in underneath. */
+.focus-page .clock-face{width:fit-content;max-width:100%;margin-inline:auto;padding:6px 40px 14px;border:5px solid var(--sb-ink);border-radius:30px;background:var(--sb-paper);color:var(--sb-ink);box-shadow:0 9px 0 var(--sb-ink)}
+.focus-page #clock{font:600 clamp(68px,14vw,148px)/1.05 var(--sb-display);letter-spacing:0;font-variant-numeric:tabular-nums}
+.focus-page #cycle{margin:-2px 0 0;font:700 22px/1 var(--sb-hand);color:var(--sb-ink-soft)}
 .focus-page #status{color:var(--sb-ink);font-size:15px;font-weight:500}
 .focus-page .primary-btn{min-height:56px;padding:12px 34px;border:4px solid #fff;border-radius:999px;background:var(--sb-coral);color:var(--sb-ink);font:600 20px/1.1 var(--sb-display);
   box-shadow:0 5px 0 var(--sb-coral-deep),0 12px 16px -4px rgba(0,0,0,.4);transition:transform .15s var(--ease-out),box-shadow .15s var(--ease-out)}
@@ -64,11 +64,6 @@
 .focus-page .tag-actions button{min-height:40px;border:3px solid var(--sb-ink);background:#fff;color:var(--sb-ink);font:600 14px var(--sb-display)}
 .focus-page .tag-actions #tagSave{background:var(--sb-green);border-color:var(--sb-ink);color:var(--sb-ink)}
 .focus-page .tag-actions #tagDelete{color:var(--sb-clay);border-color:var(--sb-clay)}
-
-/* Today's totals: two little domino tiles. */
-.focus-page .session-stats{border-top:3px dashed rgba(42,32,48,.4);gap:16px}
-.focus-page .session-stats strong{font:600 32px/1.1 var(--sb-display);color:var(--sb-ink)}
-.focus-page .session-stats span{color:var(--sb-ink);font-size:13px;font-weight:600}
 
 /* Soundtrack and settings: taped paper cards. */
 .focus-page .sound-panel,.focus-page .panel.settings{
@@ -94,3 +89,47 @@
 @media (pointer:coarse){.focus-page #reset{min-width:56px}}
 @media(max-width:900px){.focus-page .page-heading h1{padding:8px 20px 10px}}
 @media(prefers-reduced-motion:reduce){.focus-page .primary-btn,.focus-page .modes button{transition:none !important}}
+
+/* Focus history heat map: a taped paper card; the grid is green stickers (or the tag's own colour). */
+.focus-page .fh-panel{
+  --surface:var(--sb-paper);--surface-2:var(--sb-cream-2);--border:var(--sb-line);--border-strong:var(--sb-line-strong);--text:var(--sb-ink);--text-secondary:var(--sb-ink-soft);--text-tertiary:var(--sb-ink-soft);--accent:var(--sb-green-ink);
+  --fh-default:var(--sb-green-deep);--fh-empty:rgba(42,32,48,.1);
+  background:var(--sb-paper);color:var(--sb-ink);border:4px solid #fff;
+}
+.focus-page .fh-panel .eyebrow{font:600 14px/1.3 var(--sb-display);letter-spacing:.14em;color:var(--sb-green-ink)}
+.focus-page .fh-range{font:600 22px/1.2 var(--sb-display)}
+.focus-page .fh-views{border:3px solid var(--sb-ink);background:#fff}
+.focus-page .fh-views button{color:var(--sb-ink);font:600 14px var(--sb-display)}
+.focus-page .fh-views button[aria-pressed="true"]{background:var(--sb-yellow);color:var(--sb-ink);box-shadow:0 2px 0 var(--sb-yellow-deep)}
+.focus-page .fh-nav button{border:3px solid var(--sb-ink);background:#fff;color:var(--sb-ink);box-shadow:0 3px 0 var(--sb-ink)}
+.focus-page .fh-nav button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--sb-ink)}
+.focus-page .fh-cell{box-shadow:inset 0 0 0 1px rgba(42,32,48,.1)}
+.focus-page .fh-cell[data-empty]{box-shadow:none}
+.focus-page .fh-cell:focus-visible,.focus-page .fh-bar:focus-visible{outline:3px solid var(--sb-ink);outline-offset:2px;box-shadow:none}
+.focus-page .fh-totals strong{font:600 24px/1.2 var(--sb-display)}
+.focus-page .fh-totals span,.focus-page .fh-detail,.focus-page .fh-legend{color:var(--sb-ink-soft);font-weight:500}
+.focus-page .fh-foot{border-top:3px dashed var(--sb-line-strong)}
+.focus-page .fh-panel .tag-dot{border:2px solid var(--sb-ink)}
+@media (prefers-reduced-motion:reduce){.focus-page .fh-nav button{transition:none !important}}
+.focus-page .fh-chevron{color:var(--sb-green-ink)}
+.focus-page .fh-glance span{color:var(--sb-ink-soft);font-weight:600}
+.focus-page .fh-glance strong{font:600 17px/1.2 var(--sb-display);color:var(--sb-ink)}
+
+/* Focus mode: the teal board dissolves, leaving the clock tile (with its session marker) and the pause button on the scene. */
+html[data-focus-mode=on] .focus-page .timer-panel{border-width:0}
+html[data-focus-mode=on] .focus-page .clock-face{box-shadow:0 10px 0 var(--sb-ink),0 24px 40px -8px rgba(0,0,0,.5)}
+
+/* Mode buttons: a little icon each (tomato, steaming cup, walking figure), and room between the row and the clock. */
+.focus-page .modes{margin-bottom:24px}
+.focus-page .modes button{display:inline-flex;align-items:center;gap:8px}
+.focus-page .modes .mode-ico{flex:none}
+.focus-page .modes .ic-fruit{fill:var(--sb-coral)}
+.focus-page .modes .ic-leaf{stroke:var(--sb-green-ink)}
+.focus-page .modes .ic-cup{fill:#fff}
+.focus-page .modes .ic-head{fill:currentColor}
+
+/* The heading: the little label sits above the banner, not beside it where the tilted banner clips it. */
+.focus-page .page-heading .eyebrow{display:block;margin-bottom:14px;text-shadow:0 1px 2px rgba(20,16,40,.6)}
+
+/* The timer card no longer ends with the totals row, so it needs its own bottom padding. */
+.focus-page .timer-panel{padding-bottom:30px}
