@@ -5,6 +5,7 @@ import { mountHeatmap } from './focus-heatmap-view.js?v=heat-2';
 import { mountDashboard, refreshDashboard } from './dashboard.js?v=nav-1';
 import { mountMobileNavigation } from './mobile-nav.js?v=sidebar-1';
 import { mountDueAlerts } from './due-alerts.js?v=shipped-locales-1';
+import { primeTimerAlert, playChime, notifyTimerEnd } from './timer-alert.js?v=alert-1';
 import { mountShortcuts } from './shortcut-runtime.js?v=shortcuts-2';
 await window.appStorageReady;
 const {t,number,digits}=window.lifeOsI18n;
@@ -117,10 +118,12 @@ let typed='',typedTimer=0;
 function render(){const seconds=remainingSeconds(data,Date.now());const label=typed?typed.padStart(2,'0')+':00':String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');$('clock').textContent=digits(label);$('navTimer').textContent=data.deadline?digits(label):'';$('start').textContent=t(data.deadline?'Pause':data.mode==='focus'?'Start focus':'Start break');$('cycle').textContent=t('Session {current} of {total}',{current:number(data.round%4+1),total:number(4)});document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===data.mode)));heat?.update();syncFocusMode()}
 function setMode(mode){data.mode=mode;data.deadline=null;data.remaining=data.lengths[mode]*60;save();render()}
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(data.deadline||data.remaining!==data.lengths[data.mode]*60){if(!confirm(t('Switch intervals and discard progress on this interval?')))return}setMode(b.dataset.mode)});
-$('start').onclick=()=>{if(typed&&!applyTyped())return;if(data.deadline){data.remaining=remainingSeconds(data,Date.now());data.deadline=null}else{data.deadline=Date.now()+data.remaining*1000}save();render()};
+$('start').onclick=()=>{if(typed&&!applyTyped())return;if(data.deadline){data.remaining=remainingSeconds(data,Date.now());data.deadline=null}else{data.deadline=Date.now()+data.remaining*1000;primeTimerAlert()}save();render()};
 $('reset').onclick=()=>{if(confirm(t('Reset this interval?')))setMode(data.mode)};
 // Only Pomodoro intervals count as focus time, logged on the day they ended (even if the tab was closed then).
-function tick(){if(data.deadline&&remainingSeconds(data,Date.now())===0){const finished=data.mode,minutes=data.lengths.focus;if(finished==='focus'){data.round++;data.history.push(sessionRecord(data,day(data.deadline),data.deadline))}const next=nextMode(finished,data.round);setMode(next);$('status').textContent=finished==='focus'?t('Session complete: {minutes} min added to today. Time for a break.', {minutes:window.lifeOsI18n.number(minutes)}):data.history.some(h=>h.day===day())?t('Break complete. Ready for another session?'):t('Break complete. Breaks don’t count as focus time; start a Pomodoro to log minutes.');}render()}
+function tick(){if(data.deadline&&remainingSeconds(data,Date.now())===0){const finished=data.mode,endedAt=data.deadline,minutes=data.lengths.focus;if(finished==='focus'){data.round++;data.history.push(sessionRecord(data,day(data.deadline),data.deadline))}const next=nextMode(finished,data.round);setMode(next);$('status').textContent=finished==='focus'?t('Session complete: {minutes} min added to today. Time for a break.', {minutes:window.lifeOsI18n.number(minutes)}):data.history.some(h=>h.day===day())?t('Break complete. Ready for another session?'):t('Break complete. Breaks don’t count as focus time; start a Pomodoro to log minutes.');
+// Only alert for an interval that just ended, not one that expired while the app was closed.
+if(Date.now()-endedAt<120000){playChime();notifyTimerEnd('Bindu Planner',$('status').textContent)}}render()}
 setInterval(tick,500);document.addEventListener('visibilitychange',tick);tick();
 // ── Focus tags: pick what this session is for. Click a pill to select it (click again to clear),
 // double-click, long-press or press F2 to edit it, and + to add one.
