@@ -229,7 +229,8 @@ html[data-nav-hidden~=todo] .os-nav nav a[href="#todo"],
 html[data-nav-hidden~=kanban] .os-nav nav a[href="#kanban"],
 html[data-nav-hidden~=calendar] .os-nav nav a[href="#calendar"],
 html[data-nav-hidden~=goals] .os-nav nav a[href="#goals"],
-html[data-nav-hidden~=notes] .os-nav nav a[href="#notes"]{display:none}
+html[data-nav-hidden~=notes] .os-nav nav a[href="#notes"],
+html[data-nav-hidden~=activity] .os-nav nav a[href="#activity"]{display:none}
 
 #navPin{display:none}
 #navPin[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}

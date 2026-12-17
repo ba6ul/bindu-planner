@@ -64,6 +64,8 @@ jobs:
         run: php tests/obligations_test.php
       - name: Run Kanban card to goal tests
         run: php tests/kanban_goal_test.php
+      - name: Run activity log tests
+        run: php tests/activity_log_test.php
       - name: Run email and summary tests
         run: php tests/mail_test.php
 
@@ -78,6 +80,9 @@ jobs:
 
       - name: Run Habittify rollback test
         run: php tests/habittify_rollback_test.php
+
+      - name: Run Habittify category activity test
+        run: php tests/habittify_category_activity_test.php
 
       - name: Install MCP dependencies
         run: npm ci --prefix mcp

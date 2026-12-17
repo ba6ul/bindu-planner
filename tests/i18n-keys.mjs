@@ -14,7 +14,7 @@ const ATTRIBUTE = /\b(?:placeholder|title|aria-label|alt)="([^"<>]*?)"/g;
 export const EXTRA_KEYS = [
   'Yearly', 'weeks', 'months', 'years', 'Recorded', 'Undid', 'Restored', 'Deleted',
   // App names used for the page title and mobile header.
-  'Overview', 'Growth', 'Focus', 'Finance', 'Habittify', 'Kanban', 'Calendar', 'Goals', 'Notes', 'Notepad', 'Settings',
+  'Overview', 'Growth', 'Focus', 'Finance', 'Habittify', 'Kanban', 'Calendar', 'Goals', 'Notes', 'Notepad', 'Activity', 'Settings',
   // Dashboard greeting, score grade and Kanban flow groups.
   'Working late', 'Good morning', 'Good afternoon', 'Good evening', 'Winding down',
   'Exceptional', 'Strong', 'Steady', 'Building', 'Starting', 'Warming up',

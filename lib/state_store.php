@@ -6,6 +6,7 @@ require_once __DIR__ . '/user_context.php';
 
 require_once __DIR__ . '/api_response.php';
 require_once __DIR__ . '/notepad_history.php';
+require_once __DIR__ . '/activity_log.php';
 
 final class StateStore
 {
@@ -39,6 +40,7 @@ final class StateStore
             $actual = $created ? null : hash('sha256', $current);
             if ($actual !== $revision) throw new ApiException(409, 'state_conflict', 'Saved data changed elsewhere. Reload before editing again.');
             if ($key === 'edi_notepad_v1') notepad_capture_revisions($this->db, $created ? null : $current, $value);
+            activity_record($this->db, $key, $created ? null : $current, $value);
             $write = $this->db->prepare('UPDATE app_state SET state_value = ? WHERE user_id = ' . life_os_user_id() . ' AND state_key = ?');
             $write->execute([$value, $key]);
             $this->db->commit();
@@ -71,6 +73,7 @@ final class StateStore
             $select = $this->db->prepare('SELECT state_value FROM app_state WHERE user_id = ' . life_os_user_id() . ' AND state_key = ?' . ($mysql ? ' FOR UPDATE' : ''));
             $documents = [];
             $originals = [];
+            $raws = [];
             $initial = [];
             $created = [];
             foreach ($defaults as $key => $default) {
@@ -78,6 +81,7 @@ final class StateStore
                 $created[$key] = $insert->rowCount() === 1;
                 $select->execute([$key]);
                 $raw = (string) $select->fetchColumn();
+                $raws[$key] = $created[$key] ? null : $raw;
                 if ($expectedRevisions !== null) {
                     $actual = $created[$key] ? null : hash('sha256', $raw);
                     if (!array_key_exists($key, $expectedRevisions) || $expectedRevisions[$key] !== $actual) throw new ApiException(409, 'state_conflict', 'Saved data changed elsewhere. Refresh before editing.');
@@ -99,6 +103,7 @@ final class StateStore
                 $json = json_encode(state_preserve_containers($value, $originals[$key]), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION | JSON_THROW_ON_ERROR);
                 if (strlen($json) > 2_000_000) throw new ApiException(413, 'state_too_large', 'Document exceeds 2 MB.');
                 if ($key === 'edi_notepad_v1') notepad_capture_revisions($this->db, json_encode($originals[$key], JSON_THROW_ON_ERROR), $json);
+                activity_record($this->db, $key, $raws[$key], $json);
                 $write->execute([$json, $key]);
             }
             $this->db->commit();

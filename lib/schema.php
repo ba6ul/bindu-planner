@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-const LIFE_OS_SCHEMA_VERSION = 5;
+const LIFE_OS_SCHEMA_VERSION = 6;
 
 function life_os_schema_version(PDO $db): int {
     try { return (int) $db->query('SELECT MAX(version) FROM schema_migrations')->fetchColumn(); }
@@ -23,7 +23,7 @@ function life_os_migrate(PDO $db): int {
         $db->exec('CREATE TABLE IF NOT EXISTS schema_migrations (version INT UNSIGNED PRIMARY KEY, applied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP) ENGINE=InnoDB');
         $current = life_os_schema_version($db);
         $applied = 0;
-        foreach ([1 => 'life_os_schema_initial', 2 => 'life_os_schema_upgrade', 3 => 'life_os_schema_users', 4 => 'life_os_schema_mail', 5 => 'life_os_schema_notepad_history'] as $version => $migration) {
+        foreach ([1 => 'life_os_schema_initial', 2 => 'life_os_schema_upgrade', 3 => 'life_os_schema_users', 4 => 'life_os_schema_mail', 5 => 'life_os_schema_notepad_history', 6 => 'life_os_schema_activity_log'] as $version => $migration) {
             if ($version <= $current) continue;
             $migration($db);
             $db->prepare('INSERT INTO schema_migrations (version) VALUES (?)')->execute([$version]);
@@ -33,6 +33,32 @@ function life_os_migrate(PDO $db): int {
     } finally {
         $release = $db->prepare('SELECT RELEASE_LOCK(?)'); $release->execute([$lock]);
     }
+}
+
+/** Every change to a tracked document, with the version it replaced (see lib/activity_log.php). */
+function life_os_schema_activity_log(PDO $db): void
+{
+    $db->exec("CREATE TABLE IF NOT EXISTS activity_log (
+        id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        user_id INT UNSIGNED NOT NULL,
+        state_key VARCHAR(80) NOT NULL,
+        section VARCHAR(24) NOT NULL,
+        action VARCHAR(12) NOT NULL,
+        restored_from BIGINT UNSIGNED NULL,
+        source VARCHAR(12) NOT NULL,
+        device_label VARCHAR(64) NOT NULL,
+        device_key VARCHAR(64) NOT NULL,
+        created_ms BIGINT UNSIGNED NOT NULL,
+        last_ms BIGINT UNSIGNED NOT NULL,
+        edit_count INT UNSIGNED NOT NULL DEFAULT 1,
+        before_hash CHAR(64) NULL,
+        after_hash CHAR(64) NOT NULL,
+        before_value LONGTEXT NULL,
+        summary TEXT NOT NULL,
+        INDEX idx_activity_user (user_id, id),
+        INDEX idx_activity_key (user_id, state_key, id),
+        INDEX idx_activity_age (user_id, created_ms)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 }
 
 /** Existing Notepad documents gain their first account-scoped revision. */

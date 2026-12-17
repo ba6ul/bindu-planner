@@ -222,7 +222,7 @@ function dayLabel(date) {
 async function api(path, options = {}) {
   const [routePath, query = ""] = path.replace(/^\/api\/?/, "").split("?");
   const endpoint = `api.php?route=${encodeURIComponent(routePath)}${query ? `&${query}` : ""}`;
-  const headers = { "Content-Type": "application/json" };
+  const headers = { "Content-Type": "application/json", ...(appStorage.clientId ? { "X-Client-Id": appStorage.clientId } : {}) };
   if ((options.method || "GET").toUpperCase() !== "GET") {
     headers["X-CSRF-Token"] = await appStorage.csrfToken();
   }

@@ -22,6 +22,14 @@
   let errorShown = false;
   let userId = null;
   let channel = null;
+  // Names this browser in the activity log, so its edits group together.
+  const clientId = (() => {
+    try {
+      let id = localStorage.getItem('bindu_client_id');
+      if (!/^[a-z0-9]{16,40}$/.test(id || '')) { id = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('bindu_client_id', id); }
+      return id;
+    } catch { return ''; }
+  })();
   const receiveBroadcast = ({data}) => {
     if (data?.updates && typeof data.updates === 'object') {
       const entries = Object.entries(data.updates);
@@ -55,7 +63,7 @@
     const response = await fetch('/state.php', {
       method: 'PUT',
       redirect: 'error',
-      headers: {'Content-Type':'application/json', 'X-CSRF-Token':csrf},
+      headers: {'Content-Type':'application/json', 'X-CSRF-Token':csrf, ...(clientId ? {'X-Client-Id':clientId} : {})},
       body: JSON.stringify({key, value, revision:revisions.get(key) ?? null})
     });
     if (response.status === 409) { conflicts.add(key); showError(true); throw new Error('State conflict: save stopped.'); }
@@ -66,6 +74,7 @@
   }
 
   window.appStorage = {
+    clientId,
     async flush() {
       await writes;
       if (failedWrites.size || conflicts.size) throw new Error('Your changes could not be saved. Reload before editing again.');

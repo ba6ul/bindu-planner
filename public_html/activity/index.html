@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Activity · Bindu Planner</title>
+  <script src="/assets/storage.js?v=activity-1"></script><script src="/assets/i18n.js?v=shipped-locales-1"></script>
+  <script>try { document.documentElement.dataset.theme = appStorage.getItem('edi_os_theme') || 'dark'; } catch { document.documentElement.dataset.theme = 'dark'; }</script>
+  <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/fonts/fonts.css?v=local-1"><link rel="stylesheet" href="../assets/base.css?v=polish-1"><link rel="stylesheet" href="/assets/scrapbook-core.css?v=sb-5"><link rel="stylesheet" href="style.css?v=activity-1">
+  <script src="/assets/html-escape.js?v=issue19-1"></script><script src="app.js?v=activity-3" defer></script>
+</head>
+<body class="sb-theme">
+<main class="activity-shell">
+  <header class="tm-hero">
+    <div class="tm-title">
+      <span class="tm-kicker sb-hand">Time Machine</span>
+      <h1>Activity</h1>
+      <p class="lead">Every change, on every device. Slipped up? Rewind it.</p>
+    </div>
+    <section class="tm-level sb-sticker" aria-labelledby="levelTitle">
+      <div class="tm-level-badge" aria-hidden="true"><span id="levelNumber">1</span></div>
+      <div class="tm-level-body">
+        <h2 id="levelTitle">Rookie</h2>
+        <div class="tm-xp" role="progressbar" aria-label="Experience toward the next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="xpBar"><span id="xpFill"></span></div>
+        <p class="tm-xp-text" id="xpText">0 XP</p>
+      </div>
+    </section>
+  </header>
+
+  <section class="tm-scores" aria-label="Scoreboard">
+    <div class="sb-panel tm-score" data-sec="work" style="--r:-1.2deg"><span class="tm-score-num" id="statChanges">0</span><span class="tm-score-label">Changes logged</span></div>
+    <div class="sb-panel tm-score" data-sec="goals" style="--r:.8deg"><span class="tm-score-num" id="statStreak">0</span><span class="tm-score-label">Day streak</span></div>
+    <div class="sb-panel tm-score" data-sec="habits" style="--r:-.6deg"><span class="tm-score-num" id="statRescues">0</span><span class="tm-score-label">Rescues</span></div>
+    <div class="sb-panel tm-score" data-sec="money" style="--r:1.1deg"><span class="tm-score-num" id="statDevices">0</span><span class="tm-score-label">Devices</span></div>
+  </section>
+
+  <section class="tm-badges" aria-labelledby="badgesTitle">
+    <h2 id="badgesTitle" class="tm-section-title">Sticker book <span class="tm-count" id="badgeCount"></span></h2>
+    <ul class="tm-badge-list" id="badges"></ul>
+  </section>
+
+  <section class="tm-log" aria-labelledby="logTitle">
+    <div class="tm-log-head">
+      <h2 id="logTitle" class="tm-section-title">Timeline</h2>
+      <div class="tm-filters" id="filters" role="group" aria-label="Filter by section"></div>
+    </div>
+    <div id="timeline" aria-live="polite"></div>
+    <p class="tm-empty" id="empty" hidden>Nothing here yet. Go make something, and it will show up here.</p>
+    <button type="button" class="tm-more" id="more" hidden>Load older activity</button>
+    <p class="tm-footnote">Kept for 60 days. Undo is for the easy slips: Todo, Kanban, Goals, Habittify, Finance and Focus. Notes, Notepad, Growth, Calendar and Settings are listed so you can see what changed, and you fix those by hand. A rewind puts the whole section back as it was then, so later changes to that section are replaced too. Every rewind is logged, so you can rewind a rewind.</p>
+  </section>
+</main>
+
+<dialog class="tm-dialog" id="confirm" aria-labelledby="confirmTitle">
+  <form method="dialog">
+    <h2 id="confirmTitle">Rewind time?</h2>
+    <p id="confirmText"></p>
+    <p class="tm-warn" id="confirmWarn" hidden></p>
+    <div class="tm-dialog-actions"><button type="submit" value="cancel" class="tm-ghost">Keep things as they are</button><button type="submit" value="ok" class="sb-btn" id="confirmOk">Rewind</button></div>
+  </form>
+</dialog>
+<div class="tm-toast" id="toast" role="status" hidden></div>
+<div class="tm-confetti" id="confetti" aria-hidden="true"></div>
+</body>
+</html>
