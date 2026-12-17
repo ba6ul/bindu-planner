@@ -457,6 +457,17 @@ html[data-focus-mode=on] .focus-grid{grid-template-columns:minmax(0,720px);justi
 html[data-focus-mode=on] .focus-page .timer-panel{background:transparent;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 html[data-focus-mode=on] .focus-page #clock{font-size:clamp(84px,19vw,210px)}
 @media(prefers-reduced-motion:reduce){html[data-focus-mode] :is(.os-nav,.focus-page .page-heading,.focus-page aside,.fh-panel,.timer-panel *){transition:none!important;animation:none!important}}
+/* Show everything without pausing (os.js: focusPeek). The pill exists only while focus mode is on, so it never covers
+   the nav. It is invisible until the pointer reaches the corner (its ::before widens the hover area) or it gets keyboard
+   focus; touch screens, which cannot hover, show it faintly. */
+.focus-peek{display:none}
+html[data-focus-mode=on] .focus-peek{position:fixed;top:14px;inset-inline-end:14px;z-index:50;display:inline-flex;align-items:center;padding:10px 16px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--text);font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.28);opacity:0;transition:opacity .2s ease}
+.focus-peek::before{content:"";position:absolute;inset:-14px}
+html[data-focus-mode=on] .focus-peek:is(:hover,:focus-visible){opacity:1}
+@media(hover:none){html[data-focus-mode=on] .focus-peek{opacity:.4}}
+#focusReturn{display:none}
+html[data-focus-peek] #focusReturn{display:inline-flex}
+@media(prefers-reduced-motion:reduce){.focus-peek{transition:none}}
 
 /* Timer mode buttons carry an icon beside the label. */
 .modes button{display:inline-flex;align-items:center;gap:8px}

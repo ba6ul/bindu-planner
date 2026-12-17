@@ -80,6 +80,7 @@ data=withDefaults(data);
 let storageFailed=false;
 let heat=null; // the history heat map, mounted once the page helpers below exist
 let focusModeTimer=0;
+let focusPeek=false; // the person asked to see everything while the timer keeps running
 let focusAudio=null;
 // Adopt focus state saved by another tab or device so the timer and Overview agree.
 addEventListener('app-storage-change',()=>{const raw=appStorage.getItem('edi_focus_v1');if(!raw||raw===JSON.stringify(data))return;let next;try{next=JSON.parse(raw)}catch{return}if(!next||typeof next!=='object')return;data=withDefaults(next);for(const mode of ['focus','short','long'])$(mode+'Length').value=data.lengths[mode];focusAudio?.sync(data.soundtrack);renderTags();render()});
@@ -106,7 +107,11 @@ function focusFlip(change){
   el.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:500,easing:'cubic-bezier(.22,1,.36,1)'});
 }
 function syncFocusMode(){
-  const root=document.documentElement,mode=root.dataset.focusMode||'',want=!!data.deadline&&currentTab==='focus';
+  const root=document.documentElement,mode=root.dataset.focusMode||'',running=!!data.deadline&&currentTab==='focus';
+  // Showing everything lasts until the timer stops or the Focus tab is left; coming back hides it all again.
+  if(!running)focusPeek=false;
+  if(focusPeek)root.dataset.focusPeek='';else delete root.dataset.focusPeek;
+  const want=running&&!focusPeek;
   if(want&&(mode===''||mode==='returning')){
     clearTimeout(focusModeTimer);root.dataset.focusMode='fading';
     focusModeTimer=setTimeout(()=>{if(root.dataset.focusMode==='fading')focusFlip(()=>{root.dataset.focusMode='on'})},reducedMotion()?0:300);
@@ -114,6 +119,18 @@ function syncFocusMode(){
     clearTimeout(focusModeTimer);focusFlip(()=>{root.dataset.focusMode='returning'});
     focusModeTimer=setTimeout(()=>{if(root.dataset.focusMode==='returning')delete root.dataset.focusMode},450);
   }
+}
+// Way out of focus mode without pausing: a pill hidden in the top corner that appears on hover or keyboard focus,
+// and, while everything is shown, a "Back to focus" button beside Pause.
+{
+  const peek=document.createElement('button');
+  peek.type='button';peek.id='focusPeek';peek.className='focus-peek';peek.textContent=t('Show everything');
+  peek.onclick=()=>{focusPeek=true;syncFocusMode();$('start').focus()};
+  document.body.append(peek);
+  const back=document.createElement('button');
+  back.type='button';back.id='focusReturn';back.textContent=t('Back to focus');
+  back.onclick=()=>{focusPeek=false;syncFocusMode()};
+  $('reset').after(back);
 }
 // Digits typed on the Focus tab ("45") preview here until Enter or a short pause applies them.
 let typed='',typedTimer=0;
