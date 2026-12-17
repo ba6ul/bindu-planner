@@ -36,6 +36,9 @@ export const EXTRA_KEYS = [
   'Toman', 'Rial',
   // Focus tag form errors, returned by assets/focus-tags.js and passed to t() as a variable.
   'Give the tag a name.', 'Pick a colour.', 'That tag already exists.',
+  // Missed-session and head-start errors, returned by assets/focus-backfill.js and passed to t() as a variable.
+  'That session no longer exists.', 'Sessions can only be added to the last {days} days.',
+  'You have used today’s {count} history edits. Try again tomorrow.', 'A day can’t hold more than 24 hours of focus.',
   // Habittify's Jalali months and short weekdays; Notes colors.
   'Farvardin', 'Ordibehesht', 'Khordad', 'Tir', 'Mordad', 'Shahrivar', 'Mehr', 'Aban', 'Azar', 'Dey', 'Bahman', 'Esfand',
   'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December',

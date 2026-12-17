@@ -379,6 +379,26 @@ button.fh-bar{cursor:pointer}
 .fh-detail strong{color:var(--text)}
 .fh-detail ul{display:flex;flex-wrap:wrap;gap:4px 16px;margin:6px 0 0;padding:0;list-style:none}
 .fh-detail li{display:inline-flex;align-items:center;gap:7px}
+.fh-edits{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:8px}
+.fh-manual{display:inline-flex;align-items:center;gap:7px;padding:3px 10px;border-radius:999px;border:1px dashed var(--border-strong);background:transparent;color:var(--text-secondary);font-size:13px}
+.fh-add-link{padding:0;border:0;background:none;color:var(--text-secondary);font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.fh-add-spent{font-size:13px;color:var(--text-tertiary)}
+@media(hover:hover) and (pointer:fine){.fh-add-link:hover,.fh-manual:hover{color:var(--text)}}
+.fh-add{display:grid;justify-items:start;gap:10px;margin-top:10px;padding:14px;border-radius:14px;border:1px solid var(--border-strong);background:var(--surface);animation:tag-pop .14s ease-out}
+.fh-add[hidden]{display:none}
+.fh-add-min{display:flex;align-items:center;gap:8px;font-size:14px}
+.fh-add-min input,.head-row input{width:76px;box-sizing:border-box;padding:6px 10px;border-radius:10px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);font-size:15px;text-align:center}
+.fh-add-tags{justify-content:flex-start}
+.fh-add-note{margin:0;font-size:12px;color:var(--text-tertiary)}
+.tag-actions #fhSave,.tag-actions #headSave{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600}
+.tag-actions #fhDelete{color:var(--danger)}
+@media(prefers-reduced-motion:reduce){.fh-add{animation:none}}
+.clock-face{position:relative}
+.clock-btn{display:block;margin:0 auto;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;border-radius:12px}
+.clock-btn #clock{display:block}
+.clock-btn:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+.head-form{top:calc(100% + 14px)}
+.head-row{display:flex;align-items:center;gap:8px;font-size:14px;white-space:nowrap}
 .fh-foot{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 24px;margin-top:10px;padding-top:14px;border-top:1px solid var(--border)}
 .fh-totals{display:flex;flex-wrap:wrap;gap:8px 28px}
 .fh-totals div{display:grid;gap:2px}

@@ -1,7 +1,8 @@
 import { mountFocusAudio } from './focus-audio.js?v=issue19-2';
 import { remainingSeconds, nextMode } from './timer.mjs';
 import { withDefaults, visibleTags, nextColor, saveTag, removeTag, sessionRecord, PALETTE } from './focus-tags.js?v=focus-tags-2';
-import { mountHeatmap } from './focus-heatmap-view.js?v=heat-2';
+import { mountHeatmap } from './focus-heatmap-view.js?v=backfill-1';
+import { headStart, headStartMax } from './focus-backfill.js?v=backfill-1';
 import { mountDashboard, refreshDashboard } from './dashboard.js?v=nav-1';
 import { mountMobileNavigation } from './mobile-nav.js?v=sidebar-1';
 import { mountDueAlerts } from './due-alerts.js?v=shipped-locales-1';
@@ -186,7 +187,31 @@ $('tagDelete').onclick=()=>{if(tagEditing){removeTag(data,tagEditing);save();ren
 $('tagCancel').onclick=closeTagForm;
 $('tagForm').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closeTagForm()}});
 renderTagColors();renderTags();
-heat=mountHeatmap({root:$('fh'),getData:()=>data,today:()=>day(),i18n:window.lifeOsI18n});
+heat=mountHeatmap({root:$('fh'),getData:()=>data,today:()=>day(),i18n:window.lifeOsI18n,save});
+// Head start: tap the clock to count minutes you were already focusing before the timer started.
+// It takes them off this Pomodoro (and starts it if it was not running); the full length is still logged.
+function closeHeadForm(){$('headForm').hidden=true}
+$('clockBtn').onclick=()=>{
+  if(!$('headForm').hidden)return closeHeadForm();
+  if(data.mode!=='focus'){$('status').textContent=t('A head start only works on a Pomodoro session.');return}
+  clearTyped();
+  const max=headStartMax(data,Date.now());
+  if(max<1){$('status').textContent=t('This session is almost done.');return}
+  $('headMin').max=max;$('headMin').value=Math.min(10,max);$('headMin').setCustomValidity('');
+  $('headForm').hidden=false;$('headMin').focus();$('headMin').select();
+};
+$('headMin').addEventListener('input',()=>$('headMin').setCustomValidity(''));
+$('headForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const minutes=Number($('headMin').value),result=headStart(data,minutes,Date.now());
+  if(result){$('headMin').setCustomValidity(t(result.error,Object.fromEntries(Object.entries(result.vars).map(([k,v])=>[k,number(v)]))));$('headMin').reportValidity();return}
+  closeHeadForm();
+  if(data.deadline){save();render()}else $('start').click();
+  $('status').textContent=t('Counted {minutes} min you already focused.',{minutes:number(minutes)});
+});
+$('headCancel').onclick=closeHeadForm;
+$('headForm').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closeHeadForm()}});
+document.addEventListener('pointerdown',e=>{if(!$('headForm').hidden&&!e.target.closest('#headForm,#clockBtn'))closeHeadForm()});
 for(const mode of ['focus','short','long'])$(mode+'Length').value=data.lengths[mode];
 $('saveSettings').onclick=()=>{const next={};for(const mode of ['focus','short','long']){const input=$(mode+'Length');if(!input.reportValidity())return;next[mode]=Number(input.value)}if((data.deadline||data.remaining!==data.lengths[data.mode]*60)&&!confirm(t('Save durations and reset this interval?')))return;data.lengths=next;setMode(data.mode);$('status').textContent=t('Timer settings saved.')};
 focusAudio=mountFocusAudio(data.soundtrack,settings=>{data.soundtrack=settings;save();});
