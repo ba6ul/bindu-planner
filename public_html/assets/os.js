@@ -1,10 +1,12 @@
 import { mountFocusAudio } from './focus-audio.js?v=issue19-2';
 import { remainingSeconds, nextMode } from './timer.mjs';
 import { withDefaults, visibleTags, nextColor, saveTag, removeTag, sessionRecord, PALETTE } from './focus-tags.js?v=focus-tags-2';
-import { mountHeatmap } from './focus-heatmap-view.js?v=heat-2';
+import { mountHeatmap } from './focus-heatmap-view.js?v=backfill-1';
+import { headStart, headStartMax } from './focus-backfill.js?v=backfill-1';
 import { mountDashboard, refreshDashboard } from './dashboard.js?v=nav-1';
-import { mountMobileNavigation } from './mobile-nav.js?v=sidebar-1';
+import { mountMobileNavigation } from './mobile-nav.js?v=activity-1';
 import { mountDueAlerts } from './due-alerts.js?v=shipped-locales-1';
+import { primeTimerAlert, playChime, notifyTimerEnd } from './timer-alert.js?v=alert-1';
 import { mountShortcuts } from './shortcut-runtime.js?v=shortcuts-2';
 await window.appStorageReady;
 const {t,number,digits}=window.lifeOsI18n;
@@ -28,6 +30,7 @@ addEventListener('message',event=>{
   frame.src=url.href;location.hash='#kanban';
 });
 document.querySelector('nav a[href="#notes"]')?.insertAdjacentHTML('beforebegin','<a href="#notepad"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 2v4m8-4v4M8 10h8m-8 4h8"/></svg><span class="nav-label">'+t('Notepad')+'</span></a>');
+document.querySelector('nav a[href="#settings"]')?.insertAdjacentHTML('beforebegin','<a href="#activity"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span class="nav-label">'+t('Activity')+'</span></a>');
 document.querySelector('nav a[href="#focus"]')?.insertAdjacentHTML('beforebegin','<a href="#growth"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21V11M12 16C3 16 3 6 3 6s9 0 9 10Zm0-5C12 3 21 3 21 3s0 8-9 8Z"/></svg><span class="nav-label">'+t('Growth')+'</span></a>');
 addEventListener('message',event=>{
   if(event.origin!==location.origin||event.source!==$('growth').contentWindow||event.data?.type!=='growth-open')return;
@@ -77,17 +80,18 @@ data=withDefaults(data);
 let storageFailed=false;
 let heat=null; // the history heat map, mounted once the page helpers below exist
 let focusModeTimer=0;
+let focusPeek=false; // the person asked to see everything while the timer keeps running
 let focusAudio=null;
 // Adopt focus state saved by another tab or device so the timer and Overview agree.
 addEventListener('app-storage-change',()=>{const raw=appStorage.getItem('edi_focus_v1');if(!raw||raw===JSON.stringify(data))return;let next;try{next=JSON.parse(raw)}catch{return}if(!next||typeof next!=='object')return;data=withDefaults(next);for(const mode of ['focus','short','long'])$(mode+'Length').value=data.lengths[mode];focusAudio?.sync(data.soundtrack);renderTags();render()});
 function save(){try{appStorage.setItem('edi_focus_v1',JSON.stringify(data))}catch{if(!storageFailed){storageFailed=true;$('status').textContent=t('Unable to save focus data to the server.')}}}
 const day=(time=Date.now())=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(time));
-function applyTheme(theme){document.documentElement.dataset.theme=theme;try{for(const key of ['edi_os_theme','edifinance_theme','habittify_theme','edi_kanban_theme','edi_goals_theme','edi_notes_theme'])appStorage.setItem(key,theme)}catch{}for(const id of ['growth','finance','habittify','todo','kanban','calendar','goals','notes','notepad','settings']){const doc=$(id).contentDocument;if(doc)doc.documentElement.dataset.theme=theme}const sunIcon=document.querySelector('.sun-icon'),moonIcon=document.querySelector('.moon-icon');if(sunIcon&&moonIcon){sunIcon.style.display=theme==='dark'?'none':'block';moonIcon.style.display=theme==='dark'?'block':'none'}}
+function applyTheme(theme){document.documentElement.dataset.theme=theme;try{for(const key of ['edi_os_theme','edifinance_theme','habittify_theme','edi_kanban_theme','edi_goals_theme','edi_notes_theme'])appStorage.setItem(key,theme)}catch{}for(const id of ['growth','finance','habittify','todo','kanban','calendar','goals','notes','notepad','activity','settings']){const doc=$(id).contentDocument;if(doc)doc.documentElement.dataset.theme=theme}const sunIcon=document.querySelector('.sun-icon'),moonIcon=document.querySelector('.moon-icon');if(sunIcon&&moonIcon){sunIcon.style.display=theme==='dark'?'none':'block';moonIcon.style.display=theme==='dark'?'block':'none'}}
 let theme='dark';try{theme=appStorage.getItem('edi_os_theme')||appStorage.getItem('edifinance_theme')||theme}catch{}applyTheme(theme);
 $('theme').onclick=()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
-for(const id of ['growth','finance','habittify','todo','kanban','calendar','goals','notes','notepad','settings'])$(id).addEventListener('load',()=>{const root=$(id).contentDocument.documentElement;root.dataset.theme=document.documentElement.dataset.theme;new MutationObserver(()=>{if(root.dataset.theme!==document.documentElement.dataset.theme)applyTheme(root.dataset.theme)}).observe(root,{attributes:true,attributeFilter:['data-theme']})});
+for(const id of ['growth','finance','habittify','todo','kanban','calendar','goals','notes','notepad','activity','settings'])$(id).addEventListener('load',()=>{const root=$(id).contentDocument.documentElement;root.dataset.theme=document.documentElement.dataset.theme;new MutationObserver(()=>{if(root.dataset.theme!==document.documentElement.dataset.theme)applyTheme(root.dataset.theme)}).observe(root,{attributes:true,attributeFilter:['data-theme']})});
 let currentTab='dashboard';
-function route(){const id=['dashboard','growth','focus','finance','habittify','todo','kanban','calendar','goals','notes','notepad','settings'].includes(location.hash.slice(1))?location.hash.slice(1):'dashboard';for(const key of ['dashboard','growth','focus','finance','habittify','todo','kanban','calendar','goals','notes','notepad','settings']){$(key).hidden=key!==id;if(key===id&&$(key).dataset.src&&!$(key).getAttribute('src'))$(key).src=$(key).dataset.src}currentTab=id;document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+id?'page':'false'));document.title=t('Bindu Planner')+' · '+t(id==='dashboard'?'Overview':id[0].toUpperCase()+id.slice(1));if(id==='dashboard'){appStorage.sync();refreshDashboard()}if(id==='goals')$('goals').contentWindow?.postMessage({type:'goals-refresh'},location.origin);if(id==='finance')$('finance').contentWindow?.postMessage({type:'finance-refresh'},location.origin);if(id==='growth')$('growth').contentWindow?.postMessage({type:'growth-refresh'},location.origin);if(id==='calendar')$('calendar').contentWindow?.postMessage({type:'calendar-refresh'},location.origin);syncFocusMode()}
+function route(){const id=['dashboard','growth','focus','finance','habittify','todo','kanban','calendar','goals','notes','notepad','activity','settings'].includes(location.hash.slice(1))?location.hash.slice(1):'dashboard';for(const key of ['dashboard','growth','focus','finance','habittify','todo','kanban','calendar','goals','notes','notepad','activity','settings']){$(key).hidden=key!==id;if(key===id&&$(key).dataset.src&&!$(key).getAttribute('src'))$(key).src=$(key).dataset.src}currentTab=id;document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+id?'page':'false'));document.title=t('Bindu Planner')+' · '+t(id==='dashboard'?'Overview':id[0].toUpperCase()+id.slice(1));if(id==='dashboard'){appStorage.sync();refreshDashboard()}if(id==='goals')$('goals').contentWindow?.postMessage({type:'goals-refresh'},location.origin);if(id==='finance')$('finance').contentWindow?.postMessage({type:'finance-refresh'},location.origin);if(id==='growth')$('growth').contentWindow?.postMessage({type:'growth-refresh'},location.origin);if(id==='calendar')$('calendar').contentWindow?.postMessage({type:'calendar-refresh'},location.origin);if(id==='activity')$('activity').contentWindow?.postMessage({type:'activity-refresh'},location.origin);syncFocusMode()}
 addEventListener('hashchange',route);route();
 // ── Focus mode: while a timer runs on the Focus tab, only the timer and the scene stay on screen.
 // html[data-focus-mode] goes '' → 'fading' (the rest fades out) → 'on' (it is removed and the timer centres)
@@ -103,7 +107,11 @@ function focusFlip(change){
   el.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:500,easing:'cubic-bezier(.22,1,.36,1)'});
 }
 function syncFocusMode(){
-  const root=document.documentElement,mode=root.dataset.focusMode||'',want=!!data.deadline&&currentTab==='focus';
+  const root=document.documentElement,mode=root.dataset.focusMode||'',running=!!data.deadline&&currentTab==='focus';
+  // Showing everything lasts until the timer stops or the Focus tab is left; coming back hides it all again.
+  if(!running)focusPeek=false;
+  if(focusPeek)root.dataset.focusPeek='';else delete root.dataset.focusPeek;
+  const want=running&&!focusPeek;
   if(want&&(mode===''||mode==='returning')){
     clearTimeout(focusModeTimer);root.dataset.focusMode='fading';
     focusModeTimer=setTimeout(()=>{if(root.dataset.focusMode==='fading')focusFlip(()=>{root.dataset.focusMode='on'})},reducedMotion()?0:300);
@@ -112,15 +120,29 @@ function syncFocusMode(){
     focusModeTimer=setTimeout(()=>{if(root.dataset.focusMode==='returning')delete root.dataset.focusMode},450);
   }
 }
+// Way out of focus mode without pausing: a pill hidden in the top corner that appears on hover or keyboard focus,
+// and, while everything is shown, a "Back to focus" button beside Pause.
+{
+  const peek=document.createElement('button');
+  peek.type='button';peek.id='focusPeek';peek.className='focus-peek';peek.textContent=t('Show everything');
+  peek.onclick=()=>{focusPeek=true;syncFocusMode();$('start').focus()};
+  document.body.append(peek);
+  const back=document.createElement('button');
+  back.type='button';back.id='focusReturn';back.textContent=t('Back to focus');
+  back.onclick=()=>{focusPeek=false;syncFocusMode()};
+  $('reset').after(back);
+}
 // Digits typed on the Focus tab ("45") preview here until Enter or a short pause applies them.
 let typed='',typedTimer=0;
 function render(){const seconds=remainingSeconds(data,Date.now());const label=typed?typed.padStart(2,'0')+':00':String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');$('clock').textContent=digits(label);$('navTimer').textContent=data.deadline?digits(label):'';$('start').textContent=t(data.deadline?'Pause':data.mode==='focus'?'Start focus':'Start break');$('cycle').textContent=t('Session {current} of {total}',{current:number(data.round%4+1),total:number(4)});document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===data.mode)));heat?.update();syncFocusMode()}
 function setMode(mode){data.mode=mode;data.deadline=null;data.remaining=data.lengths[mode]*60;save();render()}
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(data.deadline||data.remaining!==data.lengths[data.mode]*60){if(!confirm(t('Switch intervals and discard progress on this interval?')))return}setMode(b.dataset.mode)});
-$('start').onclick=()=>{if(typed&&!applyTyped())return;if(data.deadline){data.remaining=remainingSeconds(data,Date.now());data.deadline=null}else{data.deadline=Date.now()+data.remaining*1000}save();render()};
+$('start').onclick=()=>{if(typed&&!applyTyped())return;if(data.deadline){data.remaining=remainingSeconds(data,Date.now());data.deadline=null}else{data.deadline=Date.now()+data.remaining*1000;primeTimerAlert()}save();render()};
 $('reset').onclick=()=>{if(confirm(t('Reset this interval?')))setMode(data.mode)};
 // Only Pomodoro intervals count as focus time, logged on the day they ended (even if the tab was closed then).
-function tick(){if(data.deadline&&remainingSeconds(data,Date.now())===0){const finished=data.mode,minutes=data.lengths.focus;if(finished==='focus'){data.round++;data.history.push(sessionRecord(data,day(data.deadline),data.deadline))}const next=nextMode(finished,data.round);setMode(next);$('status').textContent=finished==='focus'?t('Session complete: {minutes} min added to today. Time for a break.', {minutes:window.lifeOsI18n.number(minutes)}):data.history.some(h=>h.day===day())?t('Break complete. Ready for another session?'):t('Break complete. Breaks don’t count as focus time; start a Pomodoro to log minutes.');}render()}
+function tick(){if(data.deadline&&remainingSeconds(data,Date.now())===0){const finished=data.mode,endedAt=data.deadline,minutes=data.lengths.focus;if(finished==='focus'){data.round++;data.history.push(sessionRecord(data,day(data.deadline),data.deadline))}const next=nextMode(finished,data.round);setMode(next);$('status').textContent=finished==='focus'?t('Session complete: {minutes} min added to today. Time for a break.', {minutes:window.lifeOsI18n.number(minutes)}):data.history.some(h=>h.day===day())?t('Break complete. Ready for another session?'):t('Break complete. Breaks don’t count as focus time; start a Pomodoro to log minutes.');
+// Only alert for an interval that just ended, not one that expired while the app was closed.
+if(Date.now()-endedAt<120000){playChime();notifyTimerEnd('Bindu Planner',$('status').textContent)}}render()}
 setInterval(tick,500);document.addEventListener('visibilitychange',tick);tick();
 // ── Focus tags: pick what this session is for. Click a pill to select it (click again to clear),
 // double-click, long-press or press F2 to edit it, and + to add one.
@@ -183,7 +205,31 @@ $('tagDelete').onclick=()=>{if(tagEditing){removeTag(data,tagEditing);save();ren
 $('tagCancel').onclick=closeTagForm;
 $('tagForm').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closeTagForm()}});
 renderTagColors();renderTags();
-heat=mountHeatmap({root:$('fh'),getData:()=>data,today:()=>day(),i18n:window.lifeOsI18n});
+heat=mountHeatmap({root:$('fh'),getData:()=>data,today:()=>day(),i18n:window.lifeOsI18n,save});
+// Head start: tap the clock to count minutes you were already focusing before the timer started.
+// It takes them off this Pomodoro (and starts it if it was not running); the full length is still logged.
+function closeHeadForm(){$('headForm').hidden=true}
+$('clockBtn').onclick=()=>{
+  if(!$('headForm').hidden)return closeHeadForm();
+  if(data.mode!=='focus'){$('status').textContent=t('A head start only works on a Pomodoro session.');return}
+  clearTyped();
+  const max=headStartMax(data,Date.now());
+  if(max<1){$('status').textContent=t('This session is almost done.');return}
+  $('headMin').max=max;$('headMin').value=Math.min(10,max);$('headMin').setCustomValidity('');
+  $('headForm').hidden=false;$('headMin').focus();$('headMin').select();
+};
+$('headMin').addEventListener('input',()=>$('headMin').setCustomValidity(''));
+$('headForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const minutes=Number($('headMin').value),result=headStart(data,minutes,Date.now());
+  if(result){$('headMin').setCustomValidity(t(result.error,Object.fromEntries(Object.entries(result.vars).map(([k,v])=>[k,number(v)]))));$('headMin').reportValidity();return}
+  closeHeadForm();
+  if(data.deadline){save();render()}else $('start').click();
+  $('status').textContent=t('Counted {minutes} min you already focused.',{minutes:number(minutes)});
+});
+$('headCancel').onclick=closeHeadForm;
+$('headForm').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closeHeadForm()}});
+document.addEventListener('pointerdown',e=>{if(!$('headForm').hidden&&!e.target.closest('#headForm,#clockBtn'))closeHeadForm()});
 for(const mode of ['focus','short','long'])$(mode+'Length').value=data.lengths[mode];
 $('saveSettings').onclick=()=>{const next={};for(const mode of ['focus','short','long']){const input=$(mode+'Length');if(!input.reportValidity())return;next[mode]=Number(input.value)}if((data.deadline||data.remaining!==data.lengths[data.mode]*60)&&!confirm(t('Save durations and reset this interval?')))return;data.lengths=next;setMode(data.mode);$('status').textContent=t('Timer settings saved.')};
 focusAudio=mountFocusAudio(data.soundtrack,settings=>{data.soundtrack=settings;save();});
@@ -234,7 +280,7 @@ const shortcutHint=document.createElement('div');
 shortcutHint.className='shortcut-hint';shortcutHint.setAttribute('role','status');shortcutHint.hidden=true;document.body.append(shortcutHint);
 mountShortcuts({
   currentTab:()=>currentTab,
-  frames:['growth','finance','habittify','todo','kanban','calendar','goals','notes','notepad','settings'],
+  frames:['growth','finance','habittify','todo','kanban','calendar','goals','notes','notepad','activity','settings'],
   frameOf:$,go:id=>{if(!window.lifeOsNav.isHidden(id))location.hash='#'+id},
   handlers:{
     'timer.toggle':toggleTimer,'timer.toggleAlt':toggleTimer,'timer.break':breakNow,'timer.reset':()=>{clearTyped();$('reset').click()},

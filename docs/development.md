@@ -37,10 +37,12 @@ vendor/bin/phpunit
 php tests/proxy_test.php
 php tests/api_test.php
 php tests/obligations_test.php
+php tests/activity_log_test.php
 php tests/logout_test.php
 php tests/credentials_test.php
 php tests/habittify_logs_test.php
 php tests/habittify_rollback_test.php
+php tests/habittify_category_activity_test.php
 cd mcp && npm test
 ```
 
@@ -163,3 +165,10 @@ Each finished focus session is appended to `history` as `{day, minutes, at?, tag
 While a timer is running (any interval) on the Focus tab, everything except the clock steps aside so nothing competes for attention: the sidebar and mobile header, the page heading, the mode buttons, tags, reset button and status line, the soundtrack and settings cards, and the history heat map. What stays is the clock (enlarged), the "Session x of 4" marker inside the clock tile, the Start/Pause button, and the animated scene behind it. Music keeps playing; only its controls are tucked away.
 
 `syncFocusMode()` in `os.js` drives it from the timer state (`data.deadline`) and the current tab, and is called on every render and route change, so it follows pause, completion, the keyboard shortcut, another tab or device, and navigating away. It sets `html[data-focus-mode]` through `fading` (the extras fade out, 300 ms), `on` (they are removed, the sidebar's reserved space is released and the timer panel slides to the centre) and `returning` (they fade back in, 450 ms). The CSS is the "Focus mode" block at the end of `os.css`, with the scrapbook look at the end of `scrapbook-focus.css`. `prefers-reduced-motion` skips the fades and the slide. Pausing (or `timer.toggle`) is the only way out of the mode, by design; the sidebar's own keyboard navigation shortcuts still work.
+
+## Activity log
+
+Every save of a tracked document (`StateStore::compareAndSwap()` and `StateStore::mutate()`) adds a row to `activity_log` in the same transaction, with the document as it was before the change (deflated, base64). Rapid saves from one browser to one document within 90 seconds merge into one row that keeps the earliest version. Theme keys and attachments are not tracked. Notes, Notepad, Growth, Calendar and Settings are log-only (`activity_log_only()`): their entries name what changed but cannot be rewound, and only the newest entry per document keeps an old copy, so bursts of saves still merge into one summary. Habittify's own tables are logged per entity by `lib/habit_activity.php`: `habit:<id>` (the habit, with its check-ins when deleted), `habit:<id>:<date>` (one day's check-in) and `habitcat:<id>` (a category and its habits); rewinding one puts back only that entity. Rows older than 60 days, and beyond 3,000 per account, are pruned. The browser sends `X-Client-Id` (a random per-browser id) so its edits group together; the device label comes from the User-Agent, and bearer-token writes show as "API / MCP".
+
+`GET /activity.php` lists entries newest first (`before`, `section`) and, on the first page, scoreboard totals. `POST /activity.php {entry, expectedRevision}` with the session CSRF token restores that entry's document; the restore is logged too, so it can be undone. The Activity page (`public_html/activity/`) works out levels, streaks and stickers from these totals.
+

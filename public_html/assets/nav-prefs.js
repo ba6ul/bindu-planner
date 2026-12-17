@@ -14,7 +14,7 @@
     { id: 'growth', label: 'Growth' }, { id: 'focus', label: 'Focus' }, { id: 'finance', label: 'Finance' },
     { id: 'habittify', label: 'Habittify' }, { id: 'todo', label: 'Todo' }, { id: 'kanban', label: 'Kanban' },
     { id: 'calendar', label: 'Calendar' }, { id: 'goals', label: 'Goals' }, { id: 'notepad', label: 'Notepad' },
-    { id: 'notes', label: 'Notes' },
+    { id: 'notes', label: 'Notes' }, { id: 'activity', label: 'Activity' },
   ];
   const ids = new Set(TABS.map(tab => tab.id));
   // `start` and `end` follow the reading direction, so the default sits on the

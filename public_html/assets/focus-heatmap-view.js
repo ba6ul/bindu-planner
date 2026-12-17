@@ -1,6 +1,7 @@
 // Focus heat map panel: draws the yearly, monthly and weekly grids from focus-heatmap.js and wires up
 // the range switch, previous/next, tag filter, day details and arrow-key navigation.
 import { gridFor, glance, addDays, dayMs, startOfWeek } from './focus-heatmap.js?v=heat-2';
+import { canBackfill, editsLeft, manualSessions, saveManual, removeManual, EDITS_PER_DAY, BACKFILL_DAYS } from './focus-backfill.js?v=backfill-1';
 
 const STEP = { // arrow key -> days to move, per view (the year grid runs down the days, the others across)
   year: { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 },
@@ -9,13 +10,14 @@ const STEP = { // arrow key -> days to move, per view (the year grid runs down t
 };
 
 // root: the panel element. getData(): the focus state ({history, tags}). today(): today's day key.
+// save(): persists the focus state after a session is added, edited or removed by hand.
 // The panel can be minimised to a single row of at-a-glance totals; that choice is a per-device preference.
 const PREF = 'edi_focus_heat_collapsed';
 // Minimised until the person expands it: the row carries today's numbers, which used to live on the timer card.
 const readCollapsed = () => { try { return localStorage.getItem(PREF) !== '0'; } catch { return true; } };
 const saveCollapsed = value => { try { localStorage.setItem(PREF, value ? '1' : '0'); } catch { /* Storage may be unavailable. */ } };
 
-export function mountHeatmap({ root, getData, today, i18n }) {
+export function mountHeatmap({ root, getData, today, i18n, save = () => {} }) {
   const { t, number, date } = i18n;
   const esc = value => lifeOsHtml.escapeHtml(value);
   const $ = selector => root.querySelector(selector);
@@ -100,8 +102,71 @@ export function mountHeatmap({ root, getData, today, i18n }) {
   function showDay(cell, data) {
     const title = fmt(cell.day, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
     const split = cell.tags.length ? `<ul>${cell.tags.map(x => `<li style="--tag:${esc(tagColor(data, x.id))}"><i class="tag-dot" aria-hidden="true"></i>${esc(tagName(data, x.id))} · ${esc(minutesText(x.minutes))}</li>`).join('')}</ul>` : '';
-    $('#fhDetail').innerHTML = `<strong>${esc(title)}</strong> <span>${esc(summary(cell))}</span>${split}`;
+    $('#fhDetail').innerHTML = `<strong>${esc(title)}</strong> <span>${esc(summary(cell))}</span>${split}${editHtml(cell, data)}`;
   }
+
+  // Missed sessions: a quiet text link on the last few days, plus a chip per session added by hand.
+  function editHtml(cell, data) {
+    if (!canBackfill(cell.day, today())) return '';
+    const chips = manualSessions(data, cell.day).map(h => `<button type="button" class="fh-manual" data-edit="${esc(h.id)}" style="--tag:${esc(tagColor(data, h.tag))}" title="${esc(t('Edit this added session'))}"><i class="tag-dot" aria-hidden="true"></i>${esc(t('Added'))} · ${esc(minutesText(h.minutes))}${h.tag ? ` · ${esc(tagName(data, h.tag))}` : ''}</button>`).join('');
+    const add = editsLeft(data, today())
+      ? `<button type="button" class="fh-add-link" data-add="${cell.day}">${esc(t('+ add missed session'))}</button>`
+      : `<span class="fh-add-spent">${esc(t('No history edits left today'))}</span>`;
+    return `<div class="fh-edits">${chips}${add}</div>`;
+  }
+
+  // ---- add / edit form ----
+  const form = $('#fhAdd');
+  let editing = null; // { day, id, tag }
+  function formTags(data) {
+    const tags = data.tags.filter(x => !x.archived || x.id === editing.tag);
+    $('#fhAddTags').innerHTML = tags.map(x => `<button type="button" class="tag-pill" data-tag="${esc(x.id)}" style="--tag:${esc(x.color)}" aria-pressed="${editing.tag === x.id}"><i class="tag-dot" aria-hidden="true"></i>${esc(x.name)}</button>`).join('');
+  }
+  function formNote(data) {
+    const left = editsLeft(data, today());
+    $('#fhAddNote').textContent = t('{left} of {total} history edits left today.', { left: number(left), total: number(EDITS_PER_DAY) });
+  }
+  function openForm(day, id = null) {
+    const data = getData();
+    const record = id && manualSessions(data, day).find(h => h.id === id);
+    editing = { day, id: record ? id : null, tag: record ? record.tag || null : data.activeTag || null };
+    $('#fhAddTitle').textContent = `${t(record ? 'Edit added session' : 'Add a missed session')} · ${fmt(day, { weekday: 'short', month: 'short', day: 'numeric' })}`;
+    $('#fhAddMin').value = record ? record.minutes : data.lengths.focus;
+    $('#fhAddMin').setCustomValidity('');
+    $('#fhSave').textContent = t(record ? 'Save' : 'Add');
+    $('#fhDelete').hidden = !record;
+    formTags(data); formNote(data);
+    form.hidden = false;
+    $('#fhAddMin').focus(); $('#fhAddMin').select();
+  }
+  function closeForm() { form.hidden = true; editing = null; }
+  function changed() { save(); update(true); if (cellMap[state.focusDay]) showDay(cellMap[state.focusDay], getData()); }
+
+  $('#fhDetail').addEventListener('click', e => {
+    const add = e.target.closest('[data-add]'), edit = e.target.closest('[data-edit]');
+    if (add) openForm(add.dataset.add);
+    else if (edit) { const h = getData().history.find(x => x.manual && x.id === edit.dataset.edit); if (h) openForm(h.day, h.id); }
+  });
+  $('#fhAddTags').addEventListener('click', e => {
+    const pill = e.target.closest('.tag-pill');
+    if (!pill || !editing) return;
+    editing.tag = editing.tag === pill.dataset.tag ? null : pill.dataset.tag;
+    formTags(getData());
+  });
+  $('#fhAddMin').addEventListener('input', () => $('#fhAddMin').setCustomValidity(''));
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    if (!editing) return;
+    const result = saveManual(getData(), { id: editing.id, day: editing.day, minutes: $('#fhAddMin').value, tag: editing.tag }, today());
+    if (result) { $('#fhAddMin').setCustomValidity(t(result.error, Object.fromEntries(Object.entries(result.vars).map(([k, v]) => [k, number(v)])))); $('#fhAddMin').reportValidity(); return; }
+    state.focusDay = editing.day;
+    closeForm(); changed();
+  });
+  $('#fhDelete').addEventListener('click', () => {
+    if (editing?.id && confirm(t('Remove this added session?'))) { removeManual(getData(), editing.id); state.focusDay = editing.day; closeForm(); changed(); }
+  });
+  $('#fhCancel').addEventListener('click', closeForm);
+  form.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closeForm(); } });
 
   // The minimised row: sessions and minutes focused today, and this month's focus time at the far end.
   function renderGlance(data) {
@@ -120,7 +185,8 @@ export function mountHeatmap({ root, getData, today, i18n }) {
   // ---- render ----
   function update(force = false) {
     const data = getData();
-    const sig = [today(), data.history.length, JSON.stringify(data.tags), state.view, state.offset, state.tag, state.collapsed].join('|');
+    const manual = data.history.filter(h => h && h.manual).map(h => `${h.id}:${h.minutes}:${h.tag || ''}`).join(',');
+    const sig = [today(), data.history.length, manual, data.backfill?.count, JSON.stringify(data.tags), state.view, state.offset, state.tag, state.collapsed].join('|');
     if (!force && sig === signature) return;
     signature = sig;
     renderGlance(data);
@@ -132,7 +198,8 @@ export function mountHeatmap({ root, getData, today, i18n }) {
     root.style.setProperty('--fh', state.tag ? tagColor(data, state.tag) : 'var(--fh-default)');
     root.dataset.view = state.view;
     for (const b of root.querySelectorAll('[data-fh]')) b.setAttribute('aria-pressed', String(b.dataset.fh === state.view));
-    $('#fhPrev').disabled = !grid.hasEarlier;
+    // Earlier ranges stay reachable while they hold days a missed session can still be added to.
+    $('#fhPrev').disabled = !grid.hasEarlier && addDays(today(), -BACKFILL_DAYS) >= grid.from;
     $('#fhNext').disabled = !grid.hasLater;
     $('#fhRange').textContent = rangeText(grid);
     renderFilter(data);
@@ -169,6 +236,8 @@ export function mountHeatmap({ root, getData, today, i18n }) {
   const cellAt = event => event.target.closest?.('[data-day]');
   const fhBody = $('#fhBody');
   fhBody.addEventListener('mouseover', e => { const el = cellAt(e); if (el && cellMap[el.dataset.day]) showDay(cellMap[el.dataset.day], getData()); });
+  // Hovering previews other days; leaving the grid goes back to the day you picked, so its links stay reachable.
+  fhBody.addEventListener('mouseleave', () => { if (cellMap[state.focusDay]) showDay(cellMap[state.focusDay], getData()); });
   fhBody.addEventListener('click', e => { const el = cellAt(e); if (el) focusCell(el.dataset.day); });
   fhBody.addEventListener('focusin', e => { const el = cellAt(e); if (el) focusCell(el.dataset.day); });
   fhBody.addEventListener('keydown', e => {
@@ -189,7 +258,7 @@ export function mountHeatmap({ root, getData, today, i18n }) {
     update(true);
   });
 
-  $('#fhToggle').addEventListener('click', () => { state.collapsed = !state.collapsed; saveCollapsed(state.collapsed); update(true); });
+  $('#fhToggle').addEventListener('click', () => { if (!state.collapsed) closeForm(); state.collapsed = !state.collapsed; saveCollapsed(state.collapsed); update(true); });
 
   update(true);
   requestAnimationFrame(() => root.classList.add('fh-ready')); // animate the chevron only for toggles, not the first paint

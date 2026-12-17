@@ -66,15 +66,26 @@ function renderLabelOptions() {
   renderSelectedCardLabels();
 }
 
+// Every label on the board is offered here as a chip, so labels made on one card are ready to pick on the next.
+// A pressed chip is on this card; clicking toggles it. The + panel is only for adding, renaming and deleting labels.
 function renderSelectedCardLabels() {
   const board = getBoard(state.cardModal.boardId);
   const container = $('cardSelectedLabels');
   container.replaceChildren();
-  (board?.labelDefs || []).filter(label => state.draftLabelIds.includes(label.id)).forEach(label => {
-    const chip = document.createElement('span');
+  (board?.labelDefs || []).forEach(label => {
+    const on = state.draftLabelIds.includes(label.id);
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'label-chip';
     chip.textContent = label.name;
-    chip.style.background = safeLabelColor(label.color);
-    chip.style.color = labelTextColor(label.color);
+    chip.setAttribute('aria-pressed', String(on));
+    chip.style.setProperty('--label-bg', safeLabelColor(label.color));
+    chip.style.setProperty('--label-fg', labelTextColor(label.color));
+    chip.addEventListener('click', () => {
+      state.draftLabelIds = on ? state.draftLabelIds.filter(id => id !== label.id) : [...state.draftLabelIds, label.id];
+      renderLabelOptions();
+      container.querySelectorAll('.label-chip')[board.labelDefs.indexOf(label)]?.focus();
+    });
     container.append(chip);
   });
 }

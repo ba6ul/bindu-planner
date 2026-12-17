@@ -1269,7 +1269,12 @@ button:focus-visible, summary:focus-visible, .background-choice:has(input:focus-
 .trello-labels { margin-bottom: 24px; }
 .trello-labels h3 { margin: 0 0 7px; font-size: 12px; font-weight: 600; color: var(--editor-muted); }
 .trello-label-chips, #cardSelectedLabels { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
-#cardSelectedLabels > span { padding: 7px 12px; border-radius: 4px; font-size: 13px; font-weight: 600; }
+/* Board labels as toggles (card-modal.js: renderSelectedCardLabels). On this card: filled with its colour.
+   Not on it: an outline in its colour, so every label stays visible and pickable. */
+#cardSelectedLabels > .label-chip { padding: 7px 12px; border: 2px solid var(--label-bg); border-radius: 4px; background: transparent; color: var(--editor-text); font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1.2; cursor: pointer; opacity: .7; transition: opacity .15s, background-color .15s; }
+#cardSelectedLabels > .label-chip[aria-pressed="true"] { background: var(--label-bg); color: var(--label-fg); opacity: 1; }
+@media (hover: hover) and (pointer: fine) { #cardSelectedLabels > .label-chip:hover { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #cardSelectedLabels > .label-chip { transition: none; } }
 .trello-label-chips > button { width: 32px; height: 32px; padding: 0; font-size: 23px; }
 #cardLabelsEditor { padding-top: 14px; }
 #cardLabelsEditor .label-editor { margin-top: 12px; flex-wrap: wrap; }

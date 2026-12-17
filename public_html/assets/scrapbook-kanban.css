@@ -42,6 +42,10 @@ body.sb-theme{
 .sb-theme .column-count{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 6px;border-radius:9px;background:var(--sb-paper);border:3px solid var(--sb-ink);box-shadow:0 2px 0 var(--sb-ink);font:600 13px var(--sb-display);color:var(--sb-ink)}
 .sb-theme .column .icon-btn,.sb-theme .column-actions{background:transparent;border-color:transparent;color:var(--sb-ink);border-radius:12px}
 .sb-theme .column-footer{border-top:3px dashed rgba(42,32,48,.35)}
+/* An empty list has nothing for the dividers to separate: collapse the card area and keep only the
+   header's line. During a card drag every list gets .drag-over, which reopens it as a drop target. */
+.sb-theme .column-cards:not(:has(*)):not(.drag-over){min-height:0;padding:0}
+.sb-theme .column-cards:not(:has(*)):not(.drag-over)+.column-footer{border-top:0;padding-top:10px}
 .sb-theme .add-card-btn{min-height:44px;border:3px dashed rgba(42,32,48,.55);border-radius:14px;color:var(--sb-ink);font:600 14px var(--sb-display);justify-content:center}
 .sb-theme .add-card-btn:hover{background:rgba(255,255,255,.35);border-color:var(--sb-ink);color:var(--sb-ink)}
 .sb-theme .add-column-card{border:3px dashed var(--border-strong);border-radius:24px;background:transparent}
@@ -95,7 +99,7 @@ body.sb-theme{
 }
 .sb-theme :is(.board-modal,.card-modal,.move-card-modal){border:5px solid #fff;border-radius:26px;box-shadow:0 12px 0 rgba(0,0,0,.3),0 30px 50px rgba(0,0,0,.5)}
 .sb-theme :is(.board-modal,.card-modal,.move-card-modal) :is(h1,h2,h3){font-family:var(--sb-display);letter-spacing:0}
-.sb-theme :is(.board-modal,.move-card-modal) .input,.sb-theme :is(.board-modal,.move-card-modal) .field{border:2px solid var(--sb-line-input);border-radius:14px;background:#fff;color:var(--sb-ink)}
+.sb-theme :is(.board-modal,.move-card-modal) .input{border:2px solid var(--sb-line-input);border-radius:14px;background:#fff;color:var(--sb-ink)}
 .sb-theme :is(.btn-primary,.btn-ghost){min-height:44px;border-radius:999px;font:600 15px/1.1 var(--sb-display);transition:transform .15s var(--ease-out),box-shadow .15s var(--ease-out)}
 .sb-theme .btn-primary{background:var(--sb-coral);color:var(--sb-ink);border:4px solid #fff;box-shadow:0 4px 0 var(--sb-coral-deep)}
 .sb-theme .btn-ghost{background:#fff;color:var(--sb-ink);border:3px solid var(--sb-ink);box-shadow:0 3px 0 var(--sb-ink)}

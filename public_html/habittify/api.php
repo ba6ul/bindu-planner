@@ -99,7 +99,9 @@ try {
         [$name, $categoryName, $color, $icon] = habit_input($db, $payload);
         $stmt = $db->prepare('INSERT INTO habits(user_id, name, category, color, icon, created_at) VALUES (' . life_os_user_id() . ', ?, ?, ?, ?, ?)');
         $stmt->execute([$name, $categoryName, $color, $icon, utc_now()]);
-        respond(['habit' => habit($db, (int) $db->lastInsertId())], 201);
+        $id = (int) $db->lastInsertId();
+        habit_activity_record($db, "habit:$id", null, habit_activity_habit($db, $id));
+        respond(['habit' => habit($db, $id)], 201);
     }
 
     if ($method === 'POST' && $route === 'categories') {
@@ -112,7 +114,9 @@ try {
             if ((string) $e->getCode() === '23000') respond(['error' => 'That category already exists.'], 409);
             throw $e;
         }
-        respond(['category' => category($db, (int) $db->lastInsertId())], 201);
+        $id = (int) $db->lastInsertId();
+        habit_activity_record($db, "habitcat:$id", null, habit_activity_category($db, $id));
+        respond(['category' => category($db, $id)], 201);
     }
 
     if ($method === 'POST' && $route === 'logs/toggle') {
@@ -141,9 +145,12 @@ try {
         $id = (int) $parts[1];
         if ($parts[0] === 'habits') {
             [$name, $categoryName, $color, $icon] = habit_input($db, $payload);
+            $before = habit_activity_habit($db, $id);
             $stmt = $db->prepare('UPDATE habits SET name = ?, category = ?, color = ?, icon = ? WHERE user_id = ' . life_os_user_id() . ' AND id = ? AND archived = 0');
             $stmt->execute([$name, $categoryName, $color, $icon, $id]);
             if (!$stmt->rowCount() && !habit($db, $id)) respond(['error' => 'Habit not found.'], 404);
+            $after = habit_activity_habit($db, $id);
+            if ($before !== $after) habit_activity_record($db, "habit:$id", $before, $after);
             respond(['habit' => habit($db, $id)]);
         }
         if ($parts[0] === 'categories') {
@@ -153,10 +160,14 @@ try {
             if (!$old) respond(['error' => 'Category not found.'], 404);
             try {
                 $db->beginTransaction();
+                // Snapshot before the rename, or "before" already carries the new name and nothing is logged.
+                $before = habit_activity_category($db, $id);
                 $stmt = $db->prepare('UPDATE categories SET name = ? WHERE user_id = ' . life_os_user_id() . ' AND id = ?');
                 $stmt->execute([$name, $id]);
                 $stmt = $db->prepare('UPDATE habits SET category = ? WHERE user_id = ' . life_os_user_id() . ' AND category = ?');
                 $stmt->execute([$name, $old['name']]);
+                $after = habit_activity_category($db, $id);
+                if ($before['name'] !== $after['name']) habit_activity_record($db, "habitcat:$id", $before, $after);
                 $db->commit();
             } catch (PDOException $e) {
                 if ($db->inTransaction()) $db->rollBack();
@@ -170,19 +181,26 @@ try {
     if (count($parts) === 2 && $method === 'DELETE' && ctype_digit($parts[1])) {
         $id = (int) $parts[1];
         if ($parts[0] === 'habits') {
+            // Keep its check-ins in the log: deleting a habit deletes them too.
+            $db->beginTransaction();
+            $before = habit_activity_habit($db, $id, true);
             $stmt = $db->prepare('DELETE FROM habits WHERE user_id = ' . life_os_user_id() . ' AND id = ?');
             $stmt->execute([$id]);
-            if (!$stmt->rowCount()) respond(['error' => 'Habit not found.'], 404);
+            if (!$stmt->rowCount()) { $db->rollBack(); respond(['error' => 'Habit not found.'], 404); }
+            habit_activity_record($db, "habit:$id", $before, null);
+            $db->commit();
             respond(['ok' => true]);
         }
         if ($parts[0] === 'categories') {
             $old = category($db, $id);
             if (!$old) respond(['error' => 'Category not found.'], 404);
             $db->beginTransaction();
+            $before = habit_activity_category($db, $id);
             $stmt = $db->prepare("UPDATE habits SET category = '' WHERE user_id = " . life_os_user_id() . " AND category = ?");
             $stmt->execute([$old['name']]);
             $stmt = $db->prepare('DELETE FROM categories WHERE user_id = ' . life_os_user_id() . ' AND id = ?');
             $stmt->execute([$id]);
+            habit_activity_record($db, "habitcat:$id", $before, null);
             $db->commit();
             respond(['ok' => true]);
         }

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/user_context.php';
+require_once __DIR__ . '/habit_activity.php';
 
 function habits_active(PDO $db): array
 {
@@ -27,6 +28,7 @@ function habits_set_completion(PDO $db, int $id, string $date, bool $done): arra
         $query = $db->prepare('SELECT id FROM habits WHERE user_id = ' . life_os_user_id() . ' AND id = ? AND archived = 0' . ($mysql ? ' FOR UPDATE' : ''));
         $query->execute([$id]);
         if ($query->fetchColumn() === false) throw new ApiException(404, 'not_found', 'Active habit not found.');
+        $wasDone = habit_activity_checkin($db, $id, $date)['done'];
         if ($done) {
             $query = $db->prepare($mysql
                 ? 'INSERT INTO habit_logs (user_id, habit_id, log_date, done, created_at) VALUES (' . life_os_user_id() . ', ?, ?, 1, ?) ON DUPLICATE KEY UPDATE done = 1'
@@ -36,6 +38,7 @@ function habits_set_completion(PDO $db, int $id, string $date, bool $done): arra
             $query = $db->prepare('DELETE FROM habit_logs WHERE user_id = ' . life_os_user_id() . ' AND habit_id = ? AND log_date = ?');
             $query->execute([$id, $date]);
         }
+        habit_activity_record_checkin($db, $id, $date, $wasDone, $done);
         $db->commit();
         return ['habit_id' => $id, 'date' => $date, 'done' => $done];
     } catch (Throwable $error) {
