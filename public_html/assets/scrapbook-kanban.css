@@ -95,7 +95,7 @@ body.sb-theme{
 }
 .sb-theme :is(.board-modal,.card-modal,.move-card-modal){border:5px solid #fff;border-radius:26px;box-shadow:0 12px 0 rgba(0,0,0,.3),0 30px 50px rgba(0,0,0,.5)}
 .sb-theme :is(.board-modal,.card-modal,.move-card-modal) :is(h1,h2,h3){font-family:var(--sb-display);letter-spacing:0}
-.sb-theme :is(.board-modal,.move-card-modal) .input,.sb-theme :is(.board-modal,.move-card-modal) .field{border:2px solid var(--sb-line-input);border-radius:14px;background:#fff;color:var(--sb-ink)}
+.sb-theme :is(.board-modal,.move-card-modal) .input{border:2px solid var(--sb-line-input);border-radius:14px;background:#fff;color:var(--sb-ink)}
 .sb-theme :is(.btn-primary,.btn-ghost){min-height:44px;border-radius:999px;font:600 15px/1.1 var(--sb-display);transition:transform .15s var(--ease-out),box-shadow .15s var(--ease-out)}
 .sb-theme .btn-primary{background:var(--sb-coral);color:var(--sb-ink);border:4px solid #fff;box-shadow:0 4px 0 var(--sb-coral-deep)}
 .sb-theme .btn-ghost{background:#fff;color:var(--sb-ink);border:3px solid var(--sb-ink);box-shadow:0 3px 0 var(--sb-ink)}
