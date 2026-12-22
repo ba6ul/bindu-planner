@@ -1,5 +1,5 @@
 // crypto.randomUUID() exists only on secure pages (https, or localhost). Opened over plain http on a LAN or
-// Tailscale address it is undefined, and every "add" that makes an id (a missed focus session, a card, a todo)
+// VPN address it is undefined, and every "add" that makes an id (a missed focus session, a card, a todo)
 // throws and does nothing. crypto.getRandomValues() works everywhere, so build the same version 4 UUID from it.
 // Loaded first on every page, before anything that makes ids.
 if (window.crypto && typeof window.crypto.randomUUID !== 'function' && typeof window.crypto.getRandomValues === 'function') {
