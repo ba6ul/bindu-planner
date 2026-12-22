@@ -1,4 +1,4 @@
-import './goal-progress.js?v=goal-measures-2';
+import './goal-progress.js?v=tz-1';
 // Connections live separately; source workspaces remain the owners of their records.
 export const KEY = 'edi_growth_v1';
 // name and hint translate when read: this module loads before the dictionary.
