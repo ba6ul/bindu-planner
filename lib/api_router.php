@@ -27,7 +27,7 @@ function api_dashboard(StateStore $store, PDO $db): array
     usort($notes, fn ($a, $b) => ($b['updated'] ?? 0) <=> ($a['updated'] ?? 0));
     $recent = array_map(fn ($note) => ['id' => $note['id'], 'title' => $note['title'], 'preview' => mb_substr($note['body'] ?? '', 0, 180), 'updated' => $note['updated'] ?? null], array_slice($notes, 0, 5));
     $finance = finance_summary($store);
-    return ['today' => $today, 'timezone' => 'Asia/Tehran', 'goals' => $counts, 'tasks' => $taskCounts, 'habits' => ['completed_today' => count(array_filter($habits, fn ($habit) => $habit['done'])), 'total_today' => count($habits)], 'finance' => array_intersect_key($finance, array_flip(['active_period', 'income_total', 'expense_total', 'balance'])), 'recent_notes' => $recent];
+    return ['today' => $today, 'timezone' => life_os_timezone(), 'goals' => $counts, 'tasks' => $taskCounts, 'habits' => ['completed_today' => count(array_filter($habits, fn ($habit) => $habit['done'])), 'total_today' => count($habits)], 'finance' => array_intersect_key($finance, array_flip(['active_period', 'income_total', 'expense_total', 'balance'])), 'recent_notes' => $recent];
 }
 
 /** Returns [payload, status]; authentication is handled once by the entry point. */

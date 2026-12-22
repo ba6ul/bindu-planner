@@ -4,7 +4,7 @@ const displayDate = (date, options) => window.lifeOsI18n.date(date, options);
 const KEY = 'kanban_boards_v1';
 const colors = ['#39e6ad', '#7da5ee', '#d5a66b', '#b69ce0', '#e9918c', '#6bc6ce'];
 const tehran = () => {
-  const parts = new Intl.DateTimeFormat('en-GB', {timeZone: 'Asia/Tehran', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(new Date());
+  const parts = new Intl.DateTimeFormat('en-GB', {timeZone: window.lifeOsTimeZone(), year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(new Date());
   const p = Object.fromEntries(parts.map(part => [part.type, part.value]));
   return {date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}`};
 };
@@ -159,6 +159,7 @@ function renderSchedule(filtered) {
   if (!list.length) container.append(emptyState(t(overdueOnly ? 'All caught up' : query ? 'No matching items' : 'A little room to breathe'), t(overdueOnly ? 'No overdue items in the selected calendars.' : query ? 'Try another title, board name, or list name.' : 'No items are due here. Add a Kanban due date or a Finance payment plan.')));
 }
 function render() {
+  $('calendarZone').textContent = `${window.lifeOsTimeZone()} · ${t('Kanban dates & financial dues')}`;
   currentTime = tehran(); today = currentTime.date;
   const filtered = visibleEvents();
   const monthName = displayDate(month, {month: 'long', year: 'numeric'});

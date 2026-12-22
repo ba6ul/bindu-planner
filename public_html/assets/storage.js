@@ -7,6 +7,13 @@
     'edi_os_theme', 'edifinance_theme', 'habittify_theme',
     'edi_kanban_theme', 'edi_goals_theme', 'edi_notes_theme'
   ];
+  // The operator's timezone (LIFEOS_TIMEZONE) decides which day "today" is, for every page. state.php sends it;
+  // the last value is kept in this browser so pages that work out a date before it loads still use it.
+  const validZone = zone => { try { return typeof zone === 'string' && !!zone && !!new Intl.DateTimeFormat('en', {timeZone: zone}); } catch { return false; } };
+  let timeZone = (() => { try { const saved = localStorage.getItem('bindu_timezone'); return validZone(saved) ? saved : 'Asia/Tehran'; } catch { return 'Asia/Tehran'; } })();
+  window.lifeOsTimeZone = () => timeZone;
+  // Today (or the day `time` falls on) as YYYY-MM-DD in that timezone.
+  window.lifeOsDayKey = (time = Date.now()) => new Intl.DateTimeFormat('en-CA', {timeZone, year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date(time));
   const cache = new Map();
   const revisions = new Map();
   const conflicts = new Set();
@@ -164,6 +171,10 @@
     const payload = await response.json();
     if (!Number.isInteger(payload.user_id) || payload.user_id < 1) throw new Error('Unable to identify the signed-in account.');
     userId = payload.user_id;
+    if (validZone(payload.timezone) && payload.timezone !== timeZone) {
+      timeZone = payload.timezone;
+      try { localStorage.setItem('bindu_timezone', timeZone); } catch { /* Storage may be unavailable. */ }
+    }
     channel = 'BroadcastChannel' in window ? new BroadcastChannel(`edi-life-os-state-${userId}`) : null;
     if (channel) channel.onmessage = receiveBroadcast;
     csrf = payload.csrf;
