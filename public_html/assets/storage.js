@@ -13,7 +13,7 @@
   let timeZone = (() => { try { const saved = localStorage.getItem('bindu_timezone'); return validZone(saved) ? saved : 'Asia/Tehran'; } catch { return 'Asia/Tehran'; } })();
   window.lifeOsTimeZone = () => timeZone;
   // Today (or the day `time` falls on) as YYYY-MM-DD in that timezone.
-  window.lifeOsToday = (time = Date.now()) => new Intl.DateTimeFormat('en-CA', {timeZone, year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date(time));
+  window.lifeOsDayKey = (time = Date.now()) => new Intl.DateTimeFormat('en-CA', {timeZone, year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date(time));
   const cache = new Map();
   const revisions = new Map();
   const conflicts = new Set();
