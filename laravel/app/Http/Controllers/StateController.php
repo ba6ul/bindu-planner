@@ -25,6 +25,17 @@ final class StateController extends BrowserEndpoint
         parent::__construct($database);
     }
 
+    /** The operator's timezone, so pages decide "today" the same way the server does. Null if it is misconfigured. */
+    private static function timezone(): ?string
+    {
+        require_once dirname(__DIR__, 4).'/lib/runtime_config.php';
+        try {
+            return life_os_timezone();
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
     public function handle(Request $request): Response
     {
         try {
@@ -33,6 +44,7 @@ final class StateController extends BrowserEndpoint
                 return $this->reply($this->state->snapshot($accountId) + [
                     'csrf' => $request->session()->token(),
                     'user_id' => $accountId,
+                    'timezone' => self::timezone(),
                 ]);
             }
             if (! $request->isMethod('PUT')) {

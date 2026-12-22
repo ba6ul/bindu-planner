@@ -24,9 +24,9 @@ const DEFAULT_TIME = '09:00';
 // notifications on does not replay old overdue items.
 export const NOTIFY_WINDOW = 6 * 3600000;
 
-/** Today's YYYY-MM-DD in Tehran, the app-wide calendar day. */
+/** Today's YYYY-MM-DD in the operator's timezone (LIFEOS_TIMEZONE), the app-wide calendar day. */
 export function tehranDay(now = Date.now()) {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(now));
+  return new Intl.DateTimeFormat('en-CA', { timeZone: globalThis.lifeOsTimeZone?.() || 'Asia/Tehran', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(now));
 }
 export function addDays(day, delta) {
   const [y, m, d] = day.split('-').map(Number);

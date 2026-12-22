@@ -15,6 +15,16 @@ function state_reply(array $payload, int $status = 200): never
     life_os_json_reply($payload, $status);
 }
 
+/** The operator's timezone, so pages decide "today" the same way the server does. Null if it is misconfigured. */
+function state_timezone(): ?string
+{
+    try {
+        return life_os_timezone();
+    } catch (Throwable) {
+        return null;
+    }
+}
+
 try {
     $db = life_os_db();
     $allowed = [
@@ -34,7 +44,7 @@ try {
         }
         life_os_start_session();
         $_SESSION['state_csrf'] ??= bin2hex(random_bytes(32));
-        state_reply(['data' => (object) $data, 'revisions' => (object) $revisions, 'csrf' => $_SESSION['state_csrf'], 'user_id' => life_os_user_id()]);
+        state_reply(['data' => (object) $data, 'revisions' => (object) $revisions, 'csrf' => $_SESSION['state_csrf'], 'user_id' => life_os_user_id(), 'timezone' => state_timezone()]);
     }
     if ($method !== 'PUT') state_reply(['error' => 'Method not allowed'], 405);
     life_os_require_csrf(fn () => state_reply(['error' => 'Invalid request token'], 403));
