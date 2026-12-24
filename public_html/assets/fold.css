@@ -1,0 +1,15 @@
+/* Sections that open and close (details) unfold smoothly, like the focus history card. Small "⋯" menus are not included.
+   Browsers without ::details-content or interpolate-size simply open them at once, as before.
+   Clipping lasts only while the section moves, so menus inside an open section are never cut off. */
+:is(.dash-disclosure,.method,.history-entry,.ob-plans,.ob-history,.done-section,.category-settings){interpolate-size:allow-keywords}
+:is(.dash-disclosure,.method,.history-entry,.ob-plans,.ob-history,.done-section,.category-settings)::details-content{
+  block-size:0;opacity:0;overflow:clip;
+  transition:block-size .26s cubic-bezier(.22,1,.36,1),opacity .16s ease-out,overflow .26s step-start allow-discrete,content-visibility .26s allow-discrete;
+}
+:is(.dash-disclosure,.method,.history-entry,.ob-plans,.ob-history,.done-section,.category-settings)[open]::details-content{
+  block-size:auto;opacity:1;overflow:visible;
+  transition:block-size .38s cubic-bezier(.22,1,.36,1),opacity .38s ease-out,overflow .38s step-end allow-discrete,content-visibility .38s allow-discrete;
+}
+@media(prefers-reduced-motion:reduce){
+  :is(.dash-disclosure,.method,.history-entry,.ob-plans,.ob-history,.done-section,.category-settings)::details-content{transition:none!important}
+}
