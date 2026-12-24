@@ -1,7 +1,8 @@
 // Focus heat map panel: draws the yearly, monthly and weekly grids from focus-heatmap.js and wires up
 // the range switch, previous/next, tag filter, day details and arrow-key navigation.
+import { ask } from './ask.js?v=ask-1';
 import { gridFor, glance, addDays, dayMs, startOfWeek } from './focus-heatmap.js?v=heat-2';
-import { canBackfill, editsLeft, manualSessions, saveManual, removeManual, EDITS_PER_DAY, BACKFILL_DAYS } from './focus-backfill.js?v=backfill-1';
+import { canBackfill, editsLeft, manualSessions, saveManual, removeManual, EDITS_PER_DAY, BACKFILL_DAYS } from './focus-backfill.js?v=stop-1';
 
 const STEP = { // arrow key -> days to move, per view (the year grid runs down the days, the others across)
   year: { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 },
@@ -162,8 +163,9 @@ export function mountHeatmap({ root, getData, today, i18n, save = () => {} }) {
     state.focusDay = editing.day;
     closeForm(); changed();
   });
-  $('#fhDelete').addEventListener('click', () => {
-    if (editing?.id && confirm(t('Remove this added session?'))) { removeManual(getData(), editing.id); state.focusDay = editing.day; closeForm(); changed(); }
+  $('#fhDelete').addEventListener('click', async () => {
+    const entry = editing;
+    if (entry?.id && await ask(t('Remove this added session?'), t('Remove'))) { removeManual(getData(), entry.id); state.focusDay = entry.day; closeForm(); changed(); }
   });
   $('#fhCancel').addEventListener('click', closeForm);
   form.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closeForm(); } });
@@ -258,7 +260,28 @@ export function mountHeatmap({ root, getData, today, i18n, save = () => {} }) {
     update(true);
   });
 
-  $('#fhToggle').addEventListener('click', () => { if (!state.collapsed) closeForm(); state.collapsed = !state.collapsed; saveCollapsed(state.collapsed); update(true); });
+  // Opening unfolds the card from its current height while the heat map fades in; closing does the reverse.
+  // A click halfway through starts again from wherever the card is.
+  let folding = [];
+  function toggleFold() {
+    const from = root.offsetHeight, content = $('#fhContent');
+    const faded = content.hidden ? 0 : Number(getComputedStyle(content).opacity);
+    folding.forEach(animation => animation.cancel()); folding = [];
+    if (!state.collapsed) closeForm();
+    state.collapsed = !state.collapsed; saveCollapsed(state.collapsed); update(true);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const to = root.offsetHeight, closing = state.collapsed;
+    content.hidden = false; // stays in view while it folds away
+    const timing = { duration: closing ? 260 : 380, easing: 'cubic-bezier(.22,1,.36,1)' };
+    const box = { boxSizing: 'border-box', overflow: 'clip' };
+    const fold = root.animate([{ ...box, height: from + 'px' }, { ...box, height: to + 'px' }], timing);
+    folding = [fold,
+      content.animate([{ opacity: faded }, { opacity: closing ? 0 : 1 }], { duration: closing ? 160 : 380, easing: 'ease-out', fill: 'forwards' }),
+      $(closing ? '#fhGlance' : '.fh-controls').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' })];
+    const running = folding;
+    fold.onfinish = () => { content.hidden = state.collapsed; running.forEach(animation => animation.cancel()); };
+  }
+  $('#fhToggle').addEventListener('click', toggleFold);
 
   update(true);
   requestAnimationFrame(() => root.classList.add('fh-ready')); // animate the chevron only for toggles, not the first paint

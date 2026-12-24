@@ -38,3 +38,7 @@ test('removing a tag archives it when history uses it so old sessions keep their
   removeTag(data, 'admin');
   assert.equal(data.tags.some(t => t.id === 'admin'), false);
 });
+test('a session stopped early records the minutes it lasted', () => {
+  const data = withDefaults(null);
+  assert.deepEqual(sessionRecord(data, '2026-12-08', 1796734800000, 12), { day: '2026-12-08', minutes: 12, at: 1796734800000 });
+});

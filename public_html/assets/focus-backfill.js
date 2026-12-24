@@ -60,6 +60,10 @@ export function removeManual(data, id) {
 // The most minutes a head start can count right now: it must leave at least a second on the clock.
 export const headStartMax = (state, now) => Math.max(0, Math.floor((remainingSeconds(state, now) - 1) / 60));
 
+// Whole minutes done in the current Pomodoro (a head start included), for saving a session stopped early.
+export const minutesDone = (state, now) =>
+  state.mode === 'focus' ? Math.max(0, Math.floor((state.lengths.focus * 60 - remainingSeconds(state, now)) / 60)) : 0;
+
 // "I've already been focusing for 10 minutes": takes that time off the current Pomodoro, running or not.
 // The full session length is still logged when it ends. Returns null on success, or { error, vars }.
 export function headStart(state, minutes, now) {

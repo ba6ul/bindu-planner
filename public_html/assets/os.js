@@ -1,8 +1,9 @@
 import { mountFocusAudio } from './focus-audio.js?v=issue19-2';
-import { remainingSeconds, nextMode } from './timer.mjs';
-import { withDefaults, visibleTags, nextColor, saveTag, removeTag, sessionRecord, PALETTE } from './focus-tags.js?v=focus-tags-2';
-import { mountHeatmap } from './focus-heatmap-view.js?v=backfill-1';
-import { headStart, headStartMax } from './focus-backfill.js?v=backfill-1';
+import { remainingSeconds, nextMode, sessionsDone } from './timer.mjs?v=tomato-1';
+import { withDefaults, visibleTags, nextColor, saveTag, removeTag, sessionRecord, PALETTE } from './focus-tags.js?v=stop-1';
+import { mountHeatmap } from './focus-heatmap-view.js?v=fold-1';
+import { ask, closeAsk } from './ask.js?v=ask-1';
+import { headStart, headStartMax, minutesDone } from './focus-backfill.js?v=stop-1';
 import { mountDashboard, refreshDashboard } from './dashboard.js?v=clock-1';
 import { mountMobileNavigation } from './mobile-nav.js?v=activity-1';
 import { mountDueAlerts } from './due-alerts.js?v=clock-1';
@@ -83,7 +84,7 @@ let focusModeTimer=0;
 let focusPeek=false; // the person asked to see everything while the timer keeps running
 let focusAudio=null;
 // Adopt focus state saved by another tab or device so the timer and Overview agree.
-addEventListener('app-storage-change',()=>{const raw=appStorage.getItem('edi_focus_v1');if(!raw||raw===JSON.stringify(data))return;let next;try{next=JSON.parse(raw)}catch{return}if(!next||typeof next!=='object')return;data=withDefaults(next);for(const mode of ['focus','short','long'])$(mode+'Length').value=data.lengths[mode];focusAudio?.sync(data.soundtrack);renderTags();render()});
+addEventListener('app-storage-change',()=>{const raw=appStorage.getItem('edi_focus_v1');if(!raw||raw===JSON.stringify(data))return;let next;try{next=JSON.parse(raw)}catch{return}if(!next||typeof next!=='object')return;data=withDefaults(next);for(const mode of ['focus','short','long'])$(mode+'Length').value=data.lengths[mode];$('autoBreak').checked=!!data.autoBreak;$('sessionCount').value=data.sessions;focusAudio?.sync(data.soundtrack);renderTags();render()});
 function save(){try{appStorage.setItem('edi_focus_v1',JSON.stringify(data))}catch{if(!storageFailed){storageFailed=true;$('status').textContent=t('Unable to save focus data to the server.')}}}
 const day=(time=Date.now())=>window.lifeOsDayKey(time); // the operator's timezone, as the server counts days
 function applyTheme(theme){document.documentElement.dataset.theme=theme;try{for(const key of ['edi_os_theme','edifinance_theme','habittify_theme','edi_kanban_theme','edi_goals_theme','edi_notes_theme'])appStorage.setItem(key,theme)}catch{}for(const id of ['growth','finance','habittify','todo','kanban','calendar','goals','notes','notepad','activity','settings']){const doc=$(id).contentDocument;if(doc)doc.documentElement.dataset.theme=theme}const sunIcon=document.querySelector('.sun-icon'),moonIcon=document.querySelector('.moon-icon');if(sunIcon&&moonIcon){sunIcon.style.display=theme==='dark'?'none':'block';moonIcon.style.display=theme==='dark'?'block':'none'}}
@@ -98,14 +99,21 @@ addEventListener('hashchange',route);route();
 // html[data-focus-mode] goes '' → 'fading' (the rest fades out) → 'on' (it is removed and the timer centres)
 // → 'returning' (it fades back in) → ''. Pausing, finishing, or leaving the tab brings everything back.
 function reducedMotion(){return matchMedia('(prefers-reduced-motion: reduce)').matches}
-// Slide the timer panel from where it was to where the change put it, instead of jumping.
+// Morph the clock tile and its buttons from the shape and place they had to the ones the change gives them.
+// Real sizes are animated, not scale, so digits and corners stay crisp; margins make up the difference in size,
+// so nothing around them moves meanwhile.
+let focusMorphs=[];
 function focusFlip(change){
-  const el=document.querySelector('.timer-panel'),before=el&&!$('focus').hidden?el.getBoundingClientRect():null;
+  const boxes=[document.querySelector('.clock-face'),$('start'),$('reset')],inner=[[$('clock'),'fontSize'],...[...document.querySelectorAll('.clock-stroke path')].map(path=>[path,'strokeWidth'])];
+  const measure=()=>({boxes:boxes.map(el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2,w:r.width,h:r.height,radius:s.borderTopLeftRadius,bg:s.backgroundColor,m:['Top','Right','Bottom','Left'].map(side=>parseFloat(s['margin'+side])||0)}}),inner:inner.map(([el,prop])=>getComputedStyle(el)[prop])});
+  const visible=!$('focus').hidden&&!reducedMotion(),before=visible?measure():null;
+  focusMorphs.forEach(morph=>morph.cancel());focusMorphs=[];
   change();
-  if(!before||reducedMotion())return;
-  const after=el.getBoundingClientRect(),dx=before.left-after.left,dy=before.top-after.top;
-  if(Math.abs(dx)<1&&Math.abs(dy)<1)return;
-  el.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:500,easing:'cubic-bezier(.22,1,.36,1)'});
+  if(!before)return;
+  const after=measure(),timing={duration:650,easing:'cubic-bezier(.5,0,.1,1)'};
+  const frame=(at,to,from)=>{const dw=(to.w-at.w)/2,dh=(to.h-at.h)/2,[top,right,bottom,left]=to.m;return{boxSizing:'border-box',maxWidth:'none',minWidth:'0px',minHeight:'0px',width:at.w+'px',height:at.h+'px',margin:`${top+dh}px ${right+dw}px ${bottom+dh}px ${left+dw}px`,borderRadius:at.radius,backgroundColor:at.bg,translate:from?`${at.x-to.x}px ${at.y-to.y}px`:'0px 0px'}};
+  boxes.forEach((el,i)=>focusMorphs.push(el.animate([frame(before.boxes[i],after.boxes[i],true),frame(after.boxes[i],after.boxes[i],false)],timing)));
+  inner.forEach(([el,prop],i)=>focusMorphs.push(el.animate([{[prop]:before.inner[i]},{[prop]:after.inner[i]}],timing)));
 }
 function syncFocusMode(){
   const root=document.documentElement,mode=root.dataset.focusMode||'',running=!!data.deadline&&currentTab==='focus';
@@ -133,15 +141,71 @@ function syncFocusMode(){
   back.onclick=()=>{focusPeek=false;syncFocusMode()};
   $('reset').after(back);
 }
+// Show a pop-up below its anchor, or above it when it would run off the bottom of the window.
+function openPopup(form){
+  form.hidden=false;form.removeAttribute('data-up');
+  const box=form.getBoundingClientRect(),anchor=form.offsetParent.getBoundingClientRect();
+  const ceiling=innerWidth<=900||document.documentElement.dataset.navPos==='top'?72:8; // clear of the top bar
+  if(box.bottom>innerHeight-8&&anchor.top-10-form.offsetHeight>=ceiling)form.setAttribute('data-up','');
+  else form.scrollIntoView({block:'nearest'});
+}
 // Digits typed on the Focus tab ("45") preview here until Enter or a short pause applies them.
 let typed='',typedTimer=0;
-function render(){const seconds=remainingSeconds(data,Date.now());const label=typed?typed.padStart(2,'0')+':00':String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');$('clock').textContent=digits(label);const face=document.querySelector('.clock-face'),total=data.lengths[data.mode]*60,done=typed?0:Math.min(1,Math.max(0,1-seconds/total));face.style.setProperty('--progress',done.toFixed(4));face.dataset.mode=data.mode;face.toggleAttribute('data-started',done>0);$('navTimer').textContent=data.deadline?digits(label):'';const title=data.deadline?`${digits(label)} · ${t(data.mode==='focus'?'Focus':'Break')}`:pageTitle;if(document.title!==title)document.title=title;$('start').textContent=t(data.deadline?'Pause':data.mode==='focus'?'Start focus':'Start break');$('cycle').textContent=t('Session {current} of {total}',{current:number(data.round%4+1),total:number(4)});document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===data.mode)));heat?.update();syncFocusMode()}
+// One tomato per focus session before the long break: filled when done, an outline when still to do.
+let cycleShown='';
+function renderCycle(){
+  const total=data.sessions,done=sessionsDone(data.mode,data.round,total);
+  if(cycleShown===done+'/'+total)return;cycleShown=done+'/'+total;
+  $('cycle').innerHTML=Array.from({length:total},(_,i)=>`<svg class="tomato" ${i<done?'data-done':''} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ic-fruit" d="M12 7.4c-5 0-8.6 3-8.6 7.1s3.6 6.6 8.6 6.6 8.6-2.5 8.6-6.6S17 7.4 12 7.4Z"/><path class="ic-leaf" d="M12 7.4 7.6 6.4 6.2 8.8M12 7.4l4.4-1 1.4 2.4M12 7.4 10 4.8M12 7.4l2-2.6"/><path d="M12 7.4V3.6"/></svg>`).join('');
+  const label=t('{done} of {total} sessions done before a long break',{done:number(done),total:number(total)});
+  $('cycle').setAttribute('aria-label',label);$('cycle').title=label;
+}
+// Every digit gets a box of the same width, so the clock does not shift as it counts ("1" is narrow in this font).
+function drawDigits(text){
+  const clock=$('clock');if(clock.childElementCount&&clock.textContent===text)return;
+  clock.replaceChildren(...[...text].map(char=>{const box=document.createElement('span');box.textContent=char;if(char!==':')box.className='digit';return box}));
+}
+function render(){const seconds=remainingSeconds(data,Date.now());const label=typed?typed.padStart(2,'0')+':00':String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');drawDigits(digits(label));const face=document.querySelector('.clock-face'),total=data.lengths[data.mode]*60,done=typed?0:Math.min(1,Math.max(0,1-seconds/total));face.style.setProperty('--progress',done.toFixed(4));face.dataset.mode=data.mode;face.toggleAttribute('data-started',done>0);$('navTimer').textContent=data.deadline?digits(label):'';const title=data.deadline?`${digits(label)} · ${t(data.mode==='focus'?'Focus':'Break')}`:pageTitle;if(document.title!==title)document.title=title;$('startLabel').textContent=t(data.deadline?'Pause':data.mode==='focus'?'Start focus':'Start break');if(data.deadline)$('clockEnd').textContent=window.lifeOsI18n.date(data.deadline,{hour:'numeric',minute:'2-digit'},[]);$('clockTag').textContent=data.mode==='focus'?data.tags.find(tag=>tag.id===data.activeTag)?.name||t('Focus'):data.mode==='short'?t('Short break'):t('Long break');face.toggleAttribute('data-long',label.length>5);renderCycle();document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===data.mode)));heat?.update();syncFocusMode()}
+// The progress stroke follows the inside edge of the clock tile, clockwise, with a gap at the top centre. It is
+// drawn from the tile's real size and corner radius, so the corners stay round at any size.
+function drawClockStroke(){
+  const face=document.querySelector('.clock-face'),w=face.clientWidth,h=face.clientHeight;if(!w||!h)return;
+  const style=getComputedStyle(face),i=parseFloat(getComputedStyle(face.querySelector('.stroke-track')).strokeWidth)/2+w*.015;
+  const r=Math.max(0,parseFloat(style.borderTopLeftRadius)-parseFloat(style.borderTopWidth)-i),gap=w*.17,arc=`A${r} ${r} 0 0 1 `;
+  const d=`M${w/2+gap} ${i}H${w-i-r}${arc}${w-i} ${i+r}V${h-i-r}${arc}${w-i-r} ${h-i}H${i+r}${arc}${i} ${h-i-r}V${i+r}${arc}${i+r} ${i}H${w/2-gap}`;
+  face.querySelectorAll('.clock-stroke path').forEach(path=>path.setAttribute('d',d));
+}
+new ResizeObserver(drawClockStroke).observe(document.querySelector('.clock-face'));
 function setMode(mode){data.mode=mode;data.deadline=null;data.remaining=data.lengths[mode]*60;save();render()}
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(data.deadline||data.remaining!==data.lengths[data.mode]*60){if(!confirm(t('Switch intervals and discard progress on this interval?')))return}setMode(b.dataset.mode)});
-$('start').onclick=()=>{if(typed&&!applyTyped())return;if(data.deadline){data.remaining=remainingSeconds(data,Date.now());data.deadline=null}else{data.deadline=Date.now()+data.remaining*1000;primeTimerAlert()}save();render()};
-$('reset').onclick=()=>{if(confirm(t('Reset this interval?')))setMode(data.mode)};
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=async()=>{if(inProgress()&&!await ask(t('Switch intervals and discard progress on this interval?'),t('Switch')))return;setMode(b.dataset.mode)});
+$('start').onclick=async()=>{if(typed&&!await applyTyped())return;if(data.deadline){data.remaining=remainingSeconds(data,Date.now());data.deadline=null}else{data.deadline=Date.now()+data.remaining*1000;primeTimerAlert()}save();render()};
+// Stopping a Pomodoro after a minute or more offers to log the minutes done; before that there is nothing to save.
+function closeStopForm(){$('stopForm').hidden=true}
+$('reset').onclick=()=>{
+  if(!$('stopForm').hidden)return closeStopForm();
+  const minutes=minutesDone(data,Date.now());
+  if(!inProgress())return setMode(data.mode);
+  const savable=minutes>=1;
+  $('stopTitle').textContent=data.mode==='focus'?t('Stop this session?'):t('Stop this break?');
+  $('stopSave').hidden=!savable;$('stopSave').textContent=t('Save {minutes} min',{minutes:number(minutes)});
+  $('stopDiscard').textContent=savable?t('Discard'):t('Stop');
+  openPopup($('stopForm'));$(savable?'stopSave':'stopCancel').focus();
+};
+$('stopForm').addEventListener('submit',e=>{
+  e.preventDefault();closeStopForm();
+  const now=Date.now(),minutes=minutesDone(data,now);if(minutes<1)return;
+  data.history.push(sessionRecord(data,day(now),now,minutes));setMode('focus');
+  $('status').textContent=t('Saved {minutes} min of focus.',{minutes:number(minutes)});
+});
+$('stopDiscard').onclick=()=>{closeStopForm();setMode(data.mode)};
+$('stopCancel').onclick=closeStopForm;
+$('stopForm').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closeStopForm()}});
+document.addEventListener('pointerdown',e=>{if(!$('stopForm').hidden&&!e.target.closest('#stopForm,#reset'))closeStopForm()});
 // Only Pomodoro intervals count as focus time, logged on the day they ended (even if the tab was closed then).
-function tick(){if(data.deadline&&remainingSeconds(data,Date.now())===0){const finished=data.mode,endedAt=data.deadline,minutes=data.lengths.focus;if(finished==='focus'){data.round++;data.history.push(sessionRecord(data,day(data.deadline),data.deadline))}const next=nextMode(finished,data.round);setMode(next);$('status').textContent=finished==='focus'?t('Session complete: {minutes} min added to today. Time for a break.', {minutes:window.lifeOsI18n.number(minutes)}):data.history.some(h=>h.day===day())?t('Break complete. Ready for another session?'):t('Break complete. Breaks don’t count as focus time; start a Pomodoro to log minutes.');
+function tick(){if(data.deadline&&remainingSeconds(data,Date.now())===0){const finished=data.mode,endedAt=data.deadline,minutes=data.lengths.focus;if(finished==='focus'){data.round++;data.history.push(sessionRecord(data,day(data.deadline),data.deadline))}closeStopForm();closeAsk();const next=nextMode(finished,data.round,data.sessions);setMode(next);
+// Breaks can start by themselves, but not for a session that ended while the app was closed.
+if(finished==='focus'&&data.autoBreak&&Date.now()-endedAt<120000){data.deadline=Date.now()+data.remaining*1000;save()}
+$('status').textContent=finished==='focus'?t('Session complete: {minutes} min added to today. Time for a break.', {minutes:window.lifeOsI18n.number(minutes)}):data.history.some(h=>h.day===day())?t('Break complete. Ready for another session?'):t('Break complete. Breaks don’t count as focus time; start a Pomodoro to log minutes.');
 // Only alert for an interval that just ended, not one that expired while the app was closed.
 if(Date.now()-endedAt<120000){playChime();notifyTimerEnd('Bindu Planner',$('status').textContent)}}render()}
 setInterval(tick,500);document.addEventListener('visibilitychange',tick);tick();
@@ -169,7 +233,7 @@ function openTagForm(id){
   tagColor=tag?tag.color:nextColor(data);
   $('tagName').value=tag?tag.name:'';$('tagName').setCustomValidity('');
   $('tagSave').textContent=tag?t('Save'):t('Add');$('tagDelete').hidden=!tag;
-  syncTagColor();$('tagForm').hidden=false;$('tagName').focus();$('tagName').select();
+  syncTagColor();openPopup($('tagForm'));$('tagName').focus();$('tagName').select();
 }
 function closeTagForm(){$('tagForm').hidden=true;tagEditing=null}
 let tagLongPress=null,tagSuppressClick=false;
@@ -217,7 +281,7 @@ $('clockBtn').onclick=()=>{
   const max=headStartMax(data,Date.now());
   if(max<1){$('status').textContent=t('This session is almost done.');return}
   $('headMin').max=max;$('headMin').value=Math.min(10,max);$('headMin').setCustomValidity('');
-  $('headForm').hidden=false;$('headMin').focus();$('headMin').select();
+  openPopup($('headForm'));$('headMin').focus();$('headMin').select();
 };
 $('headMin').addEventListener('input',()=>$('headMin').setCustomValidity(''));
 $('headForm').addEventListener('submit',e=>{
@@ -232,19 +296,33 @@ $('headCancel').onclick=closeHeadForm;
 $('headForm').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closeHeadForm()}});
 document.addEventListener('pointerdown',e=>{if(!$('headForm').hidden&&!e.target.closest('#headForm,#clockBtn'))closeHeadForm()});
 for(const mode of ['focus','short','long'])$(mode+'Length').value=data.lengths[mode];
-$('saveSettings').onclick=()=>{const next={};for(const mode of ['focus','short','long']){const input=$(mode+'Length');if(!input.reportValidity())return;next[mode]=Number(input.value)}if((data.deadline||data.remaining!==data.lengths[data.mode]*60)&&!confirm(t('Save durations and reset this interval?')))return;data.lengths=next;setMode(data.mode);$('status').textContent=t('Timer settings saved.')};
+$('autoBreak').checked=!!data.autoBreak;$('sessionCount').value=data.sessions;
+$('autoBreak').onchange=()=>{data.autoBreak=$('autoBreak').checked;save()};
+$('saveSettings').onclick=async()=>{const next={};for(const mode of ['focus','short','long']){const input=$(mode+'Length');if(!input.reportValidity())return;next[mode]=Number(input.value)}if(!$('sessionCount').reportValidity())return;const sessions=Number($('sessionCount').value),timesChanged=['focus','short','long'].some(mode=>next[mode]!==data.lengths[mode]);if(timesChanged&&inProgress()&&!await ask(t('Save durations and reset this interval?'),t('Save')))return;
+// A smaller set keeps the sessions already done, leaving at least one to go. Changing only the count leaves the timer alone.
+if(sessions!==data.sessions){const done=sessionsDone(data.mode,data.round,data.sessions);data.round=done===data.sessions?sessions:Math.min(done,sessions-1);data.sessions=sessions}
+if(timesChanged){data.lengths=next;setMode(data.mode)}else{save();render()}closeSettings();$('status').textContent=t('Timer settings saved.')};
+// Timer settings open from the round button next to reset, like the other small pop-ups.
+function closeSettings(){$('settingsForm').hidden=true;$('timerSettings').setAttribute('aria-expanded','false')}
+$('timerSettings').onclick=()=>{
+  if(!$('settingsForm').hidden)return closeSettings();
+  closeStopForm();openPopup($('settingsForm'));$('timerSettings').setAttribute('aria-expanded','true');$('focusLength').focus({preventScroll:true});
+};
+$('settingsForm').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closeSettings();$('timerSettings').focus()}});
+document.addEventListener('pointerdown',e=>{if(!$('settingsForm').hidden&&!e.target.closest('#settingsForm,#timerSettings,.ask-form'))closeSettings()});
 focusAudio=mountFocusAudio(data.soundtrack,settings=>{data.soundtrack=settings;save();});
 // Keyboard control of the timer. Digits pick a length (45 = 45 minutes) and Enter starts it.
 const maxMinutes=()=>({focus:180,short:60,long:90})[data.mode];
 const inProgress=()=>data.deadline||data.remaining!==data.lengths[data.mode]*60;
 function clearTyped(message){typed='';clearTimeout(typedTimer);if(message)$('status').textContent=message;render()}
 // Returns false when the length was not applied (so Enter should not start the timer).
-function applyTyped(){
+async function applyTyped(){
   if(!typed)return true;
   if(data.deadline){clearTyped();return false}
   const minutes=Number(typed),max=maxMinutes();
   if(minutes<1||minutes>max){clearTyped(t('Choose 1 to {max} minutes.',{max:number(max)}));return false}
-  if(inProgress()&&!confirm(t('Set this interval to {minutes} min and discard progress?',{minutes:number(minutes)}))){clearTyped();return false}
+  clearTimeout(typedTimer);
+  if(inProgress()&&!await ask(t('Set this interval to {minutes} min and discard progress?',{minutes:number(minutes)}),t('Set'))){clearTyped();return false}
   data.lengths[data.mode]=minutes;$(data.mode+'Length').value=minutes;typed='';clearTimeout(typedTimer);setMode(data.mode);
   $('status').textContent=t('Timer set to {minutes} min.',{minutes:number(minutes)});return true;
 }
@@ -261,9 +339,9 @@ function typeDigit(digit){
 function undoDigit(all){if(all||typed.length<2)clearTyped(t('Timer length unchanged.'));else{typed=typed.slice(0,-1);showTyped()}}
 // The Start button applies any typed length first, so a click and Enter behave the same.
 function toggleTimer(){$('start').click()}
-function breakNow(){
-  if(!applyTyped())return;
-  if(data.mode!=='short'){if(inProgress()&&!confirm(t('Switch intervals and discard progress on this interval?')))return;setMode('short')}
+async function breakNow(){
+  if(!await applyTyped())return;
+  if(data.mode!=='short'){if(inProgress()&&!await ask(t('Switch intervals and discard progress on this interval?'),t('Switch')))return;setMode('short')}
   if(!data.deadline)$('start').click();
 }
 // A button left focused by a mouse click would swallow Enter, so Enter could not start the timer.
