@@ -35,7 +35,7 @@ function renderCardActivity(card) {
     author.textContent = window.lifeOsI18n.t('You');
     const date = document.createElement('time');
     date.dateTime = new Date(comment.createdAt).toISOString();
-    date.textContent = new Date(comment.createdAt).toLocaleString(window.lifeOsI18n.locale());
+    date.textContent = new Date(comment.createdAt).toLocaleString(window.lifeOsI18n.locale(),{hourCycle:window.lifeOsI18n.hourCycle()});
     const message = document.createElement('p');
     message.dir = 'auto';
     message.textContent = comment.text;
@@ -44,8 +44,8 @@ function renderCardActivity(card) {
     container.append(row);
   });
   const dates = [];
-  if (card.createdAt) dates.push(window.lifeOsI18n.t('Created {date}',{date:new Date(card.createdAt).toLocaleString(window.lifeOsI18n.locale())}));
-  if (card.updatedAt) dates.push(window.lifeOsI18n.t('Last updated {date}',{date:new Date(card.updatedAt).toLocaleString(window.lifeOsI18n.locale())}));
+  if (card.createdAt) dates.push(window.lifeOsI18n.t('Created {date}',{date:new Date(card.createdAt).toLocaleString(window.lifeOsI18n.locale(),{hourCycle:window.lifeOsI18n.hourCycle()})}));
+  if (card.updatedAt) dates.push(window.lifeOsI18n.t('Last updated {date}',{date:new Date(card.updatedAt).toLocaleString(window.lifeOsI18n.locale(),{hourCycle:window.lifeOsI18n.hourCycle()})}));
   $('cardActivityDetails').textContent = dates.join('\n') || window.lifeOsI18n.t('No earlier activity recorded.');
 }
 

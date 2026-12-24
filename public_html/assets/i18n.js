@@ -33,13 +33,23 @@
   // Locale for Intl; English keeps whatever locale each call site used before.
   const locale = (english = 'en-US') => current.locale || english;
   const number = (value, options, english) => new Intl.NumberFormat(locale(english), options).format(value);
-  const date = (value, options, english) => new Intl.DateTimeFormat(locale(english), options).format(value);
+  // 12-hour clock unless Settings says 24. Pass hourCycle() to any Intl call that shows a time.
+  const CLOCK_KEY = 'edi_clock_v1';
+  const hourCycle = () => {
+    try { return window.appStorage?.getItem(CLOCK_KEY) === '24' ? 'h23' : 'h12'; } catch { return 'h12'; }
+  };
+  const date = (value, options, english) => new Intl.DateTimeFormat(locale(english), { hourCycle: hourCycle(), ...options }).format(value);
   // Replace Latin digits in already-built strings such as "25:00".
   const digits = text => {
     if (current.code === 'en') return String(text);
     const zero = current.code === 'fa' ? 0x06F0 : current.code === 'ar' ? 0x0660 : 0x0030;
     return String(text).replace(/[0-9]/g, digit => String.fromCharCode(zero + Number(digit)));
   };
+
+  // A stored "16:59" as the reader's clock shows it; anything else only has its digits localised.
+  const clockTime = text => (/^([01]\d|2[0-3]):[0-5]\d$/.test(text || '')
+    ? date(new Date(`2000-01-01T${text}:00Z`), { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' })
+    : digits(text ?? ''));
 
   const SKIP = 'script,style,textarea,code,pre,[contenteditable],[data-i18n-skip]';
   const ATTRIBUTES = ['placeholder', 'title', 'aria-label', 'alt'];
@@ -108,7 +118,7 @@
     apply(document);
   }
 
-  window.lifeOsI18n = { KEY, languages: LANGUAGES, lang: () => current.code, dir: () => current.dir, t, locale, number, date, digits, apply, markup };
+  window.lifeOsI18n = { KEY, CLOCK_KEY, hourCycle, clockTime, languages: LANGUAGES, lang: () => current.code, dir: () => current.dir, t, locale, number, date, digits, apply, markup };
   if (window.appStorageReady) window.appStorageReady = window.appStorageReady.then(load);
 
   // A language change from Settings, another tab or another device reloads the

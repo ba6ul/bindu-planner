@@ -61,7 +61,7 @@ function renderWeather(data) {
   $('kish-weather-feels').textContent = finite(current.apparent_temperature) ? degrees(current.apparent_temperature) : '—';
   $('kish-weather-wind').textContent = finite(current.wind_speed_10m) ? `${t('{speed} km/h', { speed: number(Math.round(current.wind_speed_10m)) })} ${windDirection(current.wind_direction_10m)}`.trim() : '—';
   $('kish-weather-humidity').textContent = finite(current.relative_humidity_2m) ? t('{value}%', { value: number(Math.round(current.relative_humidity_2m)) }) : '—';
-  $('kish-weather-updated').textContent = t('Updated {time} · local time', { time: window.lifeOsI18n.digits(current.time?.slice(11, 16) || '—') });
+  $('kish-weather-updated').textContent = t('Updated {time} · local time', { time: window.lifeOsI18n.clockTime(current.time?.slice(11, 16) || '—') });
   const dayNames = new Intl.DateTimeFormat(window.lifeOsI18n.locale(), { weekday: 'short', timeZone: 'UTC' });
   const days = daily.time.slice(1, 8).map((date, index) => {
     const i = index + 1;
@@ -96,7 +96,7 @@ function renderMarine(data) {
   const level = t('{height} m vs mean sea level', { height: window.lifeOsI18n.digits(`${current.sea_level_height_msl >= 0 ? '+' : ''}${current.sea_level_height_msl.toFixed(2)}`) });
   const sameDay = nextTurn && nextTurn.time.slice(0, 10) === now.slice(0, 10);
   const turnKey = !nextTurn ? '' : nextTurn.type === 'high' ? (sameDay ? 'Next high {time}' : 'Next high tomorrow {time}') : (sameDay ? 'Next low {time}' : 'Next low tomorrow {time}');
-  const turn = nextTurn ? `${t(turnKey, { time: window.lifeOsI18n.digits(nextTurn.time.slice(11, 16)) })} · ` : '';
+  const turn = nextTurn ? `${t(turnKey, { time: window.lifeOsI18n.clockTime(nextTurn.time.slice(11, 16)) })} · ` : '';
   $('kish-tide-detail').textContent = `${turn}${level}`;
 }
 

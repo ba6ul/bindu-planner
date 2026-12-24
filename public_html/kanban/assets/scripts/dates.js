@@ -21,7 +21,7 @@ function currentModalCard() {
 
 function updateCardDateSummary(card) {
   $('cardDates').hidden = !card.startDate && !card.dueDate;
-  $('cardDateSummary').textContent = [card.startDate ? `Start ${formatCardDueDate(card.startDate)}` : '', card.dueDate ? `Due ${formatCardDueDate(card.dueDate)}${card.dueTime ? ' · ' + card.dueTime : ''}` : ''].filter(Boolean).join(' → ');
+  $('cardDateSummary').textContent = [card.startDate ? `Start ${formatCardDueDate(card.startDate)}` : '', card.dueDate ? `Due ${formatCardDueDate(card.dueDate)}${card.dueTime ? ' · ' + window.lifeOsI18n.clockTime(card.dueTime) : ''}` : ''].filter(Boolean).join(' → ');
 }
 
 function openCardDates() {
@@ -122,7 +122,7 @@ function checkCardReminders() {
         if (now >= due - minutes * 60000 && now <= due + 86400000 && card.reminderShown !== key) {
           card.reminderShown = key;
           saveState();
-          showToast(window.lifeOsI18n.t("Reminder: {value0} · due {value1} {value2}",{value0:card.title,value1:card.dueDate,value2:card.dueTime || '09:00'}));
+          showToast(window.lifeOsI18n.t("Reminder: {value0} · due {value1} {value2}",{value0:card.title,value1:card.dueDate,value2:window.lifeOsI18n.clockTime(card.dueTime || '09:00')}));
           return;
         }
       }

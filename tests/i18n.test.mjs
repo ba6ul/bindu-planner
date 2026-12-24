@@ -101,3 +101,17 @@ test('Persian dictionary loads before application readiness and translates label
   assert.equal(context.lifeOsI18n.t('Signed in as {name}', {name: 'Save'}), 'واردشده با نام Save');
   assert.equal(context.lifeOsI18n.t('Unknown custom title'), 'Unknown custom title');
 });
+
+test('times use a 12-hour clock unless Settings says 24', () => {
+  const store = new Map();
+  const window = {appStorage: {getItem: key => store.get(key) ?? null}};
+  const context = vm.createContext({window, document: {documentElement: {}}, localStorage: {getItem: () => null}, addEventListener() {}, Intl, Date});
+  vm.runInContext(fs.readFileSync(new URL('../public_html/assets/i18n.js', import.meta.url), 'utf8'), context);
+  const {clockTime} = window.lifeOsI18n, show = text => clockTime(text).replace(/\s/g, ' ');
+  assert.equal(show('16:59'), '4:59 PM');
+  assert.equal(show('00:05'), '12:05 AM');
+  store.set('edi_clock_v1', '24');
+  assert.equal(show('16:59'), '16:59');
+  assert.equal(show('00:05'), '00:05');
+  assert.equal(show('—'), '—');
+});

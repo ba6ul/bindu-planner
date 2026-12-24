@@ -526,7 +526,7 @@ function renderSticky(note) {
     titleText.textContent = note.title;
     titleText.hidden = !note.title.trim();
     edited.textContent = editedAgo(note.updated);
-    edited.title = t('Last edited {date}',{date:new Date(Number(note.updated)||Date.now()).toLocaleString(window.lifeOsI18n.locale())});
+    edited.title = t('Last edited {date}',{date:new Date(Number(note.updated)||Date.now()).toLocaleString(window.lifeOsI18n.locale(),{hourCycle:window.lifeOsI18n.hourCycle()})});
     edited.dateTime = new Date(Number(note.updated) || Date.now()).toISOString();
   };
   heading.append(titleText, edited);

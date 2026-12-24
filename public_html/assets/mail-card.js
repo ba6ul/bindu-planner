@@ -28,7 +28,7 @@ function when(seconds) {
   if (!seconds) return '';
   const date = new Date(seconds * 1000), now = new Date();
   return date.toDateString() === now.toDateString()
-    ? date.toLocaleTimeString(window.lifeOsI18n.locale(), {hour: '2-digit', minute: '2-digit'})
+    ? date.toLocaleTimeString(window.lifeOsI18n.locale(), {hour: 'numeric', minute: '2-digit', hourCycle: window.lifeOsI18n.hourCycle()})
     : date.toLocaleDateString(window.lifeOsI18n.locale(), {weekday: 'short', day: 'numeric', month: 'short'});
 }
 
