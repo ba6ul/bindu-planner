@@ -1,5 +1,5 @@
 const $ = id => document.getElementById(id);
-const { t, number: formatNumber, digits } = window.lifeOsI18n;
+const { t, number: formatNumber, digits, clockTime, hourCycle } = window.lifeOsI18n;
 const displayDate = (date, options) => window.lifeOsI18n.date(date, options);
 const KEY = 'kanban_boards_v1';
 const colors = ['#39e6ad', '#7da5ee', '#d5a66b', '#b69ce0', '#e9918c', '#6bc6ce'];
@@ -27,6 +27,7 @@ let dayOnly = false;
 let query = '';
 let refreshing = false;
 let lastStorageRaw = null;
+let lastHourCycle = hourCycle();
 let financialEvents = [];
 let financialPlans = false;
 let financialError = '';
@@ -81,18 +82,18 @@ function taskButton(event, kind) {
   button.type = 'button';
   button.className = `${kind} ${event.completed ? 'completed' : ''} ${isOverdue(event) ? 'overdue' : ''}`;
   button.style.setProperty('--board-color', event.color);
-  button.title = `${event.title} · ${event.boardName} / ${event.columnName} · ${digits(event.date)} ${event.time ? digits(event.time) : t('All day')}`;
+  button.title = `${event.title} · ${event.boardName} / ${event.columnName} · ${digits(event.date)} ${event.time ? clockTime(event.time) : t('All day')}`;
   button.setAttribute('aria-label', t('Open {item}', { item: button.title }));
   if (kind === 'calendar-event') {
-    if (event.time) { const time = document.createElement('span'); time.className = 'event-time'; time.textContent = digits(event.time); button.append(time); }
+    if (event.time) { const time = document.createElement('span'); time.className = 'event-time'; time.textContent = clockTime(event.time); button.append(time); }
     const title = document.createElement('span'); title.className = 'event-title'; title.textContent = event.title; button.append(title);
   } else {
     const leading = document.createElement(kind === 'day-task' ? 'span' : 'time');
     if (kind === 'day-task') leading.className = 'board-dot';
-    else { leading.textContent = event.time ? digits(event.time) : t('All day'); leading.dateTime = event.date + (event.time ? `T${event.time}+03:30` : ''); }
+    else { leading.textContent = event.time ? clockTime(event.time) : t('All day'); leading.dateTime = event.date + (event.time ? `T${event.time}+03:30` : ''); }
     const info = document.createElement('div');
     const title = document.createElement('strong'); title.textContent = event.title;
-    const board = document.createElement('small'); board.textContent = `${event.boardName} · ${kind === 'day-task' ? (event.time ? digits(event.time) : t('All day')) : event.columnName}`;
+    const board = document.createElement('small'); board.textContent = `${event.boardName} · ${kind === 'day-task' ? (event.time ? clockTime(event.time) : t('All day')) : event.columnName}`;
     info.append(title, board); button.append(leading, info);
     if (kind === 'schedule-task') { const status = document.createElement('span'); status.className = 'task-status'; status.textContent = t(event.completed ? 'Completed' : isOverdue(event) ? 'Overdue' : 'Due'); button.append(status); }
   }
@@ -216,7 +217,7 @@ $('overdueBtn').addEventListener('click', () => { overdueOnly = !overdueOnly; da
 $('searchInput').addEventListener('input', () => { query = $('searchInput').value.trim().toLocaleLowerCase(); overdueOnly = false; dayOnly = false; if (query) view = 'schedule'; render(); });
 $('refreshBtn').addEventListener('click', refresh);
 let financialRefreshTimer;
-addEventListener('app-storage-change', () => { try { const raw = appStorage.getItem(KEY); if (raw !== lastStorageRaw) { lastStorageRaw = raw; readBoards(raw); render(); } clearTimeout(financialRefreshTimer);financialRefreshTimer=setTimeout(refresh,250); } catch { $('calendarStatus').textContent = t('Unable to read board tasks. Try refreshing.'); } });
+addEventListener('app-storage-change', () => { try { const raw = appStorage.getItem(KEY); if (raw !== lastStorageRaw || lastHourCycle !== hourCycle()) { lastStorageRaw = raw; lastHourCycle = hourCycle(); readBoards(raw); render(); } clearTimeout(financialRefreshTimer);financialRefreshTimer=setTimeout(refresh,250); } catch { $('calendarStatus').textContent = t('Unable to read board tasks. Try refreshing.'); } });
 addEventListener('message', e => { if (e.origin === location.origin && e.source === window.parent && e.data?.type === 'calendar-refresh') refresh(); });
 addEventListener('focus', refresh);
 setInterval(() => { if (document.visibilityState === 'visible') render(); }, 60000);

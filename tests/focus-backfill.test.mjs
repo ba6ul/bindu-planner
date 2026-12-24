@@ -85,3 +85,13 @@ test('a head start must leave time on the clock and only applies to Pomodoro', (
   assert.equal(idle.remaining, 1500);
   assert.match(headStart({ mode: 'short', deadline: null, remaining: 300 }, 1, 0).error, /Pomodoro/);
 });
+
+test('minutes done counts whole minutes of a Pomodoro, running or paused, and never a break', async () => {
+  const { minutesDone } = await import('../public_html/assets/focus-backfill.js');
+  const state = { mode: 'focus', lengths: { focus: 25 }, remaining: 1500, deadline: null };
+  assert.equal(minutesDone(state, 0), 0);
+  assert.equal(minutesDone({ ...state, remaining: 1441 }, 0), 0);
+  assert.equal(minutesDone({ ...state, remaining: 300 }, 0), 20);
+  assert.equal(minutesDone({ ...state, deadline: 300000 }, 0), 20);
+  assert.equal(minutesDone({ ...state, mode: 'short', remaining: 10 }, 0), 0);
+});

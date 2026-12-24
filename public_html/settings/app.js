@@ -102,7 +102,10 @@
   const updateThemeButtons=()=>themeButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.themeChoice===document.documentElement.dataset.theme)));
   // Language names stay in their own script so everyone can find theirs.
   for (const language of window.lifeOsI18n.languages) $('language').append(new Option(language.name,language.code));
+  const clockButtons=[...document.querySelectorAll('[data-clock-choice]')];
+  const updateClockButtons=()=>clockButtons.forEach(button=>button.setAttribute('aria-pressed',String((button.dataset.clockChoice==='24')===(window.lifeOsI18n.hourCycle()==='h23'))));
   window.appStorageReady.then(()=>{
+    updateClockButtons(); clockButtons.forEach(button=>button.disabled=false);
     for (const currency of lifeOsCurrency.list) $('currency').append(new Option(`${t(currency.name)} (${t(currency.unit)})`,currency.code));
     document.documentElement.dataset.theme=appStorage.getItem('edi_os_theme') || 'dark'; updateThemeButtons();
     $('currency').value=lifeOsCurrency.current().code; $('currency').disabled=false; themeButtons.forEach(button=>button.disabled=false);
@@ -163,6 +166,13 @@
     catch (error) { status('preferenceMessage',error.message,'error'); }
     finally { $('calendar').disabled=false; }
   });
+  clockButtons.forEach(button=>button.addEventListener('click',async()=>{
+    clockButtons.forEach(item=>item.disabled=true);
+    try { appStorage.setItem(window.lifeOsI18n.CLOCK_KEY,button.dataset.clockChoice); await appStorage.flush(); status('preferenceMessage',t('Time format saved.'),'success'); }
+    catch (error) { status('preferenceMessage',error.message,'error'); }
+    finally { updateClockButtons(); clockButtons.forEach(item=>item.disabled=false); }
+  }));
+  addEventListener('app-storage-change',updateClockButtons);
   themeButtons.forEach(button=>button.addEventListener('click',async()=>{
     themeButtons.forEach(item=>item.disabled=true);
     try {
@@ -187,7 +197,7 @@
   }); };
   addEventListener('scroll',spy,{passive:true}); addEventListener('resize',spy);
   // Browser notifications for due items; the bell panel in the top bar shares this setting.
-  import('/assets/due-alerts.js?v=tz-1').then(due=>{
+  import('/assets/due-alerts.js?v=clock-1').then(due=>{
     const button=$('dueNotifyToggle');
     const sync=()=>{
       if (!due.notificationsSupported()) { button.hidden=true; $('dueNotifyHint').textContent=t('This browser does not support notifications.'); return; }

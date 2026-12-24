@@ -25,3 +25,6 @@ dialog{width:min(560px,calc(100% - 32px));max-height:calc(100dvh - 40px);overflo
 .tab-toggle{padding:8px 14px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text-tertiary);font-size:12px;text-decoration:line-through}
 .tab-toggle[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);text-decoration:none}
 html[data-nav-pos=top] #navCollapseRow,html[data-nav-pos=bottom] #navCollapseRow{display:none}
+
+.sound-credits{margin-top:22px;padding-top:18px;border-top:1px solid var(--border)}.sound-credits h3{margin:0 0 10px;font-size:14px}.sound-credits dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 18px;margin:0;font-size:13px}.sound-credits dt{color:var(--text-secondary)}.sound-credits dd{margin:0;display:flex;flex-wrap:wrap;gap:4px 14px}.sound-credits a{color:var(--accent)}
+.sb-theme .sound-credits{border-top:3px dashed var(--sb-line-dash)}.sb-theme .sound-credits a{color:var(--sb-green-ink)}

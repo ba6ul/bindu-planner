@@ -1,0 +1,45 @@
+/* Focus page background: a quiet lofi evening. Dusty colours, misty hills, a cabin with its lamp on.
+   os.js (updateScene) sets the variables from the time of day: --day-blend 0 night → 1 day, --warm-blend at dawn and
+   dusk, and where the sun and moon are. Every land colour is mixed from a night and a day value. Motion is slow on purpose. */
+.focus-scene{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;--day-blend:0;--warm-blend:0;--star-op:1;--firefly-op:1;--sun-x:50%;--sun-y:94%;--sun-op:0;--moon-x:8%;--moon-y:94%;--moon-op:0;
+  --d:calc(var(--day-blend)*100%);--w:calc(var(--warm-blend)*38%); /* dusk and dawn warm the hills too */
+  --mist:color-mix(in oklab,#f6ead6 var(--d),#8d7796);
+  --l0:color-mix(in oklab,#a5626e var(--w),color-mix(in oklab,#b4bdb9 var(--d),#66587d));--l1:color-mix(in oklab,#a5626e var(--w),color-mix(in oklab,#9dada3 var(--d),#544a70));--l2:color-mix(in oklab,#a5626e var(--w),color-mix(in oklab,#84998a var(--d),#443d60));
+  --l3:color-mix(in oklab,#a5626e var(--w),color-mix(in oklab,#6b8374 var(--d),#353150));--l4:color-mix(in oklab,#a5626e var(--w),color-mix(in oklab,#566d60 var(--d),#282540))}
+.focus-scene.scene-instant *{transition:none!important}
+.scene-sky,.scene-day,.scene-warm,.scene-grain{position:absolute;inset:0}
+.scene-sky{background:linear-gradient(180deg,#2a2744 0%,#423a62 34%,#75597c 62%,#b58488 86%)}
+.scene-day{background:linear-gradient(180deg,#a3bcc4 0%,#c3d0ca 36%,#ead9bf 70%,#f3dcc0 100%);opacity:var(--day-blend);transition:opacity 30s linear}
+.scene-warm{background:linear-gradient(180deg,#75658f 0%,#c08a96 38%,#e9ad8c 64%,#f6d0a0 88%);opacity:calc(var(--warm-blend)*.85);transition:opacity 30s linear}
+.scene-stars{opacity:var(--star-op);transition:opacity 30s linear}
+.scene-star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fbeed6;animation:scene-twinkle 7s ease-in-out infinite}
+.scene-star.s1{top:12%;left:12%}.scene-star.s2{top:8%;left:31%;animation-delay:-1.3s}.scene-star.s3{top:17%;left:58%;animation-delay:-2.6s}.scene-star.s4{top:6%;left:79%;animation-delay:-3.9s}
+.scene-star.s5{top:22%;left:22%;animation-delay:-.7s}.scene-star.s6{top:14%;left:91%;animation-delay:-5.1s}.scene-star.s7{top:28%;left:72%;animation-delay:-3.3s}.scene-star.s8{top:5%;left:47%;animation-delay:-2s}
+.scene-star.s9{top:31%;left:7%;animation-delay:-4.4s}.scene-star.s10{top:20%;left:40%;animation-delay:-6s;scale:.7}.scene-star.s11{top:33%;left:95%;animation-delay:-1.8s;scale:.7}.scene-star.s12{top:10%;left:67%;animation-delay:-4.9s;scale:.7}
+.scene-moon,.scene-sun{position:absolute;border-radius:50%;transition:left 30s linear,top 30s linear,opacity 30s linear}
+.scene-moon{left:var(--moon-x);top:var(--moon-y);width:72px;height:72px;margin:-36px 0 0 -36px;background:radial-gradient(circle at 66% 36%,#ead9b4 0 7px,transparent 8px),radial-gradient(circle at 36% 62%,#ead9b4 0 10px,transparent 11px),#f8ebcd;box-shadow:0 0 0 18px rgba(248,235,205,.1),0 0 0 44px rgba(248,235,205,.05);opacity:var(--moon-op)}
+.scene-sun{left:var(--sun-x);top:var(--sun-y);width:92px;height:92px;margin:-46px 0 0 -46px;background:#fbe3b4;box-shadow:0 0 0 22px rgba(251,227,180,.28),0 0 0 54px rgba(251,227,180,.14);opacity:var(--sun-op)}
+.scene-cloud{position:absolute;left:0;fill:color-mix(in oklab,#fbf3e4 var(--d),#9a86a6);opacity:.42;animation:scene-drift linear infinite}
+.scene-cloud.c1{width:300px;top:13%;animation-duration:240s;animation-delay:-150s}
+.scene-cloud.c2{width:190px;top:27%;animation-duration:190s;animation-delay:-40s}
+.scene-cloud.c3{width:360px;top:4%;opacity:.28;animation-duration:310s;animation-delay:-215s}
+.scene-land{position:absolute;left:0;bottom:0;width:100%;height:58%}
+.scene-land .l0{fill:var(--l0)}.scene-land .l1{fill:var(--l1)}.scene-land :is(.l2,.t2){fill:var(--l2)}.scene-land :is(.l3,.t3){fill:var(--l3)}.scene-land .l4{fill:var(--l4)}
+.scene-land .mist{opacity:.75}.scene-land .m2{opacity:.5}
+/* The cabin stands to the right, clear of the timer; on tall screens the sides are cropped, so it moves in. */
+.scene-cabin{transform:translate(1110px,0)}
+@media(max-aspect-ratio:1/1){.scene-cabin{transform:translate(742px,4px)}}
+.c-wall{fill:color-mix(in oklab,#a87f66 var(--d),#5a4357)}.c-roof{fill:color-mix(in oklab,#7c5a56 var(--d),#3a2c45)}.c-dark{fill:color-mix(in oklab,#5f4649 var(--d),#2a2138)}
+.c-window{fill:#ffd48a}.c-bars{fill:none;stroke:color-mix(in oklab,#5f4649 var(--d),#2a2138);stroke-width:3}
+.lamp-glow{opacity:calc(1 - var(--day-blend)*.75)}
+.smoke circle{fill:color-mix(in oklab,#fbf3e4 var(--d),#b3a0ba);opacity:0;transform-box:fill-box;transform-origin:center;animation:scene-smoke 12s ease-out infinite}
+.smoke circle:nth-child(2){animation-delay:-4s}.smoke circle:nth-child(3){animation-delay:-8s}
+.scene-fireflies{opacity:var(--firefly-op);transition:opacity 30s linear}
+.scene-firefly{position:absolute;bottom:14%;width:5px;height:5px;border-radius:50%;background:#ffdf9c;box-shadow:0 0 12px 4px rgba(255,205,120,.4);animation:scene-firefly 16s ease-in-out infinite}
+.scene-firefly.f1{left:9%}.scene-firefly.f2{left:24%;bottom:8%;animation-delay:-5s}.scene-firefly.f3{left:43%;animation-delay:-10s}.scene-firefly.f4{left:60%;bottom:7%;animation-delay:-3s}.scene-firefly.f5{left:72%;animation-delay:-8s}.scene-firefly.f6{left:94%;bottom:20%;animation-delay:-13s}
+/* A little paper grain over everything. */
+.scene-grain{opacity:.1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+@keyframes scene-twinkle{0%,100%{opacity:.3}50%{opacity:.9}}
+@keyframes scene-drift{from{transform:translateX(-30vw)}to{transform:translateX(120vw)}}
+@keyframes scene-smoke{0%{opacity:0;transform:none}18%{opacity:.5}100%{opacity:0;transform:translate(26px,-86px) scale(2.6)}}
+@keyframes scene-firefly{0%,100%{transform:none;opacity:.1}30%{opacity:.9}50%{transform:translate(22px,-44px);opacity:.4}75%{opacity:.85}88%{transform:translate(-10px,-20px)}}

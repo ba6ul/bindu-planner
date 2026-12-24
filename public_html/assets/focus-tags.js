@@ -2,6 +2,7 @@
 // sessions can later be drawn as a colour-coded heat map. Pure functions, no DOM.
 export const PALETTE = ['#7da5ee', '#39e6ad', '#f3c969', '#e9918c', '#b69ce0', '#6bc6ce', '#f09a5b', '#c49bff'];
 export const NAME_MAX = 24;
+export const SESSIONS_MAX = 12; // most focus sessions a set can have before its long break
 const HEX = /^#[0-9a-f]{6}$/i;
 
 export const DEFAULT_TAGS = [
@@ -22,6 +23,7 @@ export function withDefaults(raw) {
     ...(raw && typeof raw === 'object' ? raw : {}),
   };
   data.tags = Array.isArray(data.tags) ? data.tags.filter(validTag).map(t => ({ ...t })) : DEFAULT_TAGS.map(t => ({ ...t }));
+  if (!Number.isInteger(data.sessions) || data.sessions < 1 || data.sessions > SESSIONS_MAX) data.sessions = 4;
   if (!data.tags.some(t => t.id === data.activeTag && !t.archived)) data.activeTag = null;
   return data;
 }
@@ -58,9 +60,11 @@ export function removeTag(data, id) {
 // The history record for a finished focus session. `at` is when it ended, in epoch milliseconds, so the
 // Calendar can place it on a timeline later (it started `minutes` before that). Records saved before this
 // field existed have no `at` and still count towards their day.
-export function sessionRecord(data, day, at) {
+// A session stopped early passes the `minutes` it lasted; otherwise the full length is logged.
+export function sessionRecord(data, day, at, minutes = data.lengths.focus, stopped = false) {
   return {
-    day, minutes: data.lengths.focus,
+    day, minutes,
+    ...(stopped ? { stopped: true } : {}),
     ...(Number.isFinite(at) ? { at } : {}),
     ...(data.activeTag ? { tag: data.activeTag } : {}),
   };

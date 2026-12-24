@@ -2,54 +2,6 @@
 
 .focus-page{position:relative}
 .focus-page>.page-heading,.focus-page>.focus-grid{position:relative;z-index:1}
-.focus-scene{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;--day-blend:0;--warm-blend:0;--star-op:1;--firefly-op:1;--shade-op:.45;--sun-x:50%;--sun-y:94%;--sun-op:0;--moon-x:8%;--moon-y:94%;--moon-op:0}
-.focus-scene.scene-instant *{transition:none!important}
-.scene-sky{position:absolute;inset:0;background:linear-gradient(180deg,#060b1e 0%,#0d1a38 32%,#123040 58%,#0c2820 100%)}
-.scene-day{position:absolute;inset:0;background:linear-gradient(180deg,#3d86d6 0%,#79bfe9 38%,#b3e6ec 62%,#d6f0c4 84%,#b2e39a 100%);opacity:var(--day-blend);transition:opacity 30s linear}
-.scene-warm{position:absolute;inset:0;background:linear-gradient(180deg,rgba(72,44,122,.4) 0%,rgba(255,112,64,.42) 42%,rgba(255,158,72,.3) 66%,rgba(255,190,110,.12) 88%,transparent 100%);opacity:var(--warm-blend);transition:opacity 30s linear}
-.scene-glow{position:absolute;left:50%;bottom:-16%;width:88vw;height:88vw;transform:translateX(-50%);background:radial-gradient(circle,rgba(145,255,195,.4),transparent 58%);opacity:calc(.35 + var(--day-blend)*.45);animation:scene-breathe 11s ease-in-out infinite alternate}
-.scene-stars{opacity:var(--star-op);transition:opacity 30s linear}
-.scene-star{position:absolute;width:3px;height:3px;border-radius:50%;background:#f6ffe9;box-shadow:0 0 6px 1px rgba(246,255,233,.85);animation:scene-twinkle 4.5s ease-in-out infinite}
-.scene-star.s1{top:12%;left:12%}
-.scene-star.s2{top:9%;left:34%;animation-delay:.8s}
-.scene-star.s3{top:17%;left:58%;animation-delay:1.6s}
-.scene-star.s4{top:7%;left:79%;animation-delay:2.4s}
-.scene-star.s5{top:21%;left:22%;animation-delay:.4s}
-.scene-star.s6{top:14%;left:91%;animation-delay:3.1s}
-.scene-star.s7{top:27%;left:70%;animation-delay:2s}
-.scene-star.s8{top:24%;left:45%;animation-delay:1.2s}
-.scene-moon{position:absolute;left:var(--moon-x);top:var(--moon-y);width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:radial-gradient(circle at 38% 38%,#fffdf2,#f6efcf 55%,#e2d69e);box-shadow:0 0 36px 12px rgba(242,235,196,.45),0 0 130px 55px rgba(235,228,185,.18);opacity:var(--moon-op);transition:left 30s linear,top 30s linear,opacity 30s linear}
-.scene-sun{position:absolute;left:var(--sun-x);top:var(--sun-y);width:74px;height:74px;margin:-37px 0 0 -37px;border-radius:50%;background:radial-gradient(circle at 42% 42%,#fffef0,#ffe88a 55%,#ffcf52);box-shadow:0 0 50px 20px rgba(255,228,130,.55),0 0 170px 85px rgba(255,215,110,.3);opacity:var(--sun-op);transition:left 30s linear,top 30s linear,opacity 30s linear}
-.scene-cloud{position:absolute;left:0;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,252,.7),rgba(214,240,226,.38));filter:blur(16px);opacity:calc(.4 + var(--day-blend)*.5);animation:scene-drift linear infinite}
-.scene-cloud.c1{width:240px;height:50px;top:13%;animation-duration:90s}
-.scene-cloud.c2{width:170px;height:34px;top:26%;animation-duration:70s;animation-delay:-40s}
-.scene-cloud.c3{width:290px;height:44px;top:5%;animation-duration:115s;animation-delay:-70s}
-.scene-hill{position:absolute;bottom:-15%;border-radius:50% 50% 0 0/100% 100% 0 0}
-.scene-hill.h1{left:-12%;width:135%;height:46%;background:linear-gradient(180deg,#1f7044,#0f3f2b);box-shadow:inset 0 40px 60px -30px rgba(160,255,200,.4)}
-.scene-hill.h2{left:-6%;bottom:-17%;width:118%;height:43%;background:linear-gradient(180deg,#154f36,#0a2c1f);box-shadow:inset 0 30px 55px -30px rgba(255,235,200,.22)}
-.scene-grass{position:absolute;left:0;right:0;bottom:0;width:100%;height:190px;overflow:visible;display:block}
-.scene-grass g{transform-box:fill-box;transform-origin:50% 100%}
-.scene-grass .sc0{fill:#1f7a48;animation:sway-a 7.5s ease-in-out infinite alternate}
-.scene-grass .sc1{fill:#176039;animation:sway-b 9s ease-in-out infinite alternate}
-.scene-grass .sc2{fill:#12482b;animation:sway-c 6.5s ease-in-out infinite alternate}
-.scene-flowers{position:absolute;left:0;right:0;bottom:30px;height:30px;pointer-events:none;background:radial-gradient(6px 7px at 8% 55%,#ffcf6b 45%,transparent 55%),radial-gradient(5px 6px at 22% 70%,#ff8fb0 45%,transparent 55%),radial-gradient(6px 7px at 35% 40%,#b7f2ff 45%,transparent 55%),radial-gradient(5px 6px at 48% 72%,#ffcf6b 45%,transparent 55%),radial-gradient(6px 7px at 60% 48%,#ff8fb0 45%,transparent 55%),radial-gradient(5px 6px at 74% 66%,#b7f2ff 45%,transparent 55%),radial-gradient(6px 7px at 88% 44%,#ffcf6b 45%,transparent 55%),radial-gradient(5px 6px at 96% 75%,#ff9e6b 45%,transparent 55%);background-size:14% 100%;background-repeat:repeat-x;animation:scene-sway 5s ease-in-out infinite alternate;filter:drop-shadow(0 0 5px rgba(255,240,200,.45))}
-.scene-shade{position:absolute;left:0;right:0;top:42%;bottom:0;background:linear-gradient(180deg,transparent,rgba(4,8,18,.5) 45%);opacity:var(--shade-op);transition:opacity 30s linear}
-.scene-fireflies{opacity:var(--firefly-op);transition:opacity 30s linear}
-.scene-firefly{position:absolute;bottom:30%;width:6px;height:6px;border-radius:50%;background:#eeffb8;box-shadow:0 0 13px 3px rgba(238,255,184,.7);animation:scene-firefly 9s ease-in-out infinite}
-.scene-firefly.f1{left:10%;animation-delay:0s}
-.scene-firefly.f2{left:27%;animation-delay:-3s}
-.scene-firefly.f3{left:46%;animation-delay:-6s}
-.scene-firefly.f4{left:63%;animation-delay:-2s}
-.scene-firefly.f5{left:80%;animation-delay:-5s}
-.scene-firefly.f6{left:92%;animation-delay:-8s}
-@keyframes scene-breathe{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.12)}}
-@keyframes scene-twinkle{0%,100%{opacity:.25}50%{opacity:1}}
-@keyframes scene-drift{from{transform:translateX(-30vw)}to{transform:translateX(120vw)}}
-@keyframes scene-sway{from{transform:skewX(-6deg)}to{transform:skewX(7deg)}}
-@keyframes scene-firefly{0%,100%{transform:translate(0,0);opacity:.15}25%{opacity:1}50%{transform:translate(20px,-54px);opacity:.45}75%{opacity:.95}88%{transform:translate(-12px,-26px)}}
-@keyframes sway-a{from{transform:rotate(-2.6deg)}to{transform:rotate(2.8deg)}}
-@keyframes sway-b{from{transform:rotate(-3.4deg)}to{transform:rotate(3.2deg)}}
-@keyframes sway-c{from{transform:rotate(-4.2deg)}to{transform:rotate(4deg)}}
 .focus-page .panel{background:color-mix(in srgb,var(--surface) 86%,transparent);-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);border-color:color-mix(in srgb,var(--border-strong) 65%,transparent);box-shadow:0 18px 44px rgba(0,0,0,.35)}
 .os-nav{background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 @media(prefers-reduced-motion:reduce){.focus-scene *{animation:none!important}}
@@ -300,8 +252,14 @@ html[dir=rtl] .shortcut-hint{transform:translateX(50%)}
 .tag-add{color:var(--text-tertiary);padding-inline:11px;border-style:dashed}
 @media(hover:hover) and (pointer:fine){.tag-pill[data-tag]:hover{color:var(--text);border-color:var(--tag)}.tag-add:hover{color:var(--text);border-color:var(--accent)}}
 .tags-wrap{position:relative}
-.tag-form{position:absolute;top:calc(100% + 10px);left:50%;translate:-50% 0;z-index:30;width:min(280px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:center;gap:12px;padding:14px;border-radius:14px;border:1px solid var(--border-strong);background:var(--surface);box-shadow:0 12px 32px rgba(0,0,0,.35);transform-origin:50% 0;animation:tag-pop .14s ease-out}
-.tag-form[hidden]{display:none}
+.tag-form{position:absolute;top:calc(100% + 10px);left:50%;translate:-50% 0;z-index:30;box-sizing:border-box;width:min(304px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:center;gap:12px;padding:14px;border-radius:14px;border:1px solid var(--border-strong);background:var(--surface);box-shadow:0 12px 32px rgba(0,0,0,.35);transform-origin:50% 0;animation:tag-pop .14s ease-out}
+.tag-form[data-up]{top:auto;bottom:calc(100% + 10px);transform-origin:50% 100%}
+.tag-form[hidden],.tag-actions [hidden]{display:none}
+/* ask.js: a question in the middle of the window, over everything. */
+.ask-form{position:fixed;inset:0;translate:none;margin:auto;height:fit-content;padding:20px;text-align:center;color:var(--text)}
+.ask-form:not([open]){display:none}
+.ask-form::backdrop{background:rgba(20,16,32,.45)}
+.tag-actions #askYes{color:var(--danger)}
 @keyframes tag-pop{from{opacity:0;transform:scale(.96) translateY(-4px)}}
 @media(prefers-reduced-motion:reduce){.tag-form{animation:none}}
 #tagName{width:100%;box-sizing:border-box;padding:8px 12px;border-radius:10px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);font-size:14px;text-align:center}
@@ -316,10 +274,14 @@ html[dir=rtl] .shortcut-hint{transform:translateX(50%)}
 .tag-actions #tagSave{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600}
 .tag-actions #tagDelete{color:var(--danger)}
 .tag-palette{display:contents}
+@media(pointer:coarse){.tag-colors{gap:10px}.tag-swatch{width:34px;height:34px}.tag-form .tag-actions button{min-height:44px}}
 .tag-custom{display:block;position:relative;overflow:hidden;cursor:pointer;background:conic-gradient(#f66,#fd5,#6e8,#5cf,#a7f,#f66)}
 .tag-custom[data-active]{background:var(--tag);border-color:var(--text)}
 .tag-custom input{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;opacity:0;cursor:pointer}
 .tag-custom:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+
+/* The timer's pop-ups hang below its card, so that row sits above the history panel. */
+.focus-page>.focus-grid{z-index:2}
 
 /* ── Focus heat map (assets/focus-heatmap-view.js) ───────────────────────────
    Structure and neutral colours. The scrapbook theme restyles it in scrapbook-focus.css.
@@ -394,11 +356,29 @@ button.fh-bar{cursor:pointer}
 .tag-actions #fhSave,.tag-actions #headSave{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600}
 .tag-actions #fhDelete{color:var(--danger)}
 @media(prefers-reduced-motion:reduce){.fh-add{animation:none}}
-.clock-face{position:relative}
+.clock-face{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center}
+/* Session tomatoes under the clock: filled = done, outline = to do. */
+.cycle{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 6px;max-width:212px;margin:4px 0 0}
+.tomato{flex:none;width:30px;height:30px}
+.tomato[data-done] .ic-fruit{fill:currentColor}
+/* Progress stroke round the inside of the clock tile (path drawn by drawClockStroke in os.js), shown once an interval has begun. */
+.clock-stroke{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .3s ease}
+.clock-face[data-started] .clock-stroke,html[data-focus-mode=on] .clock-stroke{opacity:1}
+.clock-stroke path{fill:none;stroke:var(--border-strong);stroke-width:8px;stroke-linecap:round}
+html[data-focus-mode=on] .clock-stroke path{stroke-width:calc(var(--w)*.02)}
+.clock-stroke .stroke-fill{stroke:var(--accent);stroke-dasharray:var(--progress,0) 2;transition:stroke-dasharray .5s linear}
+.clock-face:not([data-started]) .stroke-fill{visibility:hidden}
+@media(prefers-reduced-motion:reduce){.clock-stroke,.clock-stroke .stroke-fill{transition:none}}
 .clock-btn{display:block;margin:0 auto;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;border-radius:12px}
 .clock-btn #clock{display:block}
 .clock-btn:focus-visible{outline:3px solid currentColor;outline-offset:4px}
 .head-form{top:calc(100% + 14px)}
+.tag-actions{flex-wrap:wrap;justify-content:center}
+#stopForm{width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box}
+.tag-actions #stopSave{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600}
+.tag-actions #stopDiscard{color:var(--danger)}
+.focus-page .settings .auto-break{display:flex;align-items:center;justify-content:flex-start;gap:10px;margin-top:14px;cursor:pointer}
+.focus-page .settings .auto-break input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--accent)}
 .head-row{display:flex;align-items:center;gap:8px;font-size:14px;white-space:nowrap}
 .fh-foot{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 24px;margin-top:10px;padding-top:14px;border-top:1px solid var(--border)}
 .fh-totals{display:flex;flex-wrap:wrap;gap:8px 28px}
@@ -442,20 +422,38 @@ html[dir=rtl] .fh-panel[data-collapsed=true] .fh-chevron{transform:rotate(90deg)
 /* ── Focus mode (os.js: syncFocusMode) ───────────────────────────────────────
    While a timer runs on the Focus tab only the timer and the scene stay.
    html[data-focus-mode]: fading → the extras fade out; on → they are removed and the timer is centred;
-   returning → they fade back in. The pause button stays, so one click brings everything back. */
-html:is([data-focus-mode=fading],[data-focus-mode=on]) :is(.os-nav,.due-panel,.focus-page .page-heading,.focus-page aside,.fh-panel,.timer-panel .modes,.timer-panel .tags-wrap,.timer-panel #reset,.timer-panel #status){opacity:0;pointer-events:none;transition:opacity .3s ease}
-html[data-focus-mode=on] :is(.due-panel,.focus-page .page-heading,.focus-page aside,.fh-panel,.timer-panel .modes,.timer-panel .tags-wrap,.timer-panel #reset,.timer-panel #status){display:none}
+   returning → they fade back in. Pause and reset stay, inside the clock tile, so one click brings everything back. */
+html:is([data-focus-mode=fading],[data-focus-mode=on]) :is(.os-nav,.due-panel,.focus-page .page-heading,.focus-page aside,.fh-panel,.timer-panel .modes,.timer-panel .tags-wrap,.timer-panel #status,#timerSettings){opacity:0;pointer-events:none;transition:opacity .3s ease}
+html[data-focus-mode=on] :is(.due-panel,.focus-page .page-heading,.focus-page aside,.fh-panel,.timer-panel .modes,.timer-panel .tags-wrap,.timer-panel #status){display:none}
 html[data-focus-mode=on] .os-nav{visibility:hidden}
-html[data-focus-mode=returning] :is(.os-nav,.focus-page .page-heading,.focus-page aside,.fh-panel,.timer-panel .modes,.timer-panel .tags-wrap,.timer-panel #reset,.timer-panel #status){animation:focus-mode-return .45s ease both}
+html[data-focus-mode=returning] :is(.os-nav,.focus-page .page-heading,.focus-page aside,.fh-panel,.timer-panel .modes,.timer-panel .tags-wrap,.timer-panel #status){animation:focus-mode-return .45s ease both}
+html[data-focus-mode=returning] .focus-page .timer-panel{position:relative;z-index:2;animation:focus-panel-return .45s ease}
+@keyframes focus-panel-return{from{background-color:transparent;border-color:transparent;box-shadow:none}}
+html[data-focus-mode=returning] #cycle,html[data-focus-mode=on] :is(.focus-ico,.clock-end,.clock-tag){animation:focus-mode-return .4s .2s ease both}
 @keyframes focus-mode-return{from{opacity:0}to{opacity:1}}
 /* The rail's space is given back so the timer sits in the true centre of the window. */
 html[data-focus-mode=on] body{padding-inline:0!important;padding-bottom:0!important}
 html[data-focus-mode=on] .focus-page{display:flex;flex-direction:column;justify-content:center;box-sizing:border-box;max-width:none;min-height:100dvh}
 html[data-focus-mode=on][data-nav-pos=top] .focus-page{min-height:calc(100dvh - 64px)}
 @media(max-width:900px){html[data-focus-mode=on] .focus-page{min-height:calc(100dvh - 64px)}}
-html[data-focus-mode=on] .focus-grid{grid-template-columns:minmax(0,720px);justify-content:center}
-html[data-focus-mode=on] .focus-page .timer-panel{background:transparent;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-html[data-focus-mode=on] .focus-page #clock{font-size:clamp(84px,19vw,210px)}
+html[data-focus-mode=on] .focus-grid{container-type:inline-size;grid-template-columns:minmax(0,860px);justify-content:center}
+html:is([data-focus-mode=fading],[data-focus-mode=on]) .focus-page .timer-panel{background:transparent;border-color:transparent;box-shadow:none;transition:background-color .3s ease,border-color .3s ease,box-shadow .3s ease;-webkit-backdrop-filter:none;backdrop-filter:none}
+/* One tile: pause | end time, clock, tag | reset. Everything scales with the tile's width, --w. */
+html[data-focus-mode=on] .focus-page .timer-panel{--w:min(860px,100cqw,170dvh);display:grid;grid-template-columns:36% minmax(0,1fr) 36%;align-items:center;justify-self:center;width:var(--w);padding:0}
+html[data-focus-mode=on] .focus-page .clock-face{grid-area:1/1/2/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--w)*.012);box-sizing:border-box;width:100%;height:calc(var(--w)*.43);margin:0;padding:0;border-radius:calc(var(--w)*.11)}
+html[data-focus-mode=on] .timer-actions{display:contents}
+html[data-focus-mode=on] .focus-page :is(#start,#reset){position:relative;z-index:1;grid-row:1;justify-self:center;display:grid;place-items:center;box-sizing:border-box;width:calc(var(--w)*.17);min-width:0;height:calc(var(--w)*.17);min-height:0;margin:0;padding:0;border-radius:50%}
+html[data-focus-mode=on] #start{grid-column:1}
+html[data-focus-mode=on] #reset{grid-column:3}
+html[data-focus-mode=on] .focus-page #clock{font-size:calc(var(--w)*.16);line-height:1}
+html[data-focus-mode=on] .focus-page .clock-face[data-long] #clock{font-size:calc(var(--w)*.13)}
+html[data-focus-mode=on] #startLabel{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html[data-focus-mode=on] :is(.reset-ico,#cycle,#timerSettings,#settingsForm){display:none}
+.focus-ico,.clock-end,.clock-tag{display:none}
+html[data-focus-mode=on] .focus-ico{display:block;width:46%;height:46%}
+html[data-focus-mode=on] :is(.clock-end,.clock-tag){display:block;max-width:44%;margin:0;font-size:max(13px,calc(var(--w)*.038));line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[data-focus-mode=on] .clock-end{display:flex;align-items:center;gap:.3em;font-variant-numeric:tabular-nums}
+.clock-end svg{flex:none;width:1em;height:1em}
 @media(prefers-reduced-motion:reduce){html[data-focus-mode] :is(.os-nav,.focus-page .page-heading,.focus-page aside,.fh-panel,.timer-panel *){transition:none!important;animation:none!important}}
 /* Show everything without pausing (os.js: focusPeek). The pill exists only while focus mode is on, so it never covers
    the nav. It is invisible until the pointer reaches the corner (its ::before widens the hover area) or it gets keyboard

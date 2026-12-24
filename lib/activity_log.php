@@ -27,7 +27,7 @@ function activity_sections(): array
         'edi_todos_v1' => 'todo',
         'edi_growth_v1' => 'growth',
         'edi_calendar_v1' => 'calendar',
-        'edi_currency_v1' => 'settings', 'edi_language_v1' => 'settings', 'edi_shortcuts_v1' => 'settings', 'edi_nav_v1' => 'settings',
+        'edi_currency_v1' => 'settings', 'edi_language_v1' => 'settings', 'edi_shortcuts_v1' => 'settings', 'edi_nav_v1' => 'settings', 'edi_clock_v1' => 'settings',
     ];
 }
 

@@ -1,25 +1,10 @@
 /* Scrapbook theme: Focus page. Needs scrapbook-core.css. Scoped to .focus-page, so nothing else changes.
-   Focus is teal. The living sky keeps its day and night timing but is redrawn as flat paper cut-outs.
+   Focus is teal. The scene behind it lives in focus-scene.css.
    The timer is a teal board-game panel with a chunky clock tile; the soundtrack and settings are taped paper cards.
    Remove the two links in index.html to revert. */
 
 .focus-page{--ring:var(--sb-ink)}
 .focus-page :is(a,button,input,select,summary,[tabindex]):focus-visible{outline:3px solid var(--sb-ink);outline-offset:3px;box-shadow:0 0 0 6px rgba(255,255,255,.85)}
-
-/* ---------- the scene: flat paper cut-outs ---------- */
-.focus-page .scene-sky{background:#2a2550}
-.focus-page .scene-day{background:#7fd0f2}
-.focus-page .scene-warm{background:#ff9a5c;mix-blend-mode:soft-light}
-.focus-page .scene-glow,.focus-page .scene-shade{display:none}
-.focus-page .scene-cloud{filter:none;background:#fff;box-shadow:0 6px 0 rgba(0,0,0,.14);opacity:calc(.55 + var(--day-blend)*.4)}
-.focus-page .scene-cloud::before{content:"";position:absolute;left:18%;bottom:40%;width:38%;height:170%;border-radius:50%;background:#fff}
-.focus-page .scene-sun{background:var(--sb-yellow);border:5px solid #fff;box-shadow:0 6px 0 rgba(0,0,0,.18)}
-.focus-page .scene-moon{background:radial-gradient(circle at 64% 36%,#e6dcb8 0 8px,transparent 9px),radial-gradient(circle at 34% 66%,#e6dcb8 0 6px,transparent 7px),var(--sb-cream-hi);border:5px solid #fff;box-shadow:0 6px 0 rgba(0,0,0,.25)}
-.focus-page .scene-hill.h1{background:var(--sb-green-light);box-shadow:none;border-top:6px solid #fff}
-.focus-page .scene-hill.h2{background:var(--sb-green-deep);box-shadow:none;border-top:6px solid rgba(255,255,255,.9)}
-.focus-page .scene-grass .sc0{fill:var(--sb-green)}
-.focus-page .scene-grass .sc1{fill:var(--sb-green-light)}
-.focus-page .scene-grass .sc2{fill:var(--sb-green-ink-2)}
 
 /* ---------- heading: a paper banner, readable over any sky ---------- */
 .focus-page .page-heading h1{display:inline-block;margin:0;padding:10px 28px 12px;border:5px solid #fff;border-radius:24px;background:var(--sb-paper);color:var(--sb-ink);
@@ -41,25 +26,24 @@
 .focus-page .modes button:active{transform:scale(.97)}
 @media (hover:hover) and (pointer:fine){.focus-page .modes button:hover{background:rgba(255,255,255,.6);color:var(--sb-ink)}.focus-page .modes button[aria-pressed="true"]:hover{background:var(--sb-yellow)}}
 /* The clock is a chunky game-score tile: the digits, with the session marker tucked in underneath. */
-.focus-page .clock-face{width:fit-content;max-width:100%;margin-inline:auto;padding:6px 40px 24px;border:5px solid var(--sb-ink);border-radius:30px;background:var(--sb-paper);color:var(--sb-ink);box-shadow:0 9px 0 var(--sb-ink)}
+.focus-page .clock-face{width:fit-content;max-width:100%;margin-inline:auto;padding:24px 48px 30px;border:5px solid var(--sb-ink);border-radius:44px;background:var(--sb-paper);color:var(--sb-ink);box-shadow:0 9px 0 var(--sb-ink)}
 .focus-page #clock{font:600 clamp(68px,14vw,148px)/1.05 var(--sb-display);letter-spacing:0;font-variant-numeric:tabular-nums}
-/* How far into this interval: a slim bar along the bottom of the tile, shown once the interval has begun. */
-.focus-page .clock-face::before,.focus-page .clock-face::after{content:"";position:absolute;inset-inline:26px;bottom:9px;height:6px;border-radius:6px;opacity:0;transition:opacity .3s var(--ease-out,ease)}
-.focus-page .clock-face::before{background:var(--sb-line-dash)}
-.focus-page .clock-face::after{background:var(--sb-green);transform:scaleX(var(--progress,0));transform-origin:left;transition:opacity .3s var(--ease-out,ease),transform .5s linear}
-html[dir=rtl] .focus-page .clock-face::after{transform-origin:right}
-.focus-page .clock-face:not([data-mode=focus])::after{background:var(--sb-lilac)}
-.focus-page .clock-face[data-started]::before,.focus-page .clock-face[data-started]::after{opacity:1}
-@media(prefers-reduced-motion:reduce){.focus-page .clock-face::after{transition:none}}
-.focus-page #cycle{margin:-2px 0 0;font:700 22px/1 var(--sb-hand);color:var(--sb-ink-soft)}
+/* How far into this interval: a rounded stroke round the inside of the tile. */
+.focus-page .stroke-track{stroke:var(--sb-line-dash)}
+.focus-page .stroke-fill{stroke:var(--sb-green)}
+.focus-page .clock-face:not([data-mode=focus]) .stroke-fill{stroke:var(--sb-lilac)}
+.focus-page #cycle{color:var(--sb-line-strong)}
+.focus-page .tomato[data-done]{color:var(--sb-ink)}
+.focus-page .tomato[data-done] .ic-fruit{fill:var(--sb-coral)}
+.focus-page .tomato[data-done] .ic-leaf{stroke:var(--sb-green-ink)}
 .focus-page #status{color:var(--sb-ink);font-size:15px;font-weight:500}
 .focus-page .primary-btn{min-height:56px;padding:12px 34px;border:4px solid #fff;border-radius:999px;background:var(--sb-coral);color:var(--sb-ink);font:600 20px/1.1 var(--sb-display);
   box-shadow:0 5px 0 var(--sb-coral-deep),0 12px 16px -4px rgba(0,0,0,.4);transition:transform .15s var(--ease-out),box-shadow .15s var(--ease-out)}
 .focus-page .primary-btn:hover{background:var(--sb-coral)}
 @media (hover:hover) and (pointer:fine){.focus-page .primary-btn:hover{transform:translateY(-2px)}}
 .focus-page .primary-btn:active{transform:scale(.97);box-shadow:0 2px 0 var(--sb-coral-deep)}
-.focus-page #reset{width:56px;height:56px;border:4px solid #fff;border-radius:50%;background:var(--sb-paper);color:var(--sb-ink);font:700 22px/1 var(--sb-display);box-shadow:0 5px 0 rgba(42,32,48,.4)}
-.focus-page #reset:active{transform:scale(.94)}
+.focus-page :is(#reset,#timerSettings){width:56px;height:56px;border:4px solid #fff;border-radius:50%;background:var(--sb-paper);color:var(--sb-ink);font:700 22px/1 var(--sb-display);box-shadow:0 5px 0 rgba(42,32,48,.4)}
+.focus-page :is(#reset,#timerSettings):active{transform:scale(.94)}
 .focus-page #focusReturn{align-items:center;min-height:56px;padding:0 20px;border:4px solid #fff;border-radius:999px;background:var(--sb-paper);color:var(--sb-ink);font:600 15px/1 var(--sb-display);box-shadow:0 5px 0 rgba(42,32,48,.4)}
 .focus-page #focusReturn:active{transform:scale(.97)}
 
@@ -76,7 +60,7 @@ html[dir=rtl] .focus-page .clock-face::after{transform-origin:right}
 .focus-page .tag-actions #tagDelete{color:var(--sb-clay);border-color:var(--sb-clay)}
 
 /* Soundtrack and settings: taped paper cards. */
-.focus-page .sound-panel,.focus-page .panel.settings{
+.focus-page .sound-panel,.focus-page .tag-form.settings{
   --surface:var(--sb-paper);--surface-2:var(--sb-cream-2);--border:var(--sb-line);--border-strong:var(--sb-line-strong);--text:var(--sb-ink);--text-secondary:var(--sb-ink-soft);--text-tertiary:var(--sb-ink-soft);--accent:var(--sb-green-ink);--accent-soft:rgba(8,106,73,.14);--danger:var(--sb-clay);
   background:var(--sb-paper);color:var(--sb-ink);border:4px solid #fff;
 }
@@ -92,11 +76,10 @@ html[dir=rtl] .focus-page .clock-face::after{transform-origin:right}
 .focus-page .sound-picker{border:3px dashed var(--sb-line-strong);border-radius:14px}
 .focus-page .sound-volume input[type=range]{accent-color:var(--sb-green-deep)}
 .focus-page .upload{border:3px dashed var(--sb-line-strong);border-radius:14px;color:var(--sb-ink);font-weight:600}
-.focus-page .panel.settings summary{font:600 16px var(--sb-display)}
-.focus-page .panel.settings input{border:2px solid var(--sb-line-input);border-radius:12px;background:#fff;color:var(--sb-ink)}
-.focus-page .panel.settings #saveSettings{min-height:44px;border:3px solid var(--sb-ink);border-radius:999px;background:var(--sb-yellow);color:var(--sb-ink);font:600 15px var(--sb-display);box-shadow:0 3px 0 var(--sb-ink)}
+.focus-page .tag-form.settings input{border:2px solid var(--sb-line-input);border-radius:12px;background:#fff;color:var(--sb-ink)}
+.focus-page .tag-form.settings #saveSettings{min-height:44px;border:3px solid var(--sb-ink);border-radius:999px;background:var(--sb-yellow);color:var(--sb-ink);font:600 15px var(--sb-display);box-shadow:0 3px 0 var(--sb-ink)}
 
-@media (pointer:coarse){.focus-page #reset{min-width:56px}}
+@media (pointer:coarse){.focus-page :is(#reset,#timerSettings){min-width:56px}}
 @media(max-width:900px){.focus-page .page-heading h1{padding:8px 20px 10px}}
 @media(prefers-reduced-motion:reduce){.focus-page .primary-btn,.focus-page .modes button{transition:none !important}}
 
@@ -127,16 +110,23 @@ html[dir=rtl] .focus-page .clock-face::after{transform-origin:right}
 .focus-page .fh-add strong{font:600 17px/1.2 var(--sb-display);color:var(--sb-ink)}
 .focus-page .fh-add-min input,.focus-page .head-row input{border:2px solid var(--sb-line-input);border-radius:12px;background:#fff;color:var(--sb-ink);font:600 16px var(--sb-display)}
 .focus-page .head-row{color:var(--sb-ink);font:600 15px var(--sb-display)}
-.focus-page .tag-actions #fhSave,.focus-page .tag-actions #headSave{background:var(--sb-green);border-color:var(--sb-ink);color:var(--sb-ink)}
-.focus-page .tag-actions #fhDelete{color:var(--sb-clay);border-color:var(--sb-clay)}
+.focus-page .tag-actions #stopSave,.focus-page .tag-actions #fhSave,.focus-page .tag-actions #headSave{background:var(--sb-green);border-color:var(--sb-ink);color:var(--sb-ink)}
+.focus-page .tag-actions #stopDiscard,.focus-page .tag-actions #fhDelete{color:var(--sb-clay);border-color:var(--sb-clay)}
 @media (prefers-reduced-motion:reduce){.focus-page .fh-nav button{transition:none !important}}
 .focus-page .fh-chevron{color:var(--sb-green-ink)}
 .focus-page .fh-glance span{color:var(--sb-ink-soft);font-weight:600}
 .focus-page .fh-glance strong{font:600 17px/1.2 var(--sb-display);color:var(--sb-ink)}
 
-/* Focus mode: the teal board dissolves, leaving the clock tile (with its session marker) and the pause button on the scene. */
+/* Focus mode: the teal board dissolves, leaving the clock tile (end time, clock, tag, pause and reset) on the scene. */
 html[data-focus-mode=on] .focus-page .timer-panel{border-width:0}
 html[data-focus-mode=on] .focus-page .clock-face{box-shadow:0 10px 0 var(--sb-ink),0 24px 40px -8px rgba(0,0,0,.5)}
+
+html[data-focus-mode=on] .focus-page .clock-end{font-family:var(--sb-display);font-weight:600;color:var(--sb-ink-soft)}
+html[data-focus-mode=on] .focus-page .clock-tag{font-family:var(--sb-display);font-weight:600;color:var(--sb-ink-soft)}
+html[data-focus-mode=on] .focus-page :is(#start,#reset){border:4px solid var(--sb-ink);box-shadow:0 5px 0 var(--sb-ink)}
+html[data-focus-mode=on] .focus-page #start{background:var(--sb-yellow)}
+html[data-focus-mode=on] .focus-page #reset{background:var(--sb-coral)}
+html[data-focus-mode=on] .focus-page :is(#start,#reset):active{transform:translateY(3px);box-shadow:0 2px 0 var(--sb-ink)}
 
 /* Mode buttons: a little icon each (tomato, steaming cup, walking figure), and room between the row and the clock. */
 .focus-page .modes{margin-bottom:24px}
@@ -147,8 +137,68 @@ html[data-focus-mode=on] .focus-page .clock-face{box-shadow:0 10px 0 var(--sb-in
 .focus-page .modes .ic-cup{fill:#fff}
 .focus-page .modes .ic-head{fill:currentColor}
 
-/* The heading: the little label sits above the banner, not beside it where the tilted banner clips it. */
-.focus-page .page-heading .eyebrow{display:block;margin-bottom:14px;text-shadow:0 1px 2px rgba(20,16,40,.6)}
-
 /* The timer card no longer ends with the totals row, so it needs its own bottom padding. */
 .focus-page .timer-panel{padding-bottom:30px}
+
+/* The settings card is always light paper, so its checkbox is drawn light in the dark theme too. */
+.focus-page .settings .auto-break input{color-scheme:light;accent-color:var(--sb-green-deep)}
+.focus-page .ask-form strong{font:600 17px/1.35 var(--sb-display)}
+.focus-page .tag-actions #askYes{color:var(--sb-clay);border-color:var(--sb-clay)}
+
+/* ---------- bento layout: one gap everywhere, both columns end on the same line ----------
+   Cards have a 7px solid shadow underneath, so rows get 7px more than columns to look the same. */
+html .focus-page.focus-page{--bento:16px;padding-block:22px 24px}
+.focus-page .page-heading{margin-bottom:16px}
+.focus-page .page-heading h1{padding:6px 22px 8px;font-size:clamp(26px,3vw,34px);border-radius:20px}
+html:not([data-focus-mode=on]) .focus-page>.focus-grid{grid-template-columns:minmax(0,1fr) 310px;gap:calc(var(--bento) + 7px) var(--bento)}
+.focus-page>.focus-grid>aside{display:flex;flex-direction:column;gap:calc(var(--bento) + 7px);min-width:0}
+.focus-page>.fh-panel.panel{margin-top:calc(var(--bento) + 7px);padding:16px 20px 18px}
+html:not([data-focus-mode=on]) .focus-page .timer-panel{align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:20px;padding:22px 20px}
+.focus-page .timer-panel>:is(.modes,.timer-actions,#status),.focus-page .timer-panel .focus-tags{margin:0}
+html:not([data-focus-mode=on]) .focus-page .clock-face{padding:16px 44px 22px;margin-bottom:9px}
+html:not([data-focus-mode=on]) .focus-page #clock{font-size:clamp(68px,min(12vw,19vh),148px)}
+.focus-page .sound-panel{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:22px 20px 18px}
+.focus-page .sound-panel>*,.focus-page .sound-panel>:is(label,.sound-volume){margin:0}
+/* The four numbers sit two by two, so opening the settings barely changes the height. */
+.focus-page .tag-form.settings label:not(.auto-break){display:inline-flex;flex-direction:column;align-items:stretch;gap:4px;width:calc(50% - 5px);margin-top:12px;vertical-align:bottom;font-size:13px;line-height:1.3}
+.focus-page .tag-form.settings label:not(.auto-break):nth-of-type(odd){margin-inline-end:10px}
+.focus-page .tag-form.settings label:not(.auto-break) input{box-sizing:border-box;width:100%}
+.focus-page .tag-form.settings #saveSettings{margin-top:14px}
+@media(min-width:901px) and (max-width:1120px){html:not([data-focus-mode=on]) .focus-page>.focus-grid{grid-template-columns:minmax(0,1fr) 270px}html:not([data-focus-mode=on]) .focus-page .clock-face{padding-inline:24px}html:not([data-focus-mode=on]) .focus-page #clock{font-size:clamp(84px,9.6vw,108px)}}
+@media(min-width:1500px) and (min-height:860px){.focus-page>.fh-panel.panel{--cell:19px}html .focus-page.focus-page{max-width:1360px}html:not([data-focus-mode=on]) .focus-page #clock{font-size:clamp(148px,20vh,200px)}html:not([data-focus-mode=on]) .focus-page>.focus-grid{grid-template-columns:minmax(0,1fr) 360px}html:not([data-focus-mode=on]) .focus-page .timer-panel{gap:26px;padding-block:30px}}
+@media(min-width:901px) and (max-height:720px){html .focus-page.focus-page{padding-block:16px 18px}.focus-page .page-heading{margin-bottom:12px}html:not([data-focus-mode=on]) .focus-page .timer-panel{gap:15px;padding-block:18px}}
+@media(max-width:900px){
+  html .focus-page.focus-page{--bento:14px;padding-block:16px 28px}
+  html:not([data-focus-mode=on]) .focus-page>.focus-grid{grid-template-columns:minmax(0,1fr)}
+  html:not([data-focus-mode=on]) .focus-page .timer-panel{padding:20px 12px}
+  html:not([data-focus-mode=on]) .focus-page .clock-face{padding-inline:32px}
+  html:not([data-focus-mode=on]) .focus-page #clock{font-size:clamp(60px,19vw,120px)}
+}
+@media(max-width:480px){.focus-page .modes{gap:6px}.focus-page .modes button{padding:8px 12px;font-size:14px}.focus-page .modes .mode-ico{display:none}}
+
+/* ---------- nothing jumps ----------
+   Opening a menu, a message or a song title must not move anything else on the page. Pop-ups open on top of the page,
+   lines that come and go keep their space, and the page keeps its width when the scrollbar appears. */
+@media(min-width:901px){html:not([dir=rtl]):has(#focus:not([hidden])){width:100vw;overflow-x:hidden}}
+.focus-page .tag-form.settings[open]{z-index:4}
+.focus-page .timer-panel>#status{min-height:20px;margin-block:-7px;font-size:14px;line-height:20px}
+.focus-page .sound-player{align-content:start;min-height:46px}
+.focus-page .sound-player>span{order:-1}
+.focus-page .sound-player strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.focus-page #start{min-width:196px}
+@media(max-width:1120px){.focus-page .timer-panel>#status{min-height:40px}}
+@media(min-width:901px) and (max-height:720px){html:not([data-focus-mode=on]) .focus-page #clock{font-size:clamp(68px,min(12vw,16vh),148px)}}
+
+/* ---------- timer on the left, music on the right ---------- */
+.focus-page .sound-picker{flex:1 1 130px;display:flex;flex-direction:column;min-height:130px;overflow:hidden}
+.focus-page .sound-picker-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;font-size:13px}
+.focus-page .sound-picker-head small{color:var(--sb-ink-soft);font-size:12px}
+.focus-page .sound-picker .sound-track-list{flex:1 1 0;min-height:0;max-height:none;color-scheme:light;scrollbar-width:thin;scrollbar-color:var(--sb-line-strong) transparent;overscroll-behavior:contain}
+@media(max-width:900px){.focus-page .sound-picker{flex:none;height:230px}}
+.focus-page .timer-actions{position:relative}
+.focus-page #timerSettings{display:grid;place-items:center;flex:none;padding:0}
+.focus-page #reset{flex:none;padding:0}
+.focus-page .tag-form.settings:not([hidden]){display:block;margin:0;padding:4px 18px 18px;text-align:start}
+@media(max-width:480px){.focus-page #start{min-width:0;width:168px;padding-inline:12px}}
+@media(max-width:360px){.focus-page .timer-actions{gap:7px}.focus-page #start{width:146px;font-size:18px}.focus-page :is(#reset,#timerSettings){width:48px;min-width:48px;height:48px}}
+#clock .digit{display:inline-block;width:.56em;text-align:center}
