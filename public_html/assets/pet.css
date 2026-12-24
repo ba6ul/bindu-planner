@@ -1,0 +1,129 @@
+/* The pet that sits on the top edge of the timer card (pet.js, drawn by pet-art.js) and naps below the clock
+   while a timer runs. The card's edge is at 81/112 of the drawing. It takes no clicks below that edge, except on the
+   pet itself, so the card's buttons stay reachable. */
+.timer-panel{position:relative;--cat:92px}
+.desk-cat{position:absolute;z-index:3;top:calc(var(--cat)*-.723 - 2px);inset-inline-end:26px;height:var(--cat);width:calc(var(--cat)*1.34);pointer-events:none}
+/* While a timer runs it lies on a rug in the lower third of the screen, clear of the clock. The tile is centred, so 50% is
+   the middle of the screen. */
+html[data-focus-mode=on] .timer-panel{--cat:min(110px,13dvh)}
+html[data-focus-mode=on] .desk-cat{top:max(calc(100% + 12px),calc(50% + 18dvh));inset-inline-end:auto;left:50%;translate:-50% 0}
+html[data-focus-mode=on] .desk-cat::after{content:"";position:absolute;z-index:-1;inset:65% 8% 19%;border-radius:50%;background:#b5667a;box-shadow:0 0 0 3px #fffaf0}
+/* A phone on its side has no room below the tile, so it naps inside it, under the stop button. */
+@media(max-height:500px){html[data-focus-mode=on] .timer-panel{--cat:64px}html[data-focus-mode=on] .desk-cat{top:auto;bottom:calc(var(--w)*.045 - var(--cat)*.16);left:81%}}
+html[data-focus-mode=on] .pet-menu{inset-inline-end:auto;left:50%;bottom:auto;top:86%;translate:-50% 0}
+@media(max-width:900px){html:not([data-focus-mode=on]) .timer-panel{--cat:64px}html:not([data-focus-mode=on]) .desk-cat{inset-inline-end:2px}}
+
+.pet-body{display:block;touch-action:none;-webkit-user-select:none;user-select:none;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;background:none;box-shadow:none;pointer-events:none;-webkit-tap-highlight-color:transparent}
+.pet-body svg{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 72%;transition:transform .16s ease-out}
+.pet-body svg *{pointer-events:visiblePainted;cursor:pointer}
+.pet-body:active svg{transform:scale(1.04,.94)}
+[data-face=right] .pet-body svg{scale:-1 1}
+/* A hand that lands just beside the fur still reaches the pet: the box down to the card's edge takes clicks too. */
+.pet-body{position:relative}.pet-body::before{content:"";position:absolute;inset:0 0 28%;pointer-events:auto;cursor:pointer}.pet-body svg{position:relative}
+.focus-page .pet-body:focus-visible{border-radius:18px}
+
+:is(.desk-cat,.pet-face,.pet-coat){--fur:#2a2030;--fur-deep:#453750;--fur-pale:#5a4d63;--fur-line:#5a4d63;--eye:#ffd23f}
+[data-coat=ginger]{--fur:#e8954a;--fur-deep:#c26f2c;--fur-pale:#ffe6c4;--fur-line:#a85a1f;--eye:#2a2030}
+[data-coat=grey]{--fur:#9a96a6;--fur-deep:#74707f;--fur-pale:#e4e1ea;--fur-line:#5f5b6b;--eye:#2a2030}
+[data-coat=cream]{--fur:#f0dcb8;--fur-deep:#d0a873;--fur-pale:#fffaf0;--fur-line:#a98350;--eye:#2a2030}
+[data-coat=cocoa]{--fur:#7a5040;--fur-deep:#55352a;--fur-pale:#dcbfa4;--fur-line:#432a21;--eye:#ffe9a8}
+.pet-line{fill:#fffaf0;stroke:#fffaf0;stroke-width:5;stroke-linejoin:round;stroke-linecap:round}
+.pet-line .pet-tail,.pet-line .pet-limb{fill:none;stroke-width:13}
+.pet-line.pet-thin .pet-tail{stroke:var(--fur-line);stroke-width:11}
+.pet-fill{fill:var(--fur)}.pet-look{translate:var(--look-x,0px) var(--look-y,0px);transition:translate .12s ease-out}
+.pet-fill .pet-tail,.pet-fill .pet-limb{fill:none;stroke:var(--fur);stroke-width:8;stroke-linecap:round}
+.pet-fill .pet-ear{fill:var(--fur-deep)}
+.pet-pale{fill:var(--fur-pale)}.pet-inner,.pet-nose,.pet-tongue{fill:#ff9d94}.pet-snout{fill:#2a2030}
+.pet-detail,.pet-mark{fill:none;stroke:var(--fur-line);stroke-width:2;stroke-linecap:round}
+.pet-eyes-open{fill:var(--eye);transform-box:fill-box;transform-origin:center;animation:pet-blink 6.5s linear infinite}
+.pet-eyes-shut,.pet-eyes-happy{display:none;fill:none;stroke:var(--eye);stroke-width:2.2;stroke-linecap:round}
+.desk-cat[data-pose=sleep] .pet-eyes-open,.desk-cat[data-mood] .pet-eyes-open{display:none}
+.desk-cat[data-pose=sleep]:not([data-mood]) .pet-eyes-shut,.desk-cat[data-mood] .pet-eyes-happy{display:inline}
+.pet-tongue{display:none}.desk-cat[data-mood] .pet-tongue{display:inline}
+.pet-band{fill:none;stroke:#ff6b5e;stroke-width:4;stroke-linecap:round}.pet-gold{fill:#ffd23f;stroke:#a87f08;stroke-width:1.2;stroke-linejoin:round}.pet-bow{fill:#ff6b5e;stroke:#b73c32;stroke-width:1.2;stroke-linejoin:round}
+
+.pet-breath{transform-origin:75px 81px;animation:pet-breath 4.5s ease-in-out infinite alternate}
+.pet-tail{transform-box:fill-box;transform-origin:10% 0;animation:pet-tail 5s ease-in-out infinite alternate}
+[data-pose=sleep] .pet-tail{animation:none}
+:is([data-pose=stretch],[data-pose=peek]) .pet-tail{transform-origin:20% 100%}
+[data-species=dog][data-mood]:not([data-pose=sleep]) .pet-tail{animation:pet-tail .18s ease-in-out infinite alternate}
+[data-mood=eat] .pet-body svg{animation:pet-munch .3s ease-in-out .55s 3}
+[data-mood=play] .pet-body svg{animation:pet-hop .45s cubic-bezier(.3,.7,.4,1) .25s 2}
+[data-mood=love] .pet-body svg{animation:pet-lean .5s ease-in-out 2}
+/* A stir in its sleep, and a puzzled look: neither has the happy eyes. */
+.desk-cat[data-pose=sleep][data-mood=nudge] .pet-eyes-shut,.desk-cat[data-mood=puzzled] .pet-eyes-open{display:inline}
+.desk-cat:is([data-mood=nudge],[data-mood=puzzled]) :is(.pet-eyes-happy,.pet-tongue){display:none}
+[data-mood=nudge] .pet-head{animation:pet-nudge .5s ease-in-out}
+[data-mood=puzzled] .pet-head{animation:pet-tilt 2.4s ease-in-out}
+.pet-bit.pet-bit-puzzled{left:80%;top:8%;animation:pet-gift 2.4s ease-out both}
+.pet-bit.pet-bit-gift{left:14%;top:52%;animation:pet-gift 1.7s ease-out both}
+@keyframes pet-nudge{40%{transform:rotate(-3deg) translateY(-1px)}}
+@keyframes pet-gift{0%{opacity:0;transform:translateY(8px) scale(.4)}18%,85%{opacity:1;transform:none}100%{opacity:0}}
+[data-mood=swat] .pet-body svg{animation:pet-swat .16s ease-in-out 4}
+[data-mood=spin] .pet-body svg{animation:pet-spin .55s linear 2}
+[data-mood=wave] .pet-body svg{animation:pet-lean .4s ease-in-out 3}
+[data-mood=roll] .pet-body svg{animation:pet-tumble 1s cubic-bezier(.5,0,.3,1)}
+[data-idle] .pet-head{animation:pet-tilt 1.5s ease-in-out}
+[data-pose=run] .pet-body svg{animation:pet-bound .26s ease-in-out infinite}
+.pet-leg{transform-box:fill-box;transform-origin:50% 0;animation:pet-leg .13s linear infinite alternate}.pet-leg+.pet-leg{animation-direction:alternate-reverse}
+@keyframes pet-lean{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+@keyframes pet-swat{50%{transform:translateX(-5px) rotate(-5deg)}}
+@keyframes pet-spin{50%{transform:scaleX(-1)}}
+@keyframes pet-tumble{50%{transform:translateY(-30%) rotate(-180deg)}100%{transform:rotate(-360deg)}}
+@keyframes pet-tilt{30%,70%{transform:rotate(9deg)}}
+@keyframes pet-bound{50%{transform:translateY(-6%)}}
+@keyframes pet-leg{from{transform:scaleX(1)}to{transform:scaleX(-.6)}}
+@keyframes pet-breath{to{transform:scaleY(1.02)}}
+@keyframes pet-tail{0%,20%{transform:rotate(-7deg)}to{transform:rotate(11deg)}}
+@keyframes pet-blink{0%,94%,100%{transform:none}97%{transform:scaleY(.08)}}
+@keyframes pet-munch{50%{transform:scale(1.03,.95)}}
+@keyframes pet-hop{50%{transform:translateY(-14%)}}
+
+/* Hearts, the treat and the toy. */
+.pet-fx{position:absolute;inset:0;pointer-events:none}
+.pet-bit{position:absolute;left:50%;top:20%;margin:-11px;opacity:0}
+.pet-bit svg{display:block}
+.pet-bit-love{left:calc(22% + var(--i)*14%);animation:pet-love 1.1s ease-out calc(var(--i)*.14s) both}
+.pet-bit-eat{animation:pet-eat .75s ease-in both}
+.pet-bit-play{left:calc(34% + var(--i)*16%);animation:pet-love 1.1s ease-out calc(var(--i)*.14s) both}
+@keyframes pet-love{0%{opacity:0;transform:translateY(8px) scale(.5)}25%{opacity:1}100%{opacity:0;transform:translateY(-40px) scale(1)}}
+@keyframes pet-eat{0%{opacity:0;transform:translateY(-34px)}25%{opacity:1}80%{opacity:1;transform:translateY(12px)}100%{opacity:0;transform:translateY(12px) scale(.3)}}
+
+@media(max-width:900px){.focus-page .pet-menu{gap:0;padding:2px}.focus-page .pet-menu button{padding:0 5px}}
+
+.pet-menu[hidden],.pet-say[hidden],html[data-focus-mode]:not([data-focus-mode=returning]) .pet-say{display:none}
+
+/* The menu stands beside the pet, on the card's edge. */
+.pet-menu{position:absolute;inset-inline-end:calc(100% + 2px);bottom:calc(28% + 6px);display:flex;gap:6px;padding:5px;border:3px solid #fff;border-radius:999px;background:var(--sb-paper,#fffaf0);box-shadow:0 4px 0 rgba(42,32,48,.35);pointer-events:auto;animation:tag-pop .14s ease-out}
+.focus-page .pet-menu button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:44px;height:44px;min-height:0;margin:0;padding:0 9px;border:0;border-radius:999px;background:transparent;color:#2a2030;font-size:15px;box-shadow:none;cursor:pointer}
+/* Tired out: it only offers to start focus, and its settings. */
+.focus-page .pet-menu [data-pet=start]{display:none;padding:0 18px;background:#ff6b5e;font:600 15px var(--sb-display,inherit);white-space:nowrap}
+.pet-menu[data-tired] [data-pet=start]{display:inline-flex!important}.pet-menu[data-tired] :is([data-pet=feed],[data-pet=play],[data-pet=trick]){display:none!important}
+.focus-page .pet-menu button:hover{background:#f1e7cf}.focus-page .pet-menu button:active{transform:scale(.94)}
+
+/* What it says, and the toy during fetch. */
+.pet-say{position:absolute;inset-inline-end:calc(100% + 4px);bottom:calc(28% + 8px);box-sizing:border-box;width:max-content;max-width:min(250px,56vw);margin:0;padding:9px 14px;border:3px solid #fff;border-radius:18px;border-end-end-radius:4px;background:var(--sb-paper,#fffaf0);color:#2a2030;font:600 14px/1.3 var(--sb-display,inherit);box-shadow:0 4px 0 rgba(42,32,48,.35);animation:tag-pop .14s ease-out}
+.focus-page .pet-toy{position:absolute;left:50%;top:72.3%;display:grid;place-items:center;width:48px;height:48px;min-height:0;margin:-36px 0 0 -24px;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;cursor:grab;pointer-events:auto;touch-action:none}
+.focus-page .pet-toy:active{cursor:grabbing}.pet-toy svg{width:26px;height:26px;pointer-events:none}
+
+.focus-page .pet-form{top:14px;left:auto;inset-inline-end:14px;translate:none;align-items:stretch;transform-origin:100% 0}
+.pet-choice{display:flex;gap:8px;justify-content:center}
+.pet-choice button{flex:1;min-height:40px;margin:0;padding:6px 8px;border:3px solid var(--sb-line,#d9c8a4);border-radius:14px;background:#fff;color:#2a2030;font:600 14px var(--sb-display,inherit);cursor:pointer}
+.pet-choice button[aria-pressed=true]{border-color:#2a2030;background:#ffe27a}
+.pet-choice button:disabled{opacity:1;color:#5a4d63;background:transparent;border-style:dashed;cursor:default}
+.pet-about{display:grid;gap:4px;text-align:center;font-size:13px;color:var(--sb-ink-soft,#5a4d63)}.pet-about strong{font:600 19px/1.1 var(--sb-display,inherit);color:#2a2030}
+.pet-bond{height:10px;margin:2px 0;border-radius:99px;background:#eadfc4;overflow:hidden}.pet-bond i{display:block;height:100%;border-radius:inherit;background:#ff6b5e}
+.pet-finds{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px}.pet-finds span{display:inline-flex;align-items:center;gap:2px}
+.focus-page .pet-gentle{display:flex;flex-direction:row;text-align:start;align-items:flex-start;gap:10px;font:600 14px/1.25 var(--sb-display,inherit);color:#2a2030;cursor:pointer}.pet-gentle input{flex:none;width:20px;height:20px;margin:0;accent-color:#1b8a5d}.focus-page .pet-gentle small{display:block;font:400 12.5px/1.3 var(--font-sans,inherit);color:var(--sb-ink-soft,#5a4d63)}
+#stopNote{font-size:13px;color:var(--sb-ink-soft,#5a4d63)}#stopNote[hidden]{display:none}
+.pet-names{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pet-names label{min-width:0;font-size:13px;color:var(--sb-ink-soft,#5a4d63)}
+.pet-face{display:block;height:46px;margin-bottom:4px}.pet-face svg{height:100%;overflow:visible}.pet-face svg *{animation:none!important}
+.pet-coats .pet-coat{flex:none;width:40px;height:40px;padding:0;border-radius:50%;background:var(--fur)}
+.pet-coats .pet-coat[aria-pressed=true]{background:var(--fur);box-shadow:0 0 0 3px #fffaf0 inset}
+.pet-wear{display:grid;grid-template-columns:1fr 1fr}.pet-wear small{display:block;font-size:12px;font-weight:500}
+.focus-page .pet-names input{margin-top:7px;box-sizing:border-box;width:100%;min-height:42px;padding:8px 12px;font-size:16px}
+.pet-note{margin:0;text-align:center;font-size:13px;color:var(--sb-ink-soft,#5a4d63)}
+.focus-page .pet-form .pet-done{background:var(--sb-green,#3ccf91)}
+/* Nothing moves in a tab nobody is looking at. */
+.desk-cat[data-paused] *{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.desk-cat *{animation:none!important;transition:none!important}}

@@ -61,9 +61,10 @@ export function removeTag(data, id) {
 // Calendar can place it on a timeline later (it started `minutes` before that). Records saved before this
 // field existed have no `at` and still count towards their day.
 // A session stopped early passes the `minutes` it lasted; otherwise the full length is logged.
-export function sessionRecord(data, day, at, minutes = data.lengths.focus) {
+export function sessionRecord(data, day, at, minutes = data.lengths.focus, stopped = false) {
   return {
     day, minutes,
+    ...(stopped ? { stopped: true } : {}),
     ...(Number.isFinite(at) ? { at } : {}),
     ...(data.activeTag ? { tag: data.activeTag } : {}),
   };

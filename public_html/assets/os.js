@@ -1,6 +1,6 @@
 import { mountFocusAudio } from './focus-audio.js?v=issue19-2';
 import { remainingSeconds, nextMode, sessionsDone } from './timer.mjs?v=tomato-1';
-import { withDefaults, visibleTags, nextColor, saveTag, removeTag, sessionRecord, PALETTE } from './focus-tags.js?v=stop-1';
+import { withDefaults, visibleTags, nextColor, saveTag, removeTag, sessionRecord, PALETTE } from './focus-tags.js?v=pet-3';
 import { mountHeatmap } from './focus-heatmap-view.js?v=fold-1';
 import { ask, closeAsk } from './ask.js?v=ask-1';
 import { headStart, headStartMax, minutesDone } from './focus-backfill.js?v=stop-1';
@@ -8,6 +8,7 @@ import { mountDashboard, refreshDashboard } from './dashboard.js?v=clock-1';
 import { mountMobileNavigation } from './mobile-nav.js?v=activity-1';
 import { mountDueAlerts } from './due-alerts.js?v=clock-1';
 import { primeTimerAlert, playChime, notifyTimerEnd } from './timer-alert.js?v=alert-1';
+import { mountPet } from './pet.js?v=pet-5';
 import { mountShortcuts } from './shortcut-runtime.js?v=shortcuts-2';
 await window.appStorageReady;
 const {t,number,digits}=window.lifeOsI18n;
@@ -80,6 +81,7 @@ let data;try{data=JSON.parse(appStorage.getItem('edi_focus_v1'))}catch{}
 data=withDefaults(data);
 let storageFailed=false;
 let heat=null; // the history heat map, mounted once the page helpers below exist
+let pet=null; // the cat or dog on the timer card, mounted with it
 let focusModeTimer=0;
 let focusPeek=false; // the person asked to see everything while the timer keeps running
 let focusAudio=null;
@@ -106,16 +108,18 @@ let focusMorphs=[];
 function focusFlip(change){
   const boxes=[document.querySelector('.clock-face'),$('start'),$('reset')],inner=[[$('clock'),'fontSize'],...[...document.querySelectorAll('.clock-stroke path')].map(path=>[path,'strokeWidth'])];
   const measure=()=>({boxes:boxes.map(el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2,w:r.width,h:r.height,radius:s.borderTopLeftRadius,bg:s.backgroundColor,m:['Top','Right','Bottom','Left'].map(side=>parseFloat(s['margin'+side])||0)}}),inner:inner.map(([el,prop])=>getComputedStyle(el)[prop])});
-  const visible=!$('focus').hidden&&!reducedMotion(),before=visible?measure():null;
+  const cat=document.querySelector('.desk-cat'),visible=!$('focus').hidden&&!reducedMotion(),before=visible?measure():null,catBefore=cat.getBoundingClientRect();
   focusMorphs.forEach(morph=>morph.cancel());focusMorphs=[];
   change();
   if(!before)return;
-  const after=measure(),timing={duration:650,easing:'cubic-bezier(.5,0,.1,1)'};
+  const catAfter=cat.getBoundingClientRect(),after=measure(),timing={duration:650,easing:'cubic-bezier(.5,0,.1,1)'};
   const frame=(at,to,from)=>{const dw=(to.w-at.w)/2,dh=(to.h-at.h)/2,[top,right,bottom,left]=to.m;return{boxSizing:'border-box',maxWidth:'none',minWidth:'0px',minHeight:'0px',width:at.w+'px',height:at.h+'px',margin:`${top+dh}px ${right+dw}px ${bottom+dh}px ${left+dw}px`,borderRadius:at.radius,backgroundColor:at.bg,translate:from?`${at.x-to.x}px ${at.y-to.y}px`:'0px 0px'}};
   boxes.forEach((el,i)=>focusMorphs.push(el.animate([frame(before.boxes[i],after.boxes[i],true),frame(after.boxes[i],after.boxes[i],false)],timing)));
+  focusMorphs.push(cat.animate([{transformOrigin:'0 0',transform:`translate(${catBefore.x-catAfter.x}px,${catBefore.y-catAfter.y}px) scale(${catBefore.height/catAfter.height})`},{transformOrigin:'0 0',transform:'none'}],timing));
   inner.forEach(([el,prop],i)=>focusMorphs.push(el.animate([{[prop]:before.inner[i]},{[prop]:after.inner[i]}],timing)));
 }
 function syncFocusMode(){
+  pet?.update(!!data.deadline&&data.mode==='focus',currentTab==='focus');
   const root=document.documentElement,mode=root.dataset.focusMode||'',running=!!data.deadline&&currentTab==='focus';
   // Showing everything lasts until the timer stops or the Focus tab is left; coming back hides it all again.
   if(!running)focusPeek=false;
@@ -177,7 +181,7 @@ function drawClockStroke(){
 }
 new ResizeObserver(drawClockStroke).observe(document.querySelector('.clock-face'));
 function setMode(mode){data.mode=mode;data.deadline=null;data.remaining=data.lengths[mode]*60;save();render()}
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=async()=>{if(inProgress()&&!await ask(t('Switch intervals and discard progress on this interval?'),t('Switch')))return;setMode(b.dataset.mode)});
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=async()=>{if(inProgress()&&!await ask(t('Switch intervals and discard progress on this interval?'),t('Switch')))return;const gaveUp=data.mode==='focus'&&inProgress();setMode(b.dataset.mode);if(gaveUp)pet?.puzzled()});
 $('start').onclick=async()=>{if(typed&&!await applyTyped())return;if(data.deadline){data.remaining=remainingSeconds(data,Date.now());data.deadline=null}else{data.deadline=Date.now()+data.remaining*1000;primeTimerAlert()}save();render()};
 // Stopping a Pomodoro after a minute or more offers to log the minutes done; before that there is nothing to save.
 function closeStopForm(){$('stopForm').hidden=true}
@@ -187,6 +191,7 @@ $('reset').onclick=()=>{
   if(!inProgress())return setMode(data.mode);
   const savable=minutes>=1;
   $('stopTitle').textContent=data.mode==='focus'?t('Stop this session?'):t('Stop this break?');
+  $('stopNote').hidden=data.mode!=='focus';
   $('stopSave').hidden=!savable;$('stopSave').textContent=t('Save {minutes} min',{minutes:number(minutes)});
   $('stopDiscard').textContent=savable?t('Discard'):t('Stop');
   openPopup($('stopForm'));$(savable?'stopSave':'stopCancel').focus();
@@ -194,10 +199,10 @@ $('reset').onclick=()=>{
 $('stopForm').addEventListener('submit',e=>{
   e.preventDefault();closeStopForm();
   const now=Date.now(),minutes=minutesDone(data,now);if(minutes<1)return;
-  data.history.push(sessionRecord(data,day(now),now,minutes));setMode('focus');
+  data.history.push(sessionRecord(data,day(now),now,minutes,true));setMode('focus');pet?.puzzled();
   $('status').textContent=t('Saved {minutes} min of focus.',{minutes:number(minutes)});
 });
-$('stopDiscard').onclick=()=>{closeStopForm();setMode(data.mode)};
+$('stopDiscard').onclick=()=>{closeStopForm();const gaveUp=data.mode==='focus';setMode(data.mode);if(gaveUp)pet?.puzzled()};
 $('stopCancel').onclick=closeStopForm;
 $('stopForm').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closeStopForm()}});
 document.addEventListener('pointerdown',e=>{if(!$('stopForm').hidden&&!e.target.closest('#stopForm,#reset'))closeStopForm()});
@@ -270,6 +275,7 @@ $('tagDelete').onclick=()=>{if(tagEditing){removeTag(data,tagEditing);save();ren
 $('tagCancel').onclick=closeTagForm;
 $('tagForm').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closeTagForm()}});
 renderTagColors();renderTags();
+pet=mountPet({root:$('pet'),getHistory:()=>data.history,today:()=>day(),i18n:window.lifeOsI18n,say:text=>{$('status').textContent=text},startFocus:async()=>{if(data.mode!=='focus'){if(inProgress()&&!await ask(t('Switch intervals and discard progress on this interval?'),t('Switch')))return;setMode('focus')}if(!data.deadline)$('start').click()}});syncFocusMode();
 heat=mountHeatmap({root:$('fh'),getData:()=>data,today:()=>day(),i18n:window.lifeOsI18n,save});
 // Head start: tap the clock to count minutes you were already focusing before the timer started.
 // It takes them off this Pomodoro (and starts it if it was not running); the full length is still logged.
@@ -341,7 +347,7 @@ function undoDigit(all){if(all||typed.length<2)clearTyped(t('Timer length unchan
 function toggleTimer(){$('start').click()}
 async function breakNow(){
   if(!await applyTyped())return;
-  if(data.mode!=='short'){if(inProgress()&&!await ask(t('Switch intervals and discard progress on this interval?'),t('Switch')))return;setMode('short')}
+  if(data.mode!=='short'){if(inProgress()&&!await ask(t('Switch intervals and discard progress on this interval?'),t('Switch')))return;const gaveUp=data.mode==='focus'&&inProgress();setMode('short');if(gaveUp)pet?.puzzled()}
   if(!data.deadline)$('start').click();
 }
 // A button left focused by a mouse click would swallow Enter, so Enter could not start the timer.
